@@ -13,6 +13,12 @@ const tracks = [
   'M-180 928 C254 615 588 910 814 650 S1200 890 1600 789',
 ];
 
+const levels = [0.1, 0.14, 0.18];
+
+function randomOpacity() {
+  return levels[Math.floor(Math.random() * levels.length)];
+}
+
 function sample(d: string) {
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', d);
@@ -24,7 +30,13 @@ const paths: ReturnType<typeof sample>[] = [];
 export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
+  const opacities = useRef<number[][]>([]);
   useEffect(() => {
+    // Keep word brightness stable across frames, pauses and resizes.
+    if (!opacities.current.length) {
+      opacities.current = tracks.map(() => Array.from({ length: 64 }, randomOpacity));
+    }
+    const words = text.split('•').map(word => word.trim()).filter(Boolean);
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -34,14 +46,18 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false, disposed = false, frame = 0, last = 0;
     let size = 0, scaleX = 0, scaleY = 0;
-    let glyphs: {char: string; width: number}[] = [];
+    let glyphs: {char: string; width: number; word: number}[] = [];
     let period = 0;
     function draw(c: CanvasRenderingContext2D) {
       c.clearRect(0,0,canvas.width,canvas.height);
       c.fillStyle = ink;
       paths.forEach((points, index) => {
         const direction = index % 2 ? -1 : 1;
-        let distance = ((index * .37 + direction * elapsed.current / 21000) % 1 - 1) * period;
+        const phase = index * .37 + direction * elapsed.current / 21000;
+        const cycle = Math.floor(phase);
+        const palette = opacities.current[index];
+        let firstWord = -(cycle + 1) * words.length;
+        let distance = (phase - cycle - 1) * period;
         let j = 0;
         for (let i=1;i<points.length;i++) {
           const a=points[i-1], b=points[i];
@@ -52,6 +68,8 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
             const mid=distance+width/2;
             if(mid>=0 && char!==' ' && len>0) {
               c.save();
+              const key = (firstWord + glyphs[j].word) % palette.length;
+              c.globalAlpha = palette[(key + palette.length) % palette.length];
               c.translate(a.x*scaleX+dx*mid/len,a.y*scaleY+dy*mid/len);
               // Interpolate tangents across a glyph-sized window, including on tight bends.
               const u = points[Math.max(0, i - 13)];
@@ -67,6 +85,7 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
             }
             distance+=width;
             j=(j+1)%glyphs.length;
+            if (j === 0) firstWord += words.length;
           }
           distance-=len;
         }
@@ -82,7 +101,9 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
       size=Math.min(scaleX*139,scaleY*124,Math.sqrt(scaleX*scaleY)*105);
       ctx!.font='700 '+size+'px AlgaCondensed, sans-serif';
       ctx!.textAlign='center';
-      glyphs=Array.from(text+' ',char=>({char,width:ctx!.measureText(char).width}));
+      glyphs = words.flatMap((label, word) =>
+        Array.from(label + ' • ', char => ({ char, width: ctx!.measureText(char).width, word }))
+      );
       period=glyphs.reduce((sum,g)=>sum+g.width,0);
       draw(ctx!);
     }
