@@ -36,9 +36,7 @@ function Logo() {
   return (
     <a className="logo" href={publicPath('/')}>
       <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden>
-        <path fill="var(--orange)" d="M20 1 39 11V33L20 43 1 33V11Z" />
-        <path stroke="var(--ink)" strokeWidth="2" fill="none" d="m1 11 19 10 19-10M20 21v22" />
-        <path fill="var(--ink)" d="m8 7 19 10v8l5-3v-8L13 4Z" />
+        <path fill="none" stroke="var(--orange)" strokeWidth="2.6" strokeLinejoin="round" d="M20 2 37.32 12V32L20 42 2.68 32V12ZM2.68 12 20 22 37.32 12M20 22V42" />
       </svg>
       {copy.brand}
     </a>

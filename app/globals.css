@@ -299,7 +299,24 @@ html {
 .mast :focus-visible {
   outline-color: var(--paper);
 }
+@media (min-width: 1001px) {
+  .mast nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
 @media (min-width: 1001px) and (max-width: 1150px) {
+  .mast .light span {
+    display: none;
+  }
+  .mast .light {
+    width: 44px;
+    padding: 0;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1280px) {
   .mast,
   .mast nav {
     gap: var(--s2);
