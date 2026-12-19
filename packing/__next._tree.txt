@@ -3,4 +3,4 @@
 :HL["/alga-website/_next/static/chunks/3nwebvarli1_7.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"packing","h":96,"c":"$Q2"}]]
-0:{"b":"eakMLHDOfc8trxfISbcpK","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"MORtifIza8flJqC9EN5Ar","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
