@@ -5,6 +5,11 @@
   align-items: center;
   gap: var(--s6);
 }
+.offer {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
 .intro p {
   max-width: 40ch;
 }
@@ -18,7 +23,10 @@
   padding-inline: var(--s2);
 }
 .stock h3 {
-  margin: var(--s1) 0 var(--s4);
+  margin: var(--s1) 0 var(--s2);
+}
+.note {
+  margin-bottom: var(--s3);
 }
 .stock table {
   width: 100%;
