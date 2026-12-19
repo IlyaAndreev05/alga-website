@@ -318,8 +318,8 @@ export function connectConveyor(
     if (visible && e.key === 'Escape' && !document.querySelector('dialog[open]')) close();
   }
 
-  const viewport = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const viewport = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
     schedule();
   });
   const resize = new ResizeObserver(() => {

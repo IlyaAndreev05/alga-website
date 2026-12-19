@@ -93,7 +93,7 @@ with sync_playwright() as p:
         page.keyboard.press("Escape")
     l("#s09 button").first.click()
     assert "task=" in l("#s09 a.btn").first.get_attribute("href")
-    l("#s22 button").first.click()
+    l("#s22 button[aria-haspopup=dialog]").click()
     assert l("#s22 dialog[open]").count()
     page.keyboard.press("Escape")
     page.locator("#s08").get_by_text("Описать словами").click()

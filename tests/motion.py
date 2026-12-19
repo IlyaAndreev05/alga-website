@@ -17,6 +17,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(9000)
         page.goto(base + '/#s09', wait_until='networkidle')
         page.evaluate('document.fonts.ready')
+        page.add_style_tag(content='html{scroll-behavior:auto!important}')
         loc = page.locator
         def focus(element):
             element.evaluate('n => n.scrollIntoView({block:"center",behavior:"instant"})')
@@ -27,12 +28,14 @@ with sync_playwright() as pw:
         def coord(element):
             return element.evaluate('node=>node.style.transform')
         box = loc('#s09 [data-parcel]').first
-        focus(loc('#case-route'))
+        focus(box.locator('..'))
         assert loc('main > section').count() == 32
         assert loc('#s09 [data-parcel]').count() >= 3
         before = coord(box)
-        page.wait_for_timeout(280)
-        assert before and before != coord(box)
+        page.wait_for_function("""prev => {
+            const x = document.querySelector('#s09 [data-parcel]').style.transform;
+            return !!x && prev !== x;
+        }""", arg=before)
         expect(loc('#s09 [data-parcel]').first).to_be_visible()
         shot('09')
         loc('#s09 button[aria-label="Остановить конвейер"]').click()
@@ -41,7 +44,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(230)
         assert coord(box) == frozen
         loc('#s09 button[aria-label="Запустить конвейер"]').click()
-        focus(loc('#case-route'))
+        focus(box.locator('..'))
         # Read the position at click time rather than waiting for the moving parcel to settle.
         x,y,label = page.evaluate("""()=>{
           for(const b of document.querySelectorAll('#s09 [data-parcel]')){
@@ -51,6 +54,7 @@ with sync_playwright() as pw:
           }
         }""")
         (page.touchscreen.tap if width < 500 else page.mouse.click)(x,y)
+        expect(loc('#s09 [data-parcel][aria-expanded=true]')).to_have_count(1)
         expect(loc('#shipment-title')).to_contain_text(label)
         page.wait_for_function('''() => {
             const el = document.querySelector('#shipment-story');
@@ -74,6 +78,22 @@ with sync_playwright() as pw:
         page.wait_for_timeout(1250)
         assert a != lift.get_attribute('transform')
         shot('17')
+        scene = loc('#s22 [data-moving]')
+        focus(scene)
+        expect(scene).to_have_attribute('data-moving', 'true')
+        rows = scene.locator('div[aria-hidden=true] > div')
+        expect(rows).to_have_count(5)
+        assert rows.evaluate_all('els=>els.map(e=>getComputedStyle(e).animationDirection)') == [
+            'normal', 'reverse', 'normal', 'reverse', 'normal'
+        ]
+        assert all('Алмаз • Ильнур •' in text for text in rows.all_text_contents())
+        shot('22')
+        loc('#s22 button[aria-label="Остановить движение имён"]').click()
+        expect(scene).to_have_attribute('data-moving', 'false')
+        loc('#s22 button[aria-haspopup=dialog]').click()
+        expect(loc('#s22 dialog')).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(loc('#s22 dialog')).not_to_be_visible()
         faq = loc('#s30 button[aria-expanded=false]').first
         name = faq.inner_text()
         faq.click()

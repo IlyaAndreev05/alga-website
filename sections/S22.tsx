@@ -6,10 +6,16 @@ import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import s from './S22.module.css';
 
-const words = ['Давайте', 'знакомиться'];
+const rows = [1, 2, 3, 4, 5];
+const repeats = [1, 2, 3, 4];
+const frameDuration = 5500;
 const labels = {
-  founders: 'Алмаз и Ильнар, основатели АЛГА',
-  intro: 'Мы Алмаз и Ильнар, основатели АЛГА. Покажем, как наша команда готовит поставку в Казани.',
+  title: 'Давайте знакомиться',
+  names: 'Алмаз • Ильнур •',
+  pauseRows: 'Остановить движение имён',
+  resumeRows: 'Возобновить движение имён',
+  founders: 'Алмаз и Ильнур, основатели АЛГА',
+  intro: 'Мы — Алмаз и Ильнур, основатели АЛГА. Покажем, как готовим поставки в Казани.',
   watch: 'Смотреть слайд-шоу',
   pause: 'Пауза',
   resume: 'Продолжить',
@@ -33,17 +39,27 @@ const frames = [
 ];
 
 export default function S22() {
+  const scene = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
+    if (!scene.current) return;
+    const observer = new IntersectionObserver((entries) => setVisible(entries[entries.length - 1].isIntersecting));
+    observer.observe(scene.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => {
       if (index === frames.length - 1) setPlaying(false);
       else setIndex(index + 1);
-    }, 5500);
+    }, frameDuration);
     return () => window.clearTimeout(timer);
   }, [index, playing]);
 
@@ -54,12 +70,34 @@ export default function S22() {
 
   return (
     <section id="s22" className={`section ${s.section}`}>
-      <div className={`wrap ${s.stage}`}>
-        <h2>
-          <span>{words[0]}</span> <span>{words[1]}</span>
-        </h2>
+      <div className={`wrap ${s.heading}`}>
+        <h2>{labels.title}</h2>
+        <p>{labels.intro}</p>
+        <button
+          className={s.motion}
+          aria-label={paused ? labels.resumeRows : labels.pauseRows}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+        </button>
+      </div>
+      <div ref={scene} className={s.scene} data-moving={visible && !paused}>
+        <div className={s.names} aria-hidden="true">
+          {rows.map((row) => (
+            <div className={s.row} key={row}>
+              {repeats.map((copy) => <span key={copy}>{labels.names}</span>)}
+            </div>
+          ))}
+        </div>
         <div className={s.photo}>
-          <Image unoptimized width={1536} height={1024} src={publicPath('/images/duo.webp')} alt={labels.founders} />
+          <Image
+            unoptimized
+            width={1536}
+            height={1024}
+            src={publicPath('/images/duo.webp')}
+            style={{ maskImage: `url("${publicPath('/images/duo-silhouette.svg')}")` }}
+            alt={labels.founders}
+          />
           <button
             ref={trigger}
             className={s.play}
@@ -68,12 +106,11 @@ export default function S22() {
             onClick={() => {
               setIndex(0);
               dialog.current?.showModal();
-              setPlaying(true);
+              setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
             }}
           >
             <Play fill="currentColor" aria-hidden />
           </button>
-          <p>{labels.intro}</p>
         </div>
       </div>
       <dialog
