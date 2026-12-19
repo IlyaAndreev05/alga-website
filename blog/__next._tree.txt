@@ -4,4 +4,4 @@
 :HL["/alga-website/images/duo.webp","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"blog","h":96,"c":"$Q2"}]]
-0:{"b":"TGpNIG0fVPTf8GYzVAzkP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"OLeJLRyDXvAjxrIuMQKjL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

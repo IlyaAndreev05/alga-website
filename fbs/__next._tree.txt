@@ -3,4 +3,4 @@
 :HL["/alga-website/_next/static/chunks/24m2v6ifb7cz1.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"fbs","h":96,"c":"$Q2"}]]
-0:{"b":"TGpNIG0fVPTf8GYzVAzkP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"OLeJLRyDXvAjxrIuMQKjL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
