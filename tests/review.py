@@ -74,8 +74,8 @@ with sync_playwright() as p:
     page.wait_for_timeout(410)
     l = page.locator
     assert l("main>section").count() == 32
-    assert l(".mast .light").get_attribute("href") == "https://app.mpfit.ru/"
-    assert l(".mast .hot").get_attribute("href") == "/calculator"
+    assert l(".mast .tools .light").get_attribute("href") == "https://app.mpfit.ru/"
+    assert l(".mast .tools .hot").get_attribute("href") == "/calculator"
     l("#s01 form").hover()
     page.wait_for_timeout(350)
     page.screenshot(path=str(D / "smile.png"))

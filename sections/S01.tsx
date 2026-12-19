@@ -3,7 +3,7 @@
 import { TypeWaves } from './TypeWaves';
 import { publicPath } from '@/lib/paths';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
-import Image from 'next/image';
+import type { CSSProperties } from 'react';
 import { useState, type FormEvent } from 'react';
 import styles from './S01.module.css';
 
@@ -147,6 +147,8 @@ export default function S01({ scene }: { scene?: Scene }) {
   const design = scene === 'poster' || scene === 'split' || scene === 'trial' ? orange[scene] : null;
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
+  const [active, setActive] = useState(false);
+  const activate = () => setActive(true);
 
   function validate(form: HTMLFormElement) {
     const product = form.elements.namedItem('hero-product') as HTMLInputElement;
@@ -214,31 +216,34 @@ export default function S01({ scene }: { scene?: Scene }) {
             </p>
           )}
         </div>
-        <div data-stage="" className={styles.stage} data-ready={ready}>
-          <Image
-            src={publicPath('/images/duo.webp')}
-            className={styles.base}
-            alt={scene ? copy.alt : main.alt}
-            fill
-            unoptimized
-            preload
-          />
-          <Image
-            src={publicPath('/images/duo-up.webp')}
-            className={styles.smile}
-            alt=""
-            fill
-            unoptimized
-            loading="eager"
-          />
-          <Image
-            src={publicPath('/images/duo-up.webp')}
-            className={styles.up}
-            alt=""
-            fill
-            unoptimized
-            loading="eager"
-          />
+        <div
+          data-stage=""
+          className={styles.stage}
+          data-ready={ready}
+          onPointerEnter={activate}
+          onPointerDown={activate}
+          onFocusCapture={activate}
+          style={{
+            '--box-image': `url("${publicPath('/images/duo.webp')}")`,
+            '--box-small': `url("${publicPath('/images/duo-960.webp')}")`,
+          } as CSSProperties}
+        >
+          <picture>
+            <source media="(max-width: 560px)" srcSet={publicPath('/images/duo-960.webp')} />
+            <img
+              src={publicPath('/images/duo.webp')}
+              className={styles.base}
+              alt={scene ? copy.alt : main.alt}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
+          {(active || ready) && [styles.smile, styles.up].map(layer => (
+            <picture key={layer}>
+              <source media="(max-width: 560px)" srcSet={publicPath('/images/duo-up-960.webp')} />
+              <img src={publicPath('/images/duo-up.webp')} className={layer} alt="" decoding="async" />
+            </picture>
+          ))}
           {!scene ? (
             <ContactForm onReady={setReady} />
           ) : (

@@ -1,16 +1,16 @@
 import { useEffect, useRef } from 'react';
 import styles from './S01.module.css';
 
-// Coordinates in a 1440 × 960 artboard. Each path is read in units of arc length.
+// Cubic Bézier chains in a 1440 × 960 artboard: start, then two controls and end per segment.
 const tracks = [
-  'M-130 110 C180 -180 170 370 410 136 S760 80 820 250 S1130 -125 1570 130',
-  'M-80 420 C200 274 430 660 608 391 S920 20 1230 164 S1410 465 1570 294',
-  'M-100 685 C66 424 540 864 408 468 S-30 260 111 130 S418 119 660 -100',
-  'M830 1060 C721 795 1000 603 1240 688 S1560 580 1360 380 S1005 577 1171 548 Q1270 530 1234 437',
-  'M-100 866 C230 1030 420 815 350 630 S-10 541 114 733 Q170 802 217 704',
-  'M1210 1050 C1490 784 1142 771 1308 590 S1550 150 1294 98 S939 355 1122 353 Q1220 353 1196 252',
-  'M-100 292 C130 75 318 506 178 495 S-28 860 174 1030',
-  'M-180 928 C254 615 588 910 814 650 S1200 890 1600 789',
+  [-130, 110, 180, -180, 170, 370, 410, 136, 650, -98, 760, 80, 820, 250, 880, 420, 1130, -125, 1570, 130],
+  [-80, 420, 200, 274, 430, 660, 608, 391, 786, 122, 920, 20, 1230, 164, 1540, 308, 1410, 465, 1570, 294],
+  [-100, 685, 66, 424, 540, 864, 408, 468, 276, 72, -30, 260, 111, 130, 252, 0, 418, 119, 660, -100],
+  [830, 1060, 721, 795, 1000, 603, 1240, 688, 1480, 773, 1560, 580, 1360, 380, 1160, 180, 1005, 577, 1171, 548, 1237, 536, 1258, 499, 1234, 437],
+  [-100, 866, 230, 1030, 420, 815, 350, 630, 280, 445, -10, 541, 114, 733, 151.333, 779, 185.667, 769.333, 217, 704],
+  [1210, 1050, 1490, 784, 1142, 771, 1308, 590, 1474, 409, 1550, 150, 1294, 98, 1038, 46, 939, 355, 1122, 353, 1187.33, 353, 1212, 319.333, 1196, 252],
+  [-100, 292, 130, 75, 318, 506, 178, 495, 38, 484, -28, 860, 174, 1030],
+  [-180, 928, 254, 615, 588, 910, 814, 650, 1040, 390, 1200, 890, 1600, 789],
 ];
 
 const levels = [0.1, 0.14, 0.18];
@@ -19,38 +19,52 @@ function randomOpacity() {
   return levels[Math.floor(Math.random() * levels.length)];
 }
 
-function sample(d: string) {
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', d);
-  const length = path.getTotalLength();
-  return Array.from({length: Math.ceil(length / 3) + 1}, (_, i) => path.getPointAtLength(i * 3));
+// Compute arc lengths once per layout. Native SVG sampling would walk each
+// curve from its start thousands of times on the first frame.
+function sample(path: number[], sx: number, sy: number) {
+  const points = [{ x: path[0] * sx, y: path[1] * sy, length: 0, tx: 0, ty: 0 }];
+  for (let k = 0; k + 7 < path.length; k += 6) {
+    for (let i = 1; i <= 80; i++) {
+      const t = i / 80, u = 1 - t;
+      const a = u ** 3, b = 3 * t * u * u, c = 3 * t * t * u, d = t ** 3;
+      const x = (a * path[k] + b * path[k+2] + c * path[k+4] + d * path[k+6]) * sx;
+      const y = (a * path[k+1] + b * path[k+3] + c * path[k+5] + d * path[k+7]) * sy;
+      const prev = points[points.length - 1];
+      const length = prev.length + Math.hypot(x - prev.x, y - prev.y);
+      points.push({ x, y, length, tx: 0, ty: 0 });
+    }
+  }
+  // Smooth the direction over both sides of each bend.
+  points.forEach((point, i) => {
+    const start = points[Math.max(0, i - 4)];
+    const end = points[Math.min(points.length - 1, i + 4)];
+    point.tx = end.x - start.x;
+    point.ty = end.y - start.y;
+  });
+  return points;
 }
-const paths: ReturnType<typeof sample>[] = [];
 
 export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
   const opacities = useRef<number[][]>([]);
   useEffect(() => {
-    // Keep word brightness stable across frames, pauses and resizes.
     if (!opacities.current.length) {
       opacities.current = tracks.map(() => Array.from({ length: 64 }, randomOpacity));
     }
     const words = text.split('•').map(word => word.trim()).filter(Boolean);
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    if (!paths.length) paths.push(...tracks.map(sample));
-    const css = getComputedStyle(canvas);
-    const ink = css.getPropertyValue('--paper');
+    if (!ctx || !words.length) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false, disposed = false, frame = 0, last = 0;
-    let size = 0, scaleX = 0, scaleY = 0;
+    let paths: ReturnType<typeof sample>[] = [];
     let glyphs: {char: string; width: number; word: number}[] = [];
-    let period = 0;
+    let period = 0, cell = 0;
+
     function draw(c: CanvasRenderingContext2D) {
-      c.clearRect(0,0,canvas.width,canvas.height);
-      c.fillStyle = ink;
+      c.resetTransform();
+      c.clearRect(0, 0, canvas.width, canvas.height);
       paths.forEach((points, index) => {
         const direction = index % 2 ? -1 : 1;
         const phase = index * .37 + direction * elapsed.current / 21000;
@@ -58,81 +72,88 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
         const palette = opacities.current[index];
         let firstWord = -(cycle + 1) * words.length;
         let distance = (phase - cycle - 1) * period;
-        let j = 0;
-        for (let i=1;i<points.length;i++) {
-          const a=points[i-1], b=points[i];
-          const dx=(b.x-a.x)*scaleX, dy=(b.y-a.y)*scaleY;
-          const len=Math.hypot(dx,dy);
-          while (distance + glyphs[j].width/2 < len) {
-            const {char,width}=glyphs[j];
-            const mid=distance+width/2;
-            if(mid>=0 && char!==' ' && len>0) {
-              c.save();
-              const key = (firstWord + glyphs[j].word) % palette.length;
-              c.globalAlpha = palette[(key + palette.length) % palette.length];
-              c.translate(a.x*scaleX+dx*mid/len,a.y*scaleY+dy*mid/len);
-              // Interpolate tangents across a glyph-sized window, including on tight bends.
-              const u = points[Math.max(0, i - 13)];
-              const v = points[Math.min(points.length - 1, i + 11)];
-              const w = points[Math.max(0, i - 12)];
-              const z = points[Math.min(points.length - 1, i + 12)];
-              const t = mid / len;
-              const tx = (v.x - u.x) * (1 - t) + (z.x - w.x) * t;
-              const ty = (v.y - u.y) * (1 - t) + (z.y - w.y) * t;
-              c.rotate(Math.atan2(ty * scaleY, tx * scaleX));
-              c.fillText(char,0,size*.36);
-              c.restore();
-            }
-            distance+=width;
-            j=(j+1)%glyphs.length;
-            if (j === 0) firstWord += words.length;
-          }
-          distance-=len;
+        let i = 1;
+        for (let j = 0; ; j = (j + 1) % glyphs.length) {
+          const {char, width, word} = glyphs[j];
+          const mid = distance + width / 2;
+          const key = (firstWord + word) % palette.length;
+          distance += width;
+          if (j === glyphs.length - 1) firstWord += words.length;
+          if (mid < 0 || char === ' ') continue;
+          while (i < points.length && points[i].length <= mid) i++;
+          if (i === points.length) break;
+          const a = points[i-1], b = points[i];
+          const t = (mid - a.length) / (b.length - a.length);
+          const x = a.x + (b.x - a.x) * t;
+          const y = a.y + (b.y - a.y) * t;
+          if (x < -cell || x > canvas.width + cell || y < -cell || y > canvas.height + cell) continue;
+          const tx = a.tx + (b.tx - a.tx) * t;
+          const ty = a.ty + (b.ty - a.ty) * t;
+          const norm = Math.sqrt(tx * tx + ty * ty) || 1;
+          c.globalAlpha = palette[(key + palette.length) % palette.length];
+          c.setTransform(tx / norm, ty / norm, -ty / norm, tx / norm, x, y);
+          c.fillText(char, 0, cell * .36);
         }
       });
     }
+
     function resize() {
-      if(disposed || !canvas.clientWidth || !canvas.clientHeight) return;
-      const ratio=Math.min(2,devicePixelRatio);
-      canvas.width=Math.round(canvas.clientWidth*ratio);
-      canvas.height=Math.round(canvas.clientHeight*ratio);
-      scaleX=canvas.width/1440;
-      scaleY=canvas.height/960;
-      size=Math.min(scaleX*139,scaleY*124,Math.sqrt(scaleX*scaleY)*105);
-      ctx!.font='700 '+size+'px AlgaCondensed, sans-serif';
-      ctx!.textAlign='center';
+      if (disposed || !visible) return;
+      const {clientWidth: w, clientHeight: h} = canvas;
+      if (!w || !h) return;
+      const ratio = Math.min(1.5, devicePixelRatio, Math.sqrt(900000 / (w * h)));
+      const width = Math.round(w * ratio), height = Math.round(h * ratio);
+      if (period && canvas.width === width && canvas.height === height) return;
+      canvas.width = width;
+      canvas.height = height;
+      const sx = width / 1440, sy = height / 960;
+      paths = tracks.map(path => sample(path, sx, sy));
+      cell = Math.min(sx * 139, sy * 124, Math.sqrt(sx * sy) * 105);
+      ctx!.font = '700 ' + cell + 'px AlgaCondensed, sans-serif';
+      ctx!.textAlign = 'center';
+      ctx!.fillStyle = getComputedStyle(canvas).getPropertyValue('--paper');
       glyphs = words.flatMap((label, word) =>
-        Array.from(label + ' • ', char => ({ char, width: ctx!.measureText(char).width, word }))
+        Array.from(label + ' • ', char => ({
+          char, width: ctx!.measureText(char).width, word,
+        }))
       );
-      period=glyphs.reduce((sum,g)=>sum+g.width,0);
-      draw(ctx!);
+      period = glyphs.reduce((sum, g) => sum + g.width, 0);
+      if (period) draw(ctx!);
     }
-    function animate(now:number) {
+
+    function animate(now: number) {
       if (last) elapsed.current += Math.min(34, now - last);
       last = now;
       if (period) draw(ctx!);
-      frame=requestAnimationFrame(animate);
+      frame = requestAnimationFrame(animate);
     }
-    function sync(){
+    function sync() {
       cancelAnimationFrame(frame);
-      last=0;
-      if(visible && !paused && !reduced.matches && !document.hidden) frame=requestAnimationFrame(animate);
+      last = 0;
+      if (visible && !paused && !reduced.matches && !document.hidden) frame = requestAnimationFrame(animate);
     }
-    const observer=new IntersectionObserver(entries=>{visible=entries[entries.length-1].isIntersecting;sync()});
-    const sizing=new ResizeObserver(resize);
+    const observer = new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      resize();
+      sync();
+    });
+    const sizing = new ResizeObserver(resize);
     observer.observe(canvas);
     sizing.observe(canvas);
-    document.fonts.load('700 100px AlgaCondensed').then(resize);
-    document.addEventListener('visibilitychange',sync);
-    reduced.addEventListener('change',sync);
-    return ()=>{
-      disposed=true;
+    document.fonts.load('700 100px AlgaCondensed').then(() => {
+      period = 0;
+      resize();
+    });
+    document.addEventListener('visibilitychange', sync);
+    reduced.addEventListener('change', sync);
+    return () => {
+      disposed = true;
       cancelAnimationFrame(frame);
       sizing.disconnect();
       observer.disconnect();
-      document.removeEventListener('visibilitychange',sync);
-      reduced.removeEventListener('change',sync);
+      document.removeEventListener('visibilitychange', sync);
+      reduced.removeEventListener('change', sync);
     };
-  },[paused,text]);
+  }, [paused, text]);
   return <canvas aria-hidden="true" className={styles.waves} ref={ref} />;
 }

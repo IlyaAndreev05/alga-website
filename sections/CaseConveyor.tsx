@@ -34,7 +34,7 @@ export function Rollers() {
         />
         <use
           href="#case-route"
-          data-glint=""
+          strokeDashoffset="-8"
           stroke="var(--paper)"
           strokeWidth="122"
           strokeDasharray="4 20"
@@ -119,7 +119,6 @@ function route(stage: HTMLElement) {
   const margin = Math.max(156, (1210 - w) / 2);
   const path = `M-${margin} ${y}H${left - radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}V${bottom - radius}a${radius} ${radius} 0 0 0 ${radius} ${radius}H${w + margin}`;
   const length = w + 2 * margin + bottom - y + (Math.PI - 4) * radius;
-  const goal = length - w - margin + dock;
 
   // Parameterise both quarter turns by arc length, keeping boxes upright.
   function point(distance: number) {
@@ -148,7 +147,7 @@ function route(stage: HTMLElement) {
     const x = i < 2 ? 32 + i * Math.min(76, left - radius) : w - 32 - (i - 2) * 76;
     node.setAttribute('transform', `translate(${x} ${(i < 2 ? y : bottom) + 78})`);
   });
-  return { w, h, scale, carton: narrow ? 0.88 : 1, point, length, goal, dock, bottom };
+  return { w, h, scale, carton: narrow ? 0.88 : 1, point, length, dock, margin, bottom };
 }
 
 export function connectConveyor(
@@ -160,12 +159,18 @@ export function connectConveyor(
   const boxes = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-parcel]'));
   const doors = boxes.map((box) => box.querySelector('[data-flaps]')!.children);
   const sheet = stage.querySelector('article')!;
-  const glint = stage.querySelector('[data-glint]')!;
-  const pins = stage.querySelectorAll('[data-axle] path');
+  // Paint the roller bed once. Move the belt seams independently of the SVG.
+  const seams = boxes.map(() => {
+    const seam = document.createElement('span');
+    seam.className = s.seam;
+    seam.setAttribute('aria-hidden', 'true');
+    stage.insertBefore(seam, boxes[0]);
+    return seam;
+  });
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let belt = route(stage);
   let offset = 0.18,
-    spin = 0,
+    travel = 0,
     progress = 0,
     duration = 0;
   let chosen = -1,
@@ -180,19 +185,27 @@ export function connectConveyor(
   let sw = sheet.offsetWidth,
     sh = sheet.offsetHeight;
   const location = (i: number) => mod(offset + i / boxes.length, 1) * belt.length;
-  const idle = () => !paused && !held && !stage.querySelector('[data-parcel]:focus-visible');
+  let keyboardFocus = false;
+  function focusChanged(event: FocusEvent) {
+    keyboardFocus = event.type === 'focusin' &&
+      event.target instanceof Element && event.target.matches('[data-parcel]:focus-visible');
+    schedule();
+  }
 
   function draw() {
-    const { w, h, scale, carton, point, length, goal, dock, bottom } = belt;
-    const shift = chosen < 0 ? 0 : (goal - location(chosen)) * ease(progress, 0, 0.49);
-    glint.setAttribute('stroke-dashoffset', String(-8 - 6 * Math.sin((spin + shift) / 12)));
-    pins.forEach((pin) => pin.setAttribute('transform', `rotate(${(spin + shift) * 4})`));
+    const { w, h, scale, carton, point, length, bottom } = belt;
+    const dock = chosen < 0 ? belt.dock : point(location(chosen))[0];
     boxes.forEach((box, i) => {
       // Only neighbouring parcels can wrap, beyond the edge of the screen.
-      const d = location(i) + shift;
-      const [x, y] = point(i === chosen ? d : mod(d, length));
+      const d = location(i);
+      const [x, y] = point(d);
+      const seam = mod(d + length / boxes.length / 2, length);
+      const [sx, sy] = point(seam);
+      const [nx, ny] = point(seam + 1);
+      const angle = Math.atan2(ny - sy, nx - sx);
+      seams[i].style.transform = `translate3d(${sx * scale}px,${sy * scale}px,0) rotate(${angle}rad) scale(${scale})`;
       const size = carton * scale;
-      box.style.transform = `translate(${x * scale - 97 * size}px,${(y + 32) * scale - 126 * size}px) scale(${size})`;
+      box.style.transform = `translate3d(${x * scale - 97 * size}px,${(y + 32) * scale - 126 * size}px,0) scale(${size})`;
       const active = i === chosen;
       const tabIndex = x < 0 || x > w ? -1 : 0;
       if (box.tabIndex !== tabIndex) box.tabIndex = tabIndex;
@@ -226,7 +239,7 @@ export function connectConveyor(
   }
 
   function schedule() {
-    const moving = chosen < 0 ? idle() : closing || progress < 1;
+    const moving = chosen < 0 ? !paused && !held && !keyboardFocus : closing || progress < 1;
     if (visible && !document.hidden && moving) {
       if (!frame) frame = requestAnimationFrame(tick);
     } else {
@@ -237,20 +250,27 @@ export function connectConveyor(
 
   function tick(now: number) {
     frame = 0;
-    const dt = last ? Math.min(chosen < 0 ? 64 : 150, now - last) : 0;
+    const dt = last ? Math.min(40, now - last) : 0;
     last = now;
     if (chosen < 0) {
-      spin += dt * 0.069;
       offset = mod(offset + (dt * 0.069) / belt.length, 1);
     } else {
-      const step = media.matches ? 1 : dt / duration;
+      const previous = progress;
+      const step = media.matches ? 1 : dt / (closing ? 780 : duration);
       progress = Math.min(1, Math.max(0, progress + (closing ? -step : step)));
+      // Only advance the belt on approach. Closing folds the paper and lids
+      // back in without rewinding the other cartons.
+      if (!closing && previous < 0.49) {
+        const advance = ease(progress, 0, 0.49) - ease(previous, 0, 0.49);
+        offset = mod(offset + travel * advance, 1);
+      }
     }
     draw();
-    if (chosen >= 0 && closing && !progress) {
+    if (chosen >= 0 && closing && progress <= 0.49) {
       const next = queued;
       queued = null;
       chosen = -1;
+      progress = 0;
       select(null);
       draw();
       if (next) next();
@@ -270,7 +290,7 @@ export function connectConveyor(
     if (chosen >= 0) {
       const same = exact ? chosen === index : chosen % kinds === index;
       queued = same ? null : () => choose(index, trigger, exact);
-      closing = !same || !closing;
+      closing = true;
     } else {
       chosen = index;
       if (!exact) {
@@ -282,7 +302,10 @@ export function connectConveyor(
       }
       source = trigger;
       closing = false;
-      duration = 1550 + Math.min(1350, Math.abs(belt.goal - location(chosen)));
+      const goal = belt.length - belt.margin - belt.w + belt.dock;
+      travel = Math.max(0, goal - location(chosen)) / belt.length;
+      duration = 1200 + Math.min(1400, travel * belt.length);
+      if (!travel) progress = 0.49;
       select(chosen);
     }
     schedule();
@@ -324,7 +347,10 @@ export function connectConveyor(
     schedule();
   });
   const resize = new ResizeObserver(() => {
-    belt = route(stage);
+    if (stage.clientWidth !== Math.round(belt.w * belt.scale) ||
+        stage.clientHeight !== Math.round(belt.h * belt.scale)) {
+      belt = route(stage);
+    }
     sw = sheet.offsetWidth;
     sh = sheet.offsetHeight;
     draw();
@@ -335,8 +361,8 @@ export function connectConveyor(
   stage.addEventListener('pointerdown', press);
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
-  stage.addEventListener('focusin', schedule);
-  stage.addEventListener('focusout', schedule);
+  stage.addEventListener('focusin', focusChanged);
+  stage.addEventListener('focusout', focusChanged);
   document.addEventListener('visibilitychange', schedule);
   document.addEventListener('keydown', escape);
   media.addEventListener('change', preference);
@@ -348,13 +374,14 @@ export function connectConveyor(
     togglePause,
     destroy() {
       cancelAnimationFrame(frame);
+      seams.forEach((seam) => seam.remove());
       resize.disconnect();
       viewport.disconnect();
       stage.removeEventListener('pointerdown', press);
       window.removeEventListener('pointerup', release);
       window.removeEventListener('pointercancel', release);
-      stage.removeEventListener('focusin', schedule);
-      stage.removeEventListener('focusout', schedule);
+      stage.removeEventListener('focusin', focusChanged);
+      stage.removeEventListener('focusout', focusChanged);
       document.removeEventListener('visibilitychange', schedule);
       document.removeEventListener('keydown', escape);
       media.removeEventListener('change', preference);

@@ -84,13 +84,16 @@
   height: clamp(300px, 41vw, 643px);
   min-height: 0;
 }
-.stage:has(.box[aria-expanded='true']) {
-  min-height: 540px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .stage {
-    transition: min-height 320ms ease;
-  }
+.seam {
+  position: absolute;
+  pointer-events: none;
+  top: -62px;
+  left: -4px;
+  width: 8px;
+  height: 124px;
+  border-radius: 2px;
+  background: var(--orange);
+  border-inline: 1px solid var(--steel);
 }
 .track,
 .box,

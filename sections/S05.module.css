@@ -1,7 +1,6 @@
 .dark {
   background: var(--ink);
   color: var(--paper);
-  overflow: clip;
 }
 .layout {
   display: grid;
@@ -13,146 +12,30 @@
   color: var(--orange);
 }
 .story p {
-  margin-block: var(--s4);
+  margin-top: var(--s4);
   max-width: 46ch;
   color: var(--line);
   font-size: var(--body);
-}
-.story .toggle {
-  white-space: normal;
-  text-wrap: balance;
-  height: auto;
-  min-height: 56px;
-  padding-block: var(--s2);
-}
-.toggle svg {
-  flex: none;
-}
-.toggle[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-.scene {
-  width: min(100%, 550px);
-  aspect-ratio: 1.1;
-  position: relative;
-  color: var(--ink);
-  justify-self: center;
-}
-.scene > * {
-  position: absolute;
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--ink) 35%, transparent);
-}
-.plan {
-  width: 83%;
-  left: 3%;
-  top: 6%;
-  height: 83%;
-  transform: rotate(-8deg);
-  padding: 6%;
-  background: var(--milk);
-}
-.plan::after {
-  content: '';
-  position: absolute;
-  inset: 42% 7% 7%;
-  background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 18%);
-}
-.plan strong {
-  display: flex;
-  gap: var(--s1);
-  align-items: center;
-  font-size: var(--body);
-  margin-top: var(--s2);
-}
-.bill {
-  top: 32%;
-  right: 3%;
-  width: 54%;
-  padding: 6% 4%;
-  transform: rotate(13deg);
-  background: var(--paper);
-  text-align: center;
-  border-bottom: 4px dashed var(--line);
-}
-.bill span {
-  display: block;
-  margin-top: var(--s1);
-}
-.bill::after {
-  content: '';
-  display: block;
-  height: var(--s6);
-  margin-top: var(--s3);
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ink) 0 2px,
-    transparent 2px 6px,
-    var(--ink) 6px 7px,
-    transparent 7px 9px,
-    var(--ink) 9px 14px,
-    transparent 14px 16px
-  );
-}
-.note {
-  bottom: 3%;
-  left: 6%;
-  width: 53%;
-  padding: 7% 5%;
-  transform: rotate(-3deg);
-  background: var(--orange);
-  font-size: var(--sub);
-  letter-spacing: -0.035em;
-  line-height: 1.08;
-}
-.note::before {
-  content: '';
-  position: absolute;
-  width: 47%;
-  height: var(--s3);
-  left: 24%;
-  top: -12px;
-  transform: rotate(6deg);
-  background: color-mix(in srgb, var(--cardboard) 78%, transparent);
 }
 .options {
   background: var(--milk);
   color: var(--ink);
   padding: var(--s4);
 }
-.options label {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
+.options ul {
+  margin: 0;
+  padding-inline-start: 1.15em;
+}
+.options li {
   padding-block: var(--s2);
   border-bottom: 1px solid var(--line);
-  cursor: pointer;
 }
-.options input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--ink);
-  cursor: pointer;
+.options li::marker {
+  color: var(--orange);
 }
 .options button {
   margin-top: var(--s3);
   white-space: normal;
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Срочные дела заслоняют план продаж. */
-  .bill,
-  .note,
-  .options {
-    animation: place 0.4s ease-out backwards;
-  }
-  .note {
-    animation-delay: 0.13s;
-  }
-  @keyframes place {
-    from {
-      clip-path: inset(0 100% 0 0);
-      opacity: 0.3;
-    }
-  }
 }
 @media (max-width: 900px) {
   .layout {
@@ -163,16 +46,3 @@
     padding: var(--s3);
   }
 }
-@media (max-width: 520px), (min-width: 901px) and (max-width: 1100px) {
-  .scene {
-    min-height: 345px;
-  }
-  .note {
-    font-size: var(--body);
-  }
-  .plan strong,
-  .bill {
-    font-size: var(--small);
-  }
-}
-.story { min-width: 0 }

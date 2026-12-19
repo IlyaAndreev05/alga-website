@@ -157,6 +157,13 @@
   height: 49%;
   margin-left: 4%;
 }
+.play:focus {
+  outline: none;
+}
+.play:focus-visible .icon {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
 .play:hover .icon {
   transform: scale(1.06);
 }

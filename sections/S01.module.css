@@ -46,10 +46,15 @@
   text-wrap: balance;
 }
 .stage {
+  --box-asset: var(--box-image);
   position: relative;
   aspect-ratio: 3/2;
 }
 .stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   user-select: none;
   transition: opacity 0.22s ease-out;
@@ -168,7 +173,7 @@
     left: 0;
     right: 0;
     height: 145px;
-    background: url(../public/images/duo.webp) center bottom / 100% 3500%;
+    background: var(--box-asset) center bottom / 100% 3500%;
   }
   .label {
     z-index: 2;
@@ -491,7 +496,7 @@
     left: 49.25%;
     transform: translateX(-50%);
     width: 96vw;
-    background: url(../public/images/duo.webp) center bottom / 330% 900px;
+    background: var(--box-asset) center bottom / 330% 900px;
   }
   .main .stage::before {
     top: 47.5%;
@@ -529,5 +534,11 @@
 @media (prefers-reduced-motion: reduce) {
   .motion {
     display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .stage {
+    --box-asset: var(--box-small);
   }
 }
