@@ -86,13 +86,8 @@
 .line select {
   min-width: 0;
   width: 100%;
-  border: 1px solid var(--line);
   border-radius: var(--s1);
-  background: var(--milk);
   padding-inline: 4px;
-}
-.line select:hover {
-  border-color: var(--ink);
 }
 .line strong {
   display: flex;

@@ -36,8 +36,6 @@
   cursor: default;
 }
 .row input {
-  background: var(--paper);
-  border: 1px solid var(--line);
   border-radius: var(--s1);
   text-align: center;
   height: 44px;

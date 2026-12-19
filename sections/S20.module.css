@@ -52,8 +52,6 @@
 }
 .sheet input {
   width: 45%;
-  background: var(--paper);
-  border: 1px solid var(--muted);
   border-radius: var(--s1);
   text-align: right;
   padding: var(--s1);

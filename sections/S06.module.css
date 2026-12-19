@@ -106,9 +106,7 @@
   .mobile select {
     appearance: none;
     width: 100%;
-    border: 1px solid var(--ink);
     border-radius: var(--s2);
-    background: var(--paper);
     color: var(--ink);
     font-size: var(--body);
     font-family: inherit;

@@ -70,9 +70,7 @@
   resize: vertical;
   padding: var(--s2);
   margin-block: var(--s2);
-  border: 1px solid var(--line);
   border-radius: var(--s2);
-  background: var(--paper);
 }
 .panel > button {
   width: 100%;

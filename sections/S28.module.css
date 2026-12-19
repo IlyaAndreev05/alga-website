@@ -68,9 +68,6 @@
   padding-bottom: var(--s3);
 }
 .volume input {
-  border: none;
-  background: var(--paper);
-  border-bottom: 2px solid var(--ink);
   width: 5.5em;
   margin-left: auto;
   padding: var(--s1);

@@ -62,8 +62,6 @@
   min-width: 0;
 }
 .sheet input {
-  background: var(--milk);
-  border: 1px solid var(--line);
   border-radius: var(--s1);
   padding: 0 var(--s2);
   width: 100%;

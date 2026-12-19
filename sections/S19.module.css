@@ -36,10 +36,8 @@
 }
 .row input {
   width: 5em;
-  border: 1px solid var(--muted);
   border-radius: var(--s1);
   padding: 4px var(--s1);
-  background: var(--paper);
 }
 .slider {
   display: block;

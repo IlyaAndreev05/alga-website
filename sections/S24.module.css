@@ -85,9 +85,7 @@
 }
 .date input {
   padding: var(--s1);
-  background: var(--milk);
   color: var(--ink);
-  border: 0;
   border-radius: var(--s1);
   min-height: 46px;
   max-width: 100%;
