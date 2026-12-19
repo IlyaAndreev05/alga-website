@@ -115,7 +115,7 @@
 }
 @keyframes record {
   from {
-    transform: translateY(-8px);
+    background: var(--orange);
     opacity: 0.2;
   }
 }

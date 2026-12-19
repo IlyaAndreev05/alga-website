@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     page.goto(base + '/preview/trial/')
     page.evaluate('document.fonts.ready')
     tree = page.locator('.mast button[aria-pressed]')
-    bulbs = page.locator('.lights i')
+    bulbs = page.locator('.festoon[data-lit=true] i')
     expect(tree).to_have_attribute('aria-pressed', 'false')
     expect(bulbs).to_have_count(0)
     for w in [320, 350, 375, 390, 401, 768, 1001, 1151, 1440]:
@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         expect(bulbs).to_have_count(24)
         if w in [1440,390]:
             page.mouse.move(1,1)
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(1820)
             page.screenshot(path=out / f'lights-{w}.png')
         tree.press('Space')
         expect(bulbs).to_have_count(0)

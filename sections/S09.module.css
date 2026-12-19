@@ -96,7 +96,7 @@
     transition: transform 0.35s ease-out;
   }
   .item:hover[aria-expanded='false'] .lid {
-    transform: translateY(-5px);
+    transform: scaleY(.75);
   }
 }
 @media (max-width: 850px) {

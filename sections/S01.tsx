@@ -23,7 +23,7 @@ const orange = {
   trial: {
     style: trial.variant,
     lines: ['Первая', 'поставка по', 'себестоимости'],
-    intro: 'Фулфилмент в Казани • Условия акции уточняются',
+    intro: 'Фулфилмент в Казани • Для новых клиентов',
   },
 };
 export type Scene = 'day' | 'night' | 'brand' | keyof typeof orange;

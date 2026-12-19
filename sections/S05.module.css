@@ -149,7 +149,7 @@
   }
   @keyframes place {
     from {
-      translate: 0 -18px;
+      clip-path: inset(0 100% 0 0);
       opacity: 0.3;
     }
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { lookup, money } from '@/lib/quote';
 import styles from './S07.module.css';
 
 const copy = {
@@ -16,7 +17,7 @@ const copy = {
   contractor: 'Ваш подрядчик',
   alga: 'АЛГА',
   work: 'Упаковка и маркировка',
-  demo: 'Пример, не тариф',
+  demo: 'Пакет с клапаном · M',
   missing: 'Уточнить',
   qtyQuestion: 'Сколько штук в партии?',
   costQuestion: 'Сколько стоит обработать эту партию у вас?',
@@ -34,10 +35,10 @@ const copy = {
     'Учтите время сотрудников цеха на подготовку готовой продукции.',
     'Меняйте объём партии, чтобы сравнить расходы в сезон и после него.',
   ],
-  rate: 'Упаковка 20 ₽ и маркировка 15 ₽ за штуку. Материалы и доставка в расчёт не входят.',
+  rate: `Пакет с клапаном и упаковка — ${money(lookup(44).price)}, маркировка — ${money(lookup(16).price)} за штуку. Без доставки.`,
   time: 'Сравним трудозатраты в часах. Срок готовности зависит от числа сотрудников.',
 };
-const demoPerItem = 20 + 15;
+const unitPrice = lookup(44).price + lookup(16).price;
 const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const timeProfiles = [1, 2, 5];
 
@@ -61,7 +62,7 @@ export default function S07() {
 
   const [qty, cost, ownMinutes, teamMinutes] = values.map((v) => (v ? Number(v.replace(',', '.')) : NaN));
   const own = time ? (qty * ownMinutes) / 60 : cost;
-  const team = time ? (qty * teamMinutes) / 60 : qty * demoPerItem;
+  const team = time ? (qty * teamMinutes) / 60 : qty * unitPrice;
   const valid = (value: number) => qty > 0 && (time ? value > 0 : value >= 0);
   const format = (value: number) => number.format(value) + ' ' + copy.units[Number(time)];
   const question = !qty ? copy.qtyQuestion : time ? copy.timeQuestion : copy.costQuestion;
@@ -106,7 +107,7 @@ export default function S07() {
                   placeholder={copy.missing}
                   onChange={(event) => {
                     const value = event.target.value;
-                    if (!(i ? /^\d{0,8}([.,]\d{0,2})?$/ : /^\d{0,7}$/).test(value)) return;
+                    if (!(i ? /^\d{0,8}([.,]\d{0,2})?$/ : /^\d{0,6}$/).test(value)) return;
                     setValues((prev) => prev.map((v, j) => (i === j ? value : v)));
                     setChecked(false);
                   }}
@@ -148,7 +149,12 @@ export default function S07() {
               {copy.estimate}
             </button>
           ) : (
-            <a href="#s08">{copy.next}</a>
+            <a
+              href="#s08"
+              onClick={() => window.dispatchEvent(new CustomEvent('alga:comparison', { detail: values[0] }))}
+            >
+              {copy.next}
+            </a>
           )}
         </div>
       </div>

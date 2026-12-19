@@ -6,7 +6,7 @@ import s from './S26.module.css';
 const copy = {
   title: 'Что о нас говорят селлеры',
   empty:
-    'Пока нет отзывов с разрешением на публикацию. Выберите услугу, чтобы уточнить у команды, как проходит такая поставка.',
+    'Выберите услугу и подготовьте вопрос команде о своей поставке.',
   group: 'Услуга',
   question: 'Вопрос команде АЛГА',
   ask: 'Задать вопрос',
@@ -46,7 +46,7 @@ export default function S26() {
     <section className={`section ${s.section}`} id="s26" aria-labelledby="seller-voices">
       <div className={`wrap ${s.layout}`}>
         <div className={s.intro}>
-          <h2 id="seller-voices">{copy.title}</h2>
+          <h2 id="seller-voices">{review ? copy.title : 'Что спросить у фулфилмента?'}</h2>
           <p>{review ? copy.intro : copy.empty}</p>
           <div className={s.tabs} role="group" aria-label={copy.group}>
             {topics.map(([name], i) => (

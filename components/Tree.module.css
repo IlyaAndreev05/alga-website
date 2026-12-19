@@ -26,7 +26,7 @@
     transform: rotate(-7deg);
   }
   .tree:active svg {
-    transform: scale(.92);
+    transform: scale(0.92);
   }
 }
 @media (max-width: 1000px) {
@@ -40,12 +40,23 @@
 }
 @media (max-width: 379px) {
   .tree ~ .calc:global(.hot) {
-    padding-inline: 12px;
+    padding-inline: 8px;
+    font-size: 13px;
   }
-  .tree ~ .calc:global(.hot) svg {
-    display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tree[aria-pressed='true'] svg {
+    animation: sway 0.65s ease-out;
   }
-  .calc span {
-    display: none;
+}
+@keyframes sway {
+  25% {
+    rotate: 13deg;
+  }
+  55% {
+    rotate: -8deg;
+  }
+  75% {
+    rotate: 4deg;
   }
 }

@@ -53,7 +53,7 @@
     transition: transform 0.28s ease-out;
   }
   .option:is(:focus-visible, :hover) .item {
-    transform: translateY(-10px) rotate(-4deg);
+    transform: perspective(560px) rotateY(-16deg);
   }
 }
 @media (max-width: 760px) {

@@ -17,10 +17,13 @@ const copy = {
   menu: 'Меню',
   close: 'Закрыть',
   title: 'Обсудить поставку',
-  demo: 'Демонстрация. Заявка не отправлена, данные не сохранены.',
-  done: 'Готово',
+  demo: 'Скопируйте запрос и отправьте его менеджеру в вашем чате.',
+  done: 'Закрыть',
+  save: 'Скопировать запрос',
+  copied: 'Скопировано',
+  fallback: 'Выделите текст, чтобы скопировать его',
   foot: [
-    ['Данные в демо', '/privacy'],
+    ['Обработка данных', '/privacy'],
     ['Тарифы', '/prices'],
     ['Документы', '/documents'],
     ['Вопросы', '/#s30'],
@@ -73,8 +76,10 @@ export function Header() {
 export function Footer() {
   const ref = useRef<HTMLDialogElement>(null);
   const [task, set] = useState('');
+  const [message, setMessage] = useState(copy.save);
   useEffect(() => {
     const show = (ev: Event) => {
+      setMessage(copy.save);
       set(String((ev as CustomEvent).detail));
       ref.current?.showModal();
     };
@@ -98,9 +103,23 @@ export function Footer() {
             <X />
           </button>
           <h3>{copy.title}</h3>
-          <p>{task}</p>
+          <p style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{task}</p>
           <p>{copy.demo}</p>
-          <button className="btn">{copy.done}</button>
+          <button
+            type="button"
+            className="btn"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(task);
+                setMessage(copy.copied);
+              } catch {
+                setMessage(copy.fallback);
+              }
+            }}
+          >
+            {message}
+          </button>
+          <button>{copy.done}</button>
         </form>
       </dialog>
     </>

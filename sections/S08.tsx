@@ -1,114 +1,246 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { ArrowRight, ReceiptText } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ArrowDownRight, Download, ReceiptText, Search, X } from 'lucide-react';
+import {
+  discountSteps,
+  groups,
+  lookup,
+  money,
+  parseTask,
+  quote,
+  rates,
+  sizes,
+  storageRate,
+  tiers,
+  valueOf,
+  type Edit,
+  type Input,
+} from '@/lib/quote';
 import s from './S08.module.css';
 
 const t = {
-  title: 'Сколько будет стоить ваша поставка?',
-  intro: 'Опишите товар своими словами или заполните поля.',
-  mode: 'Способ ввода',
-  ai: 'AI',
-  regular: 'Обычный',
-  demo: 'Демо без подключения к AI. Ищем количество и работы по ключевым словам.',
-  description: 'Что нужно сделать с товаром?',
-  example: 'Упаковать 300 футболок для Ozon и наклеить этикетки',
-  use: 'Подставить пример',
-  parse: 'Разобрать описание',
-  update: 'Обновить параметры',
-  empty: 'Опишите партию или подставьте пример.',
-  check: 'Проверьте параметры перед расчётом.',
-  count: 'Сколько штук в партии?',
-  countTip: 'Введите целое число от 1 до 999 999.',
-  services: 'Какие работы нужны?',
-  missing: 'Выберите хотя бы одну работу.',
-  calc: 'Рассчитать стоимость',
-  request: 'Получить предложение',
-  summary: 'Смета',
-  disclaimer: 'Пример, не тариф',
-  initial: 'Здесь появится стоимость работ за штуку и за всю партию.',
-  ready: 'Проверьте состав работ и нажмите «Рассчитать стоимость».',
-  other: 'Хранение и доставка',
-  unknown: 'уточнить',
+  title: 'Калькулятор фулфилмента',
+  intro: 'Выберите схему и укажите объём партии. Смета обновится сразу.',
+  mode: 'Схема отгрузки',
+  fbo: 'Партия на склад',
+  fbs: 'Заказы покупателям',
+  desc: 'Описать словами',
+  regular: 'По параметрам',
+  description: 'Товар, количество и работы',
+  prompt: 'Что нужно сделать с товаром?',
+  parse: 'Заполнить параметры',
+  check: 'Сверьте количество и выбранные работы. Дополнительные услуги можно добавить ниже.',
+  unclear: 'Укажите количество и услуги или выберите параметры вручную.',
+  pending: 'Нажмите «Заполнить параметры», чтобы пересчитать смету по описанию.',
+  tiers: 'Категория определяется по фактическому объёму одной упаковки.',
+  extras: 'Фиксацию крышек нужно оценить отдельно. Она не входит в расчёт.',
+  boxes: 'Укладка учтена. Если нужны сами короба, выберите их размер и количество отдельно.',
+  delivery: 'Для отгрузки добавьте направление и количество мест в разделе «Доставка».',
+  packing: 'Стоимость упаковки в ставку FBS по объёму не включена.',
+  missingQty: 'Укажите, сколько штук в партии.',
+  comparison: 'Из сравнения перенесены количество, пакет с клапаном M и маркировка.',
+  qty: 'Количество, шт.',
   unit: 'За штуку',
   total: 'За партию',
-  partial: 'За работы с ценой',
-  hint: 'В сумму входят только работы с указанной ценой.',
-  items: 'шт.',
-  rub: '₽',
-  times: '×',
+  jobs: 'Работы и материалы',
+  fee: 'Цена с учётом габарита',
+  volume: 'Объём одной упаковки, л',
+  days: 'Хранение, суток',
+  included: 'В ставку входят приёмка, сборка, маркировка, сканирование КИЗ и отгрузка.',
+  price: 'По объёму',
+  dimension: 'По габаритам',
+  sizeLabel: 'Сумма трёх сторон и вес',
+  sizeNote: 'Только сборка. Выберите категорию, в которую товар входит и по размеру, и по весу.',
+  otherSize: 'Больше 60 см или 5 кг',
+  store: 'Хранение',
+  liter: 'за литр в сутки',
+  applied: 'Согласованная скидка на работы',
+  full: 'Без скидки',
+  warehouseDiscount: 'Согласована скидка 5% на складские работы',
+  find: 'Найти услугу или город',
+  notFound: 'Такой позиции нет в прайсе. Уточните стоимость отдельно.',
+  choose: 'Отметьте работы в одной из категорий.',
+  selected: 'Выбрано',
+  clear: 'Снять выбор',
+  dimensions: 'Габарит',
+  count: 'Объём или количество',
+  scale: 'Множитель к ставке',
+  sum: 'Смета',
+  copy: 'Обсудить расчёт',
+  save: 'Скачать смету',
+  back: 'К смете',
+  no: 'Проверьте параметры',
+  estimate: 'Включены только выбранные позиции. Закрепим стоимость до приёмки товара.',
+  descMode: 'Способ ввода',
+  id: 'АЛГА',
+  empty: 'Выберите категорию по объёму или запросите индивидуальную ставку.',
+  period: 'Для хранения по FBO уточните расчётный период до оплаты.',
+  min: 'л и меньше',
+  per: 'за шт.',
+  equal: '×',
 };
-const jobs = [
-  { title: 'Упаковка', price: 20, pattern: /упак|пакет|плёнк|пленк/i },
-  { title: 'Маркировка', price: 15, pattern: /маркир|этикет|стикер|штрих/i },
-  { title: 'Проверка', price: 10, pattern: /провер|осмотр|брак/i },
-  { title: 'Сборка коробов', price: null, pattern: /короб/i },
-  { title: 'Отгрузка', price: null, pattern: /отгруз/i },
-];
-const money = (n: number) => n.toLocaleString('ru-RU') + ' ' + t.rub;
-function parse(input: string) {
-  const match =
-    input.match(
-      /(?:^|\s)(\d{1,3}(?:[   ]\d{3})+|\d+)(?![\d.,]\d)(?=\s*(?:шт|единиц|ед\.|товар|предмет|издели))/i,
-    ) ?? input.match(/(?:^|\s)(\d{1,3}(?:[   ]\d{3})+|\d+)(?=\s|$|[.,](?!\d))/);
+const types = ['FBO', 'FBS'] as const;
+const start = (task: string): Input => {
+  const input = parseTask(task);
   return {
-    qty: match?.[1].replace(/\s/g, '') ?? '',
-    selected: jobs.filter((j) => j.pattern.test(input)).map((j) => j.title),
+    ...input,
+    qty: task ? input.qty : '100',
+    days: input.days || (/хранени/i.test(task) && !/без хранения/i.test(task) ? '' : '0'),
+    selection: task ? input.selection : { 44: {}, 16: {} },
+    bySize: false,
+    discount: 0,
+    size: 40,
+    fboDiscount: false,
   };
+};
+function Amount({ amount }: { amount: number }) {
+  const node = useRef<HTMLSpanElement>(null);
+  const last = useRef(amount);
+  useEffect(() => {
+    const span = node.current;
+    if (!span) return;
+    const prev = last.current;
+    if (prev === amount || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      last.current = amount;
+      span.textContent = money(amount);
+      return;
+    }
+    const start = performance.now();
+    let raf = 0;
+    function frame(time: number) {
+      const p = Math.min(1, Math.max(0, (time - start) / 210));
+      last.current = p === 1 ? amount : prev + (amount - prev) * (1 - (1 - p) ** 3);
+      if (span) span.textContent = money(last.current);
+      if (p < 1) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [amount]);
+  return <span ref={node}>{money(amount)}</span>;
 }
-
 export default function S08() {
   return <Calculator />;
 }
 
-export function Calculator({ task = '', standalone = false }: { task?: string; standalone?: boolean }) {
+export function Calculator({
+  task = '',
+  standalone = false,
+  initialScheme = 'FBO',
+}: {
+  task?: string;
+  standalone?: boolean;
+  initialScheme?: Input['mode'];
+}) {
   const Heading = standalone ? 'h1' : 'h2';
-  const [ai, setAI] = useState(true);
+  const [form, setForm] = useState<Input>(() => (task ? start(task) : { ...start(''), mode: initialScheme }));
   const [draft, setDraft] = useState(task);
-  const [source, setSource] = useState(task);
-  const [data, setData] = useState(() => parse(task));
+  const [textMode, setTextMode] = useState(Boolean(task));
+  const [applied, setApplied] = useState(task);
+  const [compared, setCompared] = useState(false);
+  const [knownQty, setKnownQty] = useState(task ? form.qty : '');
+  const pending = textMode && (draft.trim() !== applied.trim() || (!draft.trim() && !knownQty));
+  const [msg, setMsg] = useState(task ? (form.qty ? t.check : t.missingQty) : '');
+  const [find, setFind] = useState('');
+  const [group, setGroup] = useState(task && Object.keys(form.selection).length ? t.selected : groups[0]);
+  const { mode, qty, volume, days, selection, bySize, size, discount, fboDiscount } = form;
+  const result = pending
+    ? { lines: [], total: 0, perItem: 0, error: !draft.trim() ? t.unclear : t.pending }
+    : quote(form);
+  const packageMode = mode === 'FBS' && !bySize;
+  const chosen = Object.keys(selection).map(Number);
+  const tier = tiers.find((t) => valueOf(volume) <= t.max && valueOf(volume) > 0);
+  const receipt = useRef<HTMLElement>(null);
+  const patch = (obj: Partial<Input>) => {
+    setCompared(false);
+    setForm((old) => ({ ...old, ...obj }));
+  };
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('alga:batch', { detail: data }));
-  }, [data]);
-  const [error, setError] = useState(false);
-  const [attempted, setAttempted] = useState(false);
-  const [done, setDone] = useState(false);
-  const expanded = !!source || !ai || !!data.qty || !!data.selected.length || attempted;
-  const count = Number(data.qty);
-  const valid = /^\d{1,6}$/.test(data.qty) && count > 0;
-  const lines = jobs.filter((j) => data.selected.includes(j.title));
-  const unit = lines.reduce((n, j) => (j.price === null ? n : n + j.price), 0);
-  const incomplete = lines.some((j) => j.price === null);
-  const question = !valid ? (data.qty ? t.countTip : t.count) : !lines.length ? t.services : '';
-  function edit(value: string) {
-    setDraft(value);
-    setError(false);
-    setDone(false);
+    if (standalone) return;
+    function compare(event: Event) {
+      const qty = (event as CustomEvent<string>).detail;
+      setKnownQty(qty);
+      setForm({ ...start(''), qty });
+      setTextMode(false);
+      setCompared(true);
+      setFind('');
+      setGroup(t.selected);
+      setDraft('');
+      setApplied('');
+      setMsg('');
+    }
+    window.addEventListener('alga:comparison', compare);
+    return () => window.removeEventListener('alga:comparison', compare);
+  }, [standalone]);
+  function change(id: number, edit?: Edit) {
+    const sel = { ...selection };
+    if (edit) sel[id] = { ...sel[id], ...edit };
+    else delete sel[id];
+    patch({ selection: sel });
   }
   function analyze() {
-    if (!draft.trim()) return setError(true);
-    setData(parse(draft));
-    setSource(draft);
-    setDone(false);
-    setAttempted(false);
+    const parsed = parseTask(draft);
+    const found = Object.keys(parsed.selection).length > 0;
+    if (!draft.trim()) {
+      setMsg(t.unclear);
+      return;
+    }
+    const nextMode = /fbs|фбс|fbo|фбо/i.test(draft) ? parsed.mode : mode;
+    const nextQty = parsed.qty || knownQty;
+    if (parsed.qty) setKnownQty(parsed.qty);
+    const needsDays = /хранени/i.test(draft) && !/без хранения/i.test(draft);
+    patch({
+      mode: nextMode,
+      qty: nextQty,
+      volume: parsed.volume,
+      days: parsed.days || (needsDays ? '' : '0'),
+      selection: parsed.selection,
+      bySize: false,
+    });
+    setApplied(draft);
+    setMsg(!nextQty ? t.missingQty : !found && nextMode === 'FBO' ? t.unclear : t.check);
+    setFind('');
+    setGroup(found ? t.selected : groups[0]);
   }
-  function calculate() {
-    setAttempted(true);
-    if (!question) setDone(true);
-    else document.getElementById(valid ? 's08-job-0' : 's08-qty')?.focus();
+  const notes = [
+    mode === 'FBO' && /фиксаци[яию] крышек/i.test(applied) && t.extras,
+    mode === 'FBO' && selection[27] && !selection[65] && !selection[66] && t.boxes,
+    mode === 'FBO' && /отгруз|достав/i.test(applied) && !chosen.some((id) => id >= 79) && t.delivery,
+    packageMode && /упаковк|упаковать/i.test(applied) && !/без упаковки/i.test(applied) && t.packing,
+  ].filter((note): note is string => Boolean(note));
+  const taskText = [
+    t.id + ' · ' + mode + ' · ' + qty + ' шт.',
+    ...result.lines.map((l) => l.label + ' · ' + l.detail + ' = ' + money(l.amount)),
+    t.total + ' ' + money(result.total),
+    t.unit + ' ' + money(result.perItem),
+    ...notes,
+    t.estimate,
+  ].join('\n');
+  const work = result.lines.map((line) => line.label).join(', ');
+  useEffect(() => {
+    if (standalone) return;
+    const detail = result.error ? { qty: '', work: '', estimate: '' } : { qty, work, estimate: taskText };
+    window.dispatchEvent(new CustomEvent('alga:batch', { detail }));
+  }, [standalone, qty, work, taskText, result.error]);
+
+  function download() {
+    const url = URL.createObjectURL(new Blob(['\ufeff' + taskText], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ALGA-' + mode + '-' + qty + '.txt';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function request() {
-    const detail = [
-      source,
-      count + ' ' + t.items,
-      ...data.selected,
-      t.disclaimer,
-      unit ? money(unit * count) : t.unknown,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    window.dispatchEvent(new CustomEvent('alga:request', { detail }));
-  }
+  const query = find.trim().toLocaleLowerCase('ru');
+  const list = rates.filter(
+    (r) =>
+      (r.id < 39 || r.id > 41) &&
+      (query
+        ? (r.name + ' ' + r.unit + ' ' + r.group).toLowerCase().includes(query)
+        : group === t.selected
+          ? Boolean(selection[r.id])
+          : r.group === group),
+  );
   return (
     <section id="s08" className={`section ${s.section}`} aria-labelledby="s08-title">
       <div className="wrap">
@@ -118,135 +250,310 @@ export function Calculator({ task = '', standalone = false }: { task?: string; s
         <p className={`lead ${s.intro}`}>{t.intro}</p>
         <div className={s.grid}>
           <div className={s.entry}>
-            <div className={s.modes} role="group" aria-label={t.mode}>
-              {[true, false].map((mode) => (
-                <button key={String(mode)} aria-pressed={ai === mode} onClick={() => setAI(mode)}>
-                  {mode ? t.ai : t.regular}
+            <div className={s.schemes} role="group" aria-label={t.mode}>
+              {types.map((k) => (
+                <button key={k} aria-pressed={mode === k} onClick={() => patch({ mode: k })}>
+                  <b>{k}</b>
+                  <span>{k === 'FBO' ? t.fbo : t.fbs}</span>
                 </button>
               ))}
             </div>
-            {ai && (
-              <>
-                <label htmlFor="s08-description">{t.description}</label>
+            <div className={s.modes} role="group" aria-label={t.descMode}>
+              {[false, true].map((m) => (
+                <button key={String(m)} aria-pressed={m === textMode} onClick={() => setTextMode(m)}>
+                  {m ? t.desc : t.regular}
+                </button>
+              ))}
+            </div>
+            {compared && <p role="status">{t.comparison}</p>}
+            {textMode && (
+              <div className={s.prompt}>
+                <label htmlFor="s08-text">{t.description}</label>
                 <textarea
-                  id="s08-description"
-                  rows={expanded ? 2 : 3}
-                  maxLength={500}
-                  placeholder={t.example}
+                  id="s08-text"
+                  rows={2}
+                  placeholder={t.prompt}
                   value={draft}
-                  onChange={(e) => edit(e.target.value)}
-                  aria-invalid={error}
+                  maxLength={500}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    setMsg('');
+                  }}
                 />
-                <p className={`small ${s.note}`}>{t.demo}</p>
-                {error && <p role="alert">{t.empty}</p>}
-                {(!source || draft !== source) && (
-                  <div className={s.actions}>
-                    <button className="btn" onClick={analyze}>
-                      {source ? t.update : t.parse}
-                      <ArrowRight size={20} aria-hidden />
-                    </button>
-                    {!source && (
-                      <button className={s.example} onClick={() => edit(t.example)}>
-                        {t.use}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </>
+                <button type="button" className="btn" onClick={analyze}>
+                  {t.parse}
+                  <ArrowDownRight aria-hidden size={18} />
+                </button>
+                {msg && <p role="status">{msg}</p>}
+              </div>
             )}
-            {expanded && (!ai || source === draft) && (
-              <div className={s.fields}>
-                {ai && <p role="status">{t.check}</p>}
-                <label htmlFor="s08-qty">{t.count}</label>
+            {mode === 'FBS' && (
+              <div className={s.modes}>
+                {[false, true].map((b) => (
+                  <button key={String(b)} aria-pressed={bySize === b} onClick={() => patch({ bySize: b })}>
+                    {b ? t.dimension : t.price}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className={s.columns}>
+              <label>
+                {t.qty}
                 <input
                   id="s08-qty"
                   inputMode="numeric"
-                  value={data.qty}
-                  aria-invalid={!valid && (attempted || !!data.qty)}
+                  value={qty}
+                  maxLength={6}
                   onChange={(e) => {
-                    setData({ ...data, qty: e.target.value.trim() });
-                    setDone(false);
+                    setKnownQty(e.target.value);
+                    patch({ qty: e.target.value });
+                    if (msg === t.missingQty) setMsg(t.check);
                   }}
                 />
-                {!valid && (attempted || !!data.qty) && (
-                  <p role="alert" className="small">
-                    {t.countTip}
-                  </p>
-                )}
-                <fieldset>
-                  <legend>{t.services}</legend>
-                  <div className={s.jobs}>
-                    {jobs.map(({ title }, i) => (
-                      <label key={title}>
-                        <input
-                          type="checkbox"
-                          id={`s08-job-${i}`}
-                          checked={data.selected.includes(title)}
-                          onChange={(e) => {
-                            setData({
-                              ...data,
-                              selected: e.target.checked
-                                ? [...data.selected, title]
-                                : data.selected.filter((x) => x !== title),
-                            });
-                            setDone(false);
-                          }}
-                        />
-                        {title}
-                      </label>
+              </label>
+              {packageMode && (
+                <>
+                  <label>
+                    {t.volume}
+                    <input
+                      id="s08-volume"
+                      inputMode="decimal"
+                      value={volume}
+                      maxLength={11}
+                      onChange={(e) => patch({ volume: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    {t.days}
+                    <input
+                      id="s08-days"
+                      inputMode="numeric"
+                      value={days}
+                      maxLength={4}
+                      onChange={(e) => patch({ days: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    {t.applied}
+                    <select value={discount} onChange={(e) => patch({ discount: Number(e.target.value) })}>
+                      {discountSteps.map((n) => (
+                        <option key={n} value={n}>
+                          {n ? n + '%' : t.full}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
+              {mode === 'FBS' && bySize && (
+                <label>
+                  {t.sizeLabel}
+                  <select value={size} onChange={(e) => patch({ size: Number(e.target.value) })}>
+                    {[39, 40, 41].map((id) => (
+                      <option key={id} value={id}>
+                        {lookup(id).name}
+                      </option>
+                    ))}
+                    <option value={0}>{t.otherSize}</option>
+                  </select>
+                </label>
+              )}
+            </div>
+            {mode === 'FBS' ? (
+              bySize ? (
+                <p className="small">{size ? t.sizeNote : t.empty}</p>
+              ) : (
+                <>
+                  <p>{t.tiers}</p>
+                  <div className={s.bands}>
+                    {tiers.map((b) => (
+                      <div key={b.id} aria-current={tier?.id === b.id ? 'true' : undefined}>
+                        <b>{b.id}</b>
+                        <small>≤ {b.max.toLocaleString('ru-RU')} л</small>
+                        <strong>{money(b.price)}</strong>
+                      </div>
                     ))}
                   </div>
-                </fieldset>
-                {attempted && !lines.length && <p role="alert">{t.missing}</p>}
-                <button className="btn" onClick={calculate}>
-                  {t.calc}
-                  <ArrowRight size={20} aria-hidden />
+                  <p>{t.included}</p>
+                  <p className="small">
+                    {t.store} · {money(storageRate)} {t.liter}
+                  </p>
+                </>
+              )
+            ) : (
+              <>
+                <div className={s.tools}>
+                  <h3>{t.jobs}</h3>
+                  <button
+                    onClick={() => {
+                      patch({ selection: {} });
+                      setFind('');
+                      setGroup(groups[0]);
+                    }}
+                  >
+                    {t.clear}
+                  </button>
+                </div>
+                <div className={s.filters}>
+                  <select
+                    aria-label={t.jobs}
+                    value={group}
+                    onChange={(e) => {
+                      setGroup(e.target.value);
+                      setFind('');
+                    }}
+                  >
+                    {[...groups, t.selected].map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                        {g === t.selected ? ' · ' + chosen.length : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <label>
+                    <Search size={16} aria-hidden />
+                    <input
+                      type="search"
+                      aria-label={t.find}
+                      placeholder={t.find}
+                      value={find}
+                      onChange={(e) => setFind(e.target.value)}
+                    />
+                  </label>
+                </div>
+                {!list.length && <p className="small">{query ? t.notFound : t.choose}</p>}
+                <div className={s.list}>
+                  {list.map((r) => {
+                    const edit = selection[r.id];
+                    const k = edit?.factor ?? r.factor ?? 1;
+                    return (
+                      <div key={r.id} className={s.option} data-active={!!edit}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={!!edit}
+                            onChange={(e) => change(r.id, e.target.checked ? {} : undefined)}
+                          />
+                          <span>{r.name}</span>
+                          <b title={t.fee}>
+                            {money(r.price * k)} / {r.unit}
+                          </b>
+                        </label>
+                        {edit && (
+                          <div className={s.adjust}>
+                            {r.factor && (
+                              <label>
+                                {t.dimensions}
+                                <select
+                                  aria-label={t.dimensions + ' · ' + r.name}
+                                  value={k}
+                                  onChange={(e) => change(r.id, { factor: Number(e.target.value) })}
+                                >
+                                  {sizes.map((o) => (
+                                    <option key={o.value} value={o.value}>
+                                      {o.label} × {o.value.toLocaleString('ru-RU')}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            )}
+                            <label>
+                              {r.unit}
+                              <input
+                                aria-label={t.count + ' · ' + r.name + ' · ' + r.unit}
+                                inputMode={r.unit === 'м³' ? 'decimal' : 'numeric'}
+                                maxLength={11}
+                                value={edit.count ?? ''}
+                                placeholder={edit.count === '' ? t.count : r.unit === 'шт.' ? qty : '1'}
+                                onChange={(e) => change(r.id, { count: e.target.value || undefined })}
+                              />
+                            </label>
+                          </div>
+                        )}
+                        {r.id === 5 && edit && <p className="small">{t.period}</p>}
+                      </div>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className={s.selected}
+                  onClick={() => {
+                    setFind('');
+                    setGroup(t.selected);
+                  }}
+                >
+                  {t.selected} · {chosen.length}
                 </button>
-              </div>
+                <label className={s.check}>
+                  <input
+                    type="checkbox"
+                    checked={fboDiscount}
+                    onChange={(e) => patch({ fboDiscount: e.target.checked })}
+                  />
+                  {t.warehouseDiscount}
+                </label>
+              </>
             )}
           </div>
-          <aside className={s.receipt} aria-live="polite">
+          <button className={s.compact} onClick={() => receipt.current?.scrollIntoView({ block: 'start' })}>
+            {t.back} <b>{result.error ? t.no : money(result.total)}</b> ↓
+          </button>
+          <aside ref={receipt} className={s.receipt} aria-label={t.sum}>
             <div className={s.row}>
-              <h3>{t.summary}</h3>
-              <ReceiptText size={32} aria-hidden />
+              <h3>
+                {t.sum} · {mode}
+              </h3>
+              <ReceiptText size={30} aria-hidden />
             </div>
-            <strong className={s.stamp}>{t.disclaimer}</strong>
-            {done ? (
-              <div className={s.print} key={data.qty + data.selected.join()}>
-                {lines.map((j) => (
-                  <div className={s.row} key={j.title}>
-                    <span>
-                      {j.title}
-                      {j.price && (
-                        <small>
-                          {count} {t.times} {money(j.price)}
-                        </small>
-                      )}
-                    </span>
-                    <strong>{j.price ? money(j.price * count) : t.unknown}</strong>
-                  </div>
-                ))}
-                <div className={s.row}>
-                  <span>{t.other}</span>
-                  <span>{t.unknown}</span>
-                </div>
-                {unit > 0 && (
-                  <>
-                    <div className={s.row}>
-                      <strong>{t.unit}</strong>
-                      <strong>{money(unit)}</strong>
-                    </div>
-                    <p>{incomplete ? t.partial : t.total}</p>
-                    <strong className={s.sum}>{money(unit * count)}</strong>
-                    <p className="small">{t.hint}</p>
-                  </>
-                )}
-                <button className="btn hot" onClick={request}>
-                  {t.request}
-                </button>
-              </div>
+            {result.error ? (
+              <p role="alert">{result.error}</p>
             ) : (
-              <p>{ai && (!source || draft !== source) ? t.initial : question || t.ready}</p>
+              <>
+                <div className={s.lines}>
+                  {result.lines.map((l, i) => (
+                    <div className={s.line} key={l.label + l.detail}>
+                      <span>
+                        {l.label}
+                        <small>{l.detail}</small>
+                      </span>
+                      <b>{money(l.amount)}</b>
+                      {mode === 'FBO' && i < chosen.length && (
+                        <button aria-label={'Убрать ' + l.label} onClick={() => change(chosen[i])}>
+                          <X size={15} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className={s.row}>
+                  <span>{t.unit}</span>
+                  <b>{money(result.perItem)}</b>
+                </div>
+                <div aria-live="polite" className={s.total}>
+                  {t.total}
+                  <strong>
+                    <Amount amount={result.total} />
+                  </strong>
+                </div>
+                {notes.map((note) => (
+                  <p className="small" key={note}>
+                    {note}
+                  </p>
+                ))}
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => window.dispatchEvent(new CustomEvent('alga:request', { detail: taskText }))}
+                >
+                  {t.copy}
+                </button>
+                <button type="button" className={s.save} onClick={download}>
+                  <Download aria-hidden size={18} />
+                  {t.save}
+                </button>
+                <small>{t.estimate}</small>
+              </>
             )}
             <div aria-hidden className={s.code} />
           </aside>

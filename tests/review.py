@@ -44,6 +44,8 @@ with sync_playwright() as p:
         page.evaluate("document.fonts.ready")
         page.wait_for_timeout(170)
         assert page.locator("h1").count() == 1
+        copy = (page.locator('main').inner_text() + page.locator('footer').inner_text()).lower()
+        assert not any(word in copy for word in ('демо', 'пример', 'тестов', 'учебн')), route
         print(route or "main", page.locator("h1").count(), flush=True)
         for w, h in [(1440, 960), (1024, 770), (768, 1024), (320, 725), (390, 844)]:
             page.set_viewport_size(dict(width=w, height=h))
@@ -94,14 +96,19 @@ with sync_playwright() as p:
     l("#s22 button").first.click()
     assert l("#s22 dialog[open]").count()
     page.keyboard.press("Escape")
+    page.locator("#s08").get_by_text("Описать словами").click()
     l("#s08 textarea").fill("Упаковать 300 футболок для Ozon и наклеить этикетки")
-    page.get_by_text("Разобрать описание", exact=True).click()
-    page.locator("#s08").get_by_text("Рассчитать стоимость", exact=True).click()
-    assert "10500" in "".join(l("#s08").inner_text().split())
+    page.get_by_text("Заполнить параметры", exact=True).click()
+    page.wait_for_timeout(360)
+    assert "5100" in "".join(l("#s08").inner_text().split())
     print("calc", l("#s08").inner_text()[-250:])
     print("final", l("#s32").inner_text()[:350])
     assert "300" in l("#s32").inner_text()
-    page.locator("#s08").get_by_text("Обычный", exact=True).click()
+    assert "Пакет с клапаном · M" in l("#s32").inner_text()
+    l("#s32 button.btn").first.click()
+    assert "5100" in "".join(l("dialog[open]").inner_text().split())
+    page.keyboard.press("Escape")
+    page.locator("#s08").get_by_text("По параметрам", exact=True).click()
     assert l("#s08-qty").input_value() == "300"
     print("errors", errors, "external", external, "POST", posts)
     assert not errors and not posts and not external

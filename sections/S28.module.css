@@ -28,10 +28,9 @@
   stroke: var(--ink);
   stroke-width: 2;
   stroke-linejoin: round;
-  transition: transform 0.23s ease;
+  transition: fill .2s, stroke .2s;
 }
 .goods button[aria-pressed='true'] svg {
-  transform: translateY(-10px);
   fill: var(--ink);
   stroke: var(--milk);
 }
@@ -44,7 +43,7 @@
 }
 @media (hover: hover) {
   .goods button[aria-pressed='false']:hover svg {
-    transform: translateY(-4px);
+    stroke-width: 4;
   }
 }
 .sheet {

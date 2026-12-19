@@ -58,7 +58,7 @@
   }
   @keyframes place {
     from {
-      transform: translateY(-14px) rotate(5deg);
+      clip-path: circle(0 at 50% 50%);
       opacity: 0.5;
     }
   }

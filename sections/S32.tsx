@@ -8,10 +8,9 @@ const trial = process.env.NEXT_PUBLIC_TRIAL !== 'off';
 const t = {
   title: 'Ну что, Алга?',
   intro: 'Давайте начнём с одной поставки.',
-  offer: 'Обсуждаем акцию для новых клиентов. Первую поставку хотим подготовить по себестоимости.',
+  offer: 'Впервые с АЛГА? Запросите условия первой поставки по себестоимости.',
   regular: 'Подберём упаковку и рассчитаем стоимость работ для пробной партии.',
-  terms:
-    'Проект акции для новых клиентов. Для подготовки первой поставки по себестоимости обсуждаем лимит 50 000 ₽. Пока не определили, к чему он относится, какие работы входят, как считать себестоимость и оплачивать превышение.',
+  terms: 'Хочу узнать условия первой поставки по себестоимости.',
   standardTerms: 'Пробная партия. Согласуем работы, сроки и стоимость до приёмки товара.',
   label: 'Первая поставка',
   jobs: 'Работы',
@@ -23,10 +22,10 @@ const t = {
   button: 'Поехали!',
 };
 
-type Batch = { qty: string; selected: string[] };
+type Batch = { qty: string; work: string; estimate: string };
 
 export default function S32() {
-  const [batch, setBatch] = useState<Batch>({ qty: '', selected: [] });
+  const [batch, setBatch] = useState<Batch>({ qty: '', work: '', estimate: '' });
   useEffect(() => {
     const update = (event: Event) => setBatch((event as CustomEvent<Batch>).detail);
     window.addEventListener('alga:batch', update);
@@ -35,10 +34,10 @@ export default function S32() {
 
   const valid = /^\d{1,6}$/.test(batch.qty) && Number(batch.qty) > 0;
   const quantity = valid ? Number(batch.qty).toLocaleString('ru-RU') + ' ' + t.unit : '';
-  const jobs = batch.selected.join(', ');
+  const jobs = batch.work;
 
   function request() {
-    const detail = [quantity, jobs, trial ? t.terms : t.standardTerms].filter(Boolean).join(' · ');
+    const detail = [trial ? t.terms : t.standardTerms, batch.estimate].filter(Boolean).join('\n\n');
     window.dispatchEvent(new CustomEvent('alga:request', { detail }));
   }
 

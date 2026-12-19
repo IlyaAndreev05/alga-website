@@ -119,10 +119,12 @@ h3,
   padding: 12px var(--s3);
   border-radius: 100px;
   line-height: 1.2;
-  transition: transform 0.2s;
+  transition: filter 0.2s;
 }
 .btn:hover {
-  transform: translateY(-2px);
+  filter: brightness(1.13);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .btn.hot {
   background: var(--orange);
@@ -360,7 +362,7 @@ html {
     width: 20px;
   }
 }
-@media (max-width: 349px) {
+@media (max-width: 374px) {
   .mast .logo {
     font-size: 0;
     gap: 0;
@@ -376,39 +378,90 @@ html {
     width: 38px;
   }
 }
-.lights {
-  pointer-events: none;
+
+.mast {
+  --fir: #075238;
+  --wire: #183426;
+  --lamp: #ffe4a3;
+  transition: background 0.6s 0.45s;
+}
+.mast:has(.festoon[data-lit='true']) {
+  background: color-mix(in srgb, var(--fir) 90%, transparent);
+  transition-delay: 0s;
+}
+.festoon {
   position: absolute;
-  inset: auto 4% -5px;
+  inset: auto 3.8% 0;
+  top: calc(100% - 2px);
+  height: clamp(22px, 2.1vw, 32px);
+  pointer-events: none;
   display: flex;
-  justify-content: space-between;
+  transform-origin: top;
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform 0.65s 0.22s ease-in-out,
+    opacity 0.18s 0.7s;
 }
-.lights i {
-  height: 9px;
-  width: 6px;
-  border-radius: 6px;
+.festoon[data-lit='true'] {
+  transform: scaleY(1);
+  opacity: 1;
+  transition:
+    transform 0.75s 0.12s cubic-bezier(0.27, 0.75, 0.32, 1),
+    opacity 0.16s;
+}
+.wire {
+  flex: 1;
+  position: relative;
+  color: var(--wire);
+}
+.wire svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wire i {
+  position: absolute;
+  transform-origin: 50% 0;
+  width: 7px;
+  height: 12px;
+  background: var(--cardboard);
+  border-top: 4px solid var(--wire);
+  border-radius: 1px 1px 50% 50%;
+  transition:
+    background 0.14s,
+    box-shadow 0.14s;
+  translate: -50% 0;
+}
+[data-lit='true'] .wire i {
   background: var(--milk);
-  box-shadow: 0 2px 6px var(--cardboard);
-  transform: rotate(15deg);
-  animation: glow 2.8s alternate infinite;
+  box-shadow:
+    0 2px 6px var(--lamp),
+    0 0 14px var(--lamp);
+  transition-delay: calc(0.58s + var(--order) * 0.044s);
+  animation: hang 1.15s 0.16s ease-out;
 }
-.lights i:nth-child(2n) {
-  background: var(--orange);
-  animation-delay: -2s;
-  transform: rotate(-15deg);
-}
-@keyframes glow {
-  from {
-    opacity: 0.6;
+@keyframes hang {
+  0% {
+    rotate: -16deg;
   }
-  to {
-    opacity: 1;
+  40% {
+    rotate: 12deg;
+  }
+  70% {
+    rotate: -5deg;
+  }
+  100% {
+    rotate: 0deg;
   }
 }
-@media (max-width: 720px) {
-  .lights i:nth-child(3n),
-  .lights i:nth-child(4n) {
+@media (max-width: 740px) {
+  .wire:nth-child(n + 3) {
     display: none;
+  }
+  .festoon {
+    inset-inline: 9%;
   }
 }
 .controls {

@@ -89,7 +89,7 @@
 }
 @keyframes addTask {
   from {
-    transform: translateY(6px);
+    clip-path: inset(0 100% 0 0);
     opacity: 0.3;
   }
 }
