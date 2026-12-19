@@ -10,6 +10,15 @@
   gap: var(--s3);
   justify-items: start;
 }
+.compare {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+  text-underline-offset: 4px;
+}
 .intro p {
   max-width: 40ch;
 }

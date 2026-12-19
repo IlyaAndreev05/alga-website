@@ -81,9 +81,8 @@ export function Carton({ name, icon: Icon }: { name: string; icon: LucideIcon })
         d="M1 28h20M6 24V5L2 10m4-5 4 5m6 14V5l-4 5m4-5 4 5"
       />
       <path d="M-89-6h24m4 0h11m83 0h22" stroke="var(--side-dark)" strokeWidth="2" />
-      <rect x="-86" y="-87" width="137" height="70" rx="3" fill="var(--paper)" />
       <Icon x="-83" y="-68" width="31" height="31" strokeWidth="1.7" />
-      <text x="0" y="-54" textAnchor="middle" fontSize="17" fontWeight="750" fill="var(--ink)">
+      <text x="0" y="-54" textAnchor="middle" fontSize="19" fontWeight="750" fill="var(--ink)">
         {name}
       </text>
       <g fill="var(--ink)" transform="translate(-37 -45) scale(.78 .85)">
@@ -111,19 +110,21 @@ function route(stage: HTMLElement) {
   const w = stage.clientWidth / scale,
     h = stage.clientHeight / scale;
   const narrow = w < 930;
-  const left = narrow ? w * 0.32 : w * 0.445,
-    y = 142,
-    bottom = h - 110;
-  const radius = narrow ? 100 : 129;
+  const left = narrow ? w * 0.255 : w * 0.31,
+    y = 122,
+    bottom = h - 102;
+  const radius = narrow ? 94 : 110;
   const dock = narrow ? w * 0.68 : w - 237;
-  const path = `M-156 ${y}H${left - radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}V${bottom - radius}a${radius} ${radius} 0 0 0 ${radius} ${radius}H${w + 156}`;
-  const length = w + 312 + bottom - y + (Math.PI - 4) * radius;
-  const goal = length - w - 156 + dock;
+  // Extend the loop offscreen to keep adjacent cartons apart on tight turns.
+  const margin = Math.max(156, (1210 - w) / 2);
+  const path = `M-${margin} ${y}H${left - radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}V${bottom - radius}a${radius} ${radius} 0 0 0 ${radius} ${radius}H${w + margin}`;
+  const length = w + 2 * margin + bottom - y + (Math.PI - 4) * radius;
+  const goal = length - w - margin + dock;
 
   // Parameterise both quarter turns by arc length, keeping boxes upright.
   function point(distance: number) {
     const arc = (Math.PI * radius) / 2;
-    let d = distance - left + radius - 156;
+    let d = distance - left + radius - margin;
     if (d < 0) return [left - radius + d, y];
     if (d < arc)
       return [left - radius + radius * Math.sin(d / radius), y + radius * (1 - Math.cos(d / radius))];
@@ -141,10 +142,10 @@ function route(stage: HTMLElement) {
   const svg = stage.querySelector('svg')!;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.querySelector('#case-route')!.setAttribute('d', path);
-  const arrows = narrow ? [w - 220, h * 0.44] : [80, bottom - 120];
+  const arrows = [w - 220, y - 35];
   svg.querySelector('[data-arrows]')!.setAttribute('transform', `translate(${arrows.join(' ')})`);
   svg.querySelectorAll('[data-axle]').forEach((node, i) => {
-    const x = i < 2 ? 32 + i * 76 : w - 32 - (i - 2) * 76;
+    const x = i < 2 ? 32 + i * Math.min(76, left - radius) : w - 32 - (i - 2) * 76;
     node.setAttribute('transform', `translate(${x} ${(i < 2 ? y : bottom) + 78})`);
   });
   return { w, h, scale, carton: narrow ? 0.88 : 1, point, length, goal, dock, bottom };

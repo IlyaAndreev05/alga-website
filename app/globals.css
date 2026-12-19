@@ -396,17 +396,13 @@ html {
   }
 }
 
-.mast {
-  --fir: #075238;
-  --wire: #183426;
-  --lamp: #ffe4a3;
-  transition: background 0.6s 0.45s;
-}
-.mast:has(.festoon[data-lit='true']) {
-  background: color-mix(in srgb, var(--fir) 90%, transparent);
-  transition-delay: 0s;
-}
 .festoon {
+  --lamp-rose: #ff4869;
+  --lamp-gold: #ffdf51;
+  --lamp-mint: #41ff98;
+  --lamp-blue: #42caff;
+  --lamp-lilac: #d986ff;
+  --wire: #183426;
   position: absolute;
   inset: auto 3.8% 0;
   top: calc(100% - 2px);
@@ -452,12 +448,32 @@ html {
   translate: -50% 0;
 }
 [data-lit='true'] .wire i {
-  background: var(--milk);
+  color: hsl(calc(var(--order) * 137deg) 100% 65%);
+  background: currentColor;
   box-shadow:
-    0 2px 6px var(--lamp),
-    0 0 14px var(--lamp);
+    0 2px 5px currentColor,
+    0 2px 13px 3px currentColor;
   transition-delay: calc(0.58s + var(--order) * 0.044s);
-  animation: hang 1.15s 0.16s ease-out;
+  animation:
+    hang 1.15s 0.16s ease-out,
+    lamp-colors 10s linear calc(var(--order) * -3.8s) infinite;
+}
+@keyframes lamp-colors {
+  0%, 100% {
+    color: var(--lamp-rose);
+  }
+  20% {
+    color: var(--lamp-gold);
+  }
+  40% {
+    color: var(--lamp-mint);
+  }
+  60% {
+    color: var(--lamp-blue);
+  }
+  80% {
+    color: var(--lamp-lilac);
+  }
 }
 @keyframes hang {
   0% {

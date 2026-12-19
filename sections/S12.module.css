@@ -18,6 +18,24 @@
 .action {
   align-self: start;
 }
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+}
+.controls a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.result button {
+  justify-self: start;
+  margin-top: var(--s1);
+}
 .tools {
   grid-area: 1/2/3/3;
 }
@@ -112,6 +130,9 @@
   }
   .tools {
     grid-area: auto;
+  }
+  .controls {
+    justify-content: center;
   }
   .action button {
     width: 100%;

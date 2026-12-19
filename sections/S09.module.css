@@ -81,7 +81,16 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  height: clamp(580px, 54vw, 760px);
+  height: clamp(300px, 41vw, 643px);
+  min-height: 0;
+}
+.stage:has(.box[aria-expanded='true']) {
+  min-height: 540px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    transition: min-height 320ms ease;
+  }
 }
 .track,
 .box,

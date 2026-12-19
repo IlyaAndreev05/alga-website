@@ -8,7 +8,7 @@ base = 'http://127.0.0.1:' + sys.argv[1]
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page()
-    page.goto(base + '/preview/trial/')
+    page.goto(base + '/preview/trial/', wait_until='networkidle')
     page.evaluate('document.fonts.ready')
     tree = page.locator('.mast button[aria-pressed]')
     bulbs = page.locator('.festoon[data-lit=true] i')
@@ -18,8 +18,15 @@ with sync_playwright() as pw:
         page.set_viewport_size(dict(width=w, height=960))
         print(w, page.locator('.mast').evaluate("""m => [m.scrollWidth-m.clientWidth,
               m.getBoundingClientRect().right-m.querySelector('.tools').getBoundingClientRect().right]"""))
+        background = page.locator('.mast').evaluate("e => getComputedStyle(e).backgroundColor")
         tree.click()
         expect(bulbs).to_have_count(24)
+        assert page.locator('.mast').evaluate("e => getComputedStyle(e).backgroundColor") == background
+        if w == 1440:
+            colors = bulbs.evaluate_all("els => els.map(e=>getComputedStyle(e).color)")
+            assert len(set(colors)) > 3
+            page.wait_for_timeout(450)
+            assert colors != bulbs.evaluate_all("els => els.map(e=>getComputedStyle(e).color)")
         if w in [1440,390]:
             page.mouse.move(1,1)
             page.wait_for_timeout(1820)

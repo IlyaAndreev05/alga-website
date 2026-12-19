@@ -5,8 +5,11 @@ import { ArrowDownRight, PencilLine } from 'lucide-react';
 import styles from './S12.module.css';
 
 const copy = {
-  title: 'Уже работаете с фулфилментом? Давайте сравним',
-  body: 'Берём одну партию и один список работ. Смотрим, что входит в оба предложения и за что придётся доплатить.',
+  title: 'Переходите в АЛГА с тарифом другого фулфилмента',
+  body: 'Пришлите текущую смету и объём отгрузок за месяц. Проверим, сможем ли сохранить вашу ставку на те же услуги при тех же объёмах. Итоговую цену согласуем до вывоза товара.',
+  plan: 'План переезда',
+  prepare: 'Подготовить запрос',
+  request: 'Хочу перейти в АЛГА. Можно ли сохранить мой тариф при тех же услугах и объёмах? Прошу согласовать цену до вывоза товара. Вот условия моей сметы.',
   action: 'Сравнить мой тариф',
   hide: 'Скрыть сравнение',
   mine: 'Моя смета',
@@ -82,16 +85,19 @@ export default function S12() {
           </div>
         </div>
         <div className={styles.action}>
-          <button
-            type="button"
-            className="btn"
-            aria-expanded={open}
-            aria-controls="comparison12"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? copy.hide : copy.action}
-            <ArrowDownRight aria-hidden />
-          </button>
+          <div className={styles.controls}>
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={open}
+              aria-controls="comparison12"
+              onClick={() => setOpen(!open)}
+            >
+              {open ? copy.hide : copy.action}
+              <ArrowDownRight aria-hidden />
+            </button>
+            <a href="#s27">{copy.plan}</a>
+          </div>
           <div id="comparison12" aria-live="polite">
             {open && (
               <div className={styles.result}>
@@ -109,6 +115,17 @@ export default function S12() {
                 ) : (
                   <p>{copy.equal}</p>
                 )}
+                <button
+                  type="button"
+                  className="btn light"
+                  onClick={() => {
+                    const terms = rows.map((row, i) => `${row.name} — ${values[i].toLowerCase()}`);
+                    const detail = [copy.request, ...terms].join('\n');
+                    window.dispatchEvent(new CustomEvent('alga:request', { detail }));
+                  }}
+                >
+                  {copy.prepare}
+                </button>
               </div>
             )}
           </div>

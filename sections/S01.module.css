@@ -268,9 +268,13 @@
     mask-composite: intersect;
   }
 }
-.smile {clip-path:inset(0 0 62% 0)}
+.smile {
+  clip-path: inset(0 0 62% 0);
+}
 
-.key { position: absolute; }
+.key {
+  position: absolute;
+}
 .hero[data-scene] {
   isolation: isolate;
   position: relative;
@@ -279,46 +283,50 @@
   content: '';
   position: absolute;
   inset: -5px;
-  background: var(--light) center / cover, var(--warehouse) center / cover;
+  background:
+    var(--light) center / cover,
+    var(--warehouse) center / cover;
   filter: blur(2px);
   z-index: -1;
 }
 .hero[data-scene] .stage img {
   filter: url(#studio-key);
 }
-.hero[data-scene="day"] {
+.hero[data-scene='day'] {
   --warehouse: url(../public/images/day.webp);
   --light: radial-gradient(ellipse 32% 38% at 50% 25%, var(--paper) 10%, transparent 95%);
 }
-.hero[data-scene="day"] .intro h1 span:first-child {
+.hero[data-scene='day'] .intro h1 span:first-child {
   color: var(--stage);
 }
-.hero[data-scene="night"] {
+.hero[data-scene='night'] {
   --warehouse: url(../public/images/night.webp);
   --light: radial-gradient(ellipse 33% 44% at 50% 24%, var(--ink), transparent);
 }
-.hero[data-scene="night"] .intro,
-.hero[data-scene="night"] .intro h1 {
+.hero[data-scene='night'] .intro,
+.hero[data-scene='night'] .intro h1 {
   color: var(--milk);
 }
-.hero[data-scene="night"] .intro h1 span:first-child {
+.hero[data-scene='night'] .intro h1 span:first-child {
   color: var(--orange);
 }
-.hero[data-scene="brand"] {
+.hero[data-scene='brand'] {
   --warehouse: url(../public/images/brand.webp);
   --light: linear-gradient(transparent, transparent);
 }
 @media (max-width: 940px) {
-  .hero[data-scene="day"] {
+  .hero[data-scene='day'] {
     --light: linear-gradient(var(--paper) 5%, color-mix(in srgb, var(--paper) 88%, transparent) 34%, transparent 55%);
   }
-  .hero[data-scene="night"] {
+  .hero[data-scene='night'] {
     --light: linear-gradient(var(--ink), color-mix(in srgb, var(--ink) 80%, transparent) 35%, transparent 56%);
   }
   .hero[data-warehouse]::before {
-    background-size: cover, 100% 100%;
+    background-size:
+      cover,
+      100% 100%;
   }
-  .hero[data-scene="brand"] {
+  .hero[data-scene='brand'] {
     --light: linear-gradient(var(--stage) 12%, color-mix(in srgb, var(--stage) 94%, transparent) 35%, transparent 58%);
   }
 }
@@ -334,5 +342,249 @@
     inset: 56% 0 0;
     z-index: -1;
     background: linear-gradient(transparent, var(--ink) 70%);
+  }
+}
+
+.main {
+  position: relative;
+  isolation: isolate;
+}
+.waves {
+  position: absolute;
+  inset: var(--nav-height) 0 0;
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+.waves svg {
+  display: block;
+  width: max(3600px, 250vw);
+  margin-block: 0;
+  fill: var(--milk);
+  font:
+    700 163px AlgaCondensed,
+    sans-serif;
+  letter-spacing: -0.045em;
+  animation: drift 20s linear infinite;
+}
+.waves svg:nth-child(even) {
+  animation-direction: reverse;
+  animation-delay: -5s;
+}
+.waves[data-paused='true'] svg {
+  animation-play-state: paused;
+}
+@keyframes drift {
+  to {
+    transform: translateX(-33.333333%);
+  }
+}
+.motion {
+  position: absolute;
+  left: var(--s2);
+  bottom: var(--s2);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--milk);
+}
+.motion svg {
+  width: 18px;
+  fill: currentColor;
+}
+.main .frame::before {
+  content: '';
+  position: absolute;
+  top: -19%;
+  left: 20%;
+  width: 60%;
+  height: 96%;
+  background: var(--stage);
+  opacity: 0.9;
+  border-radius: 50%;
+  filter: blur(2.4cqw);
+}
+@media (max-width: 940px) {
+  .main .intro:global(.wrap) {
+    position: relative;
+    inset: auto;
+  }
+}
+.main .intro h1 span {
+  color: var(--ink);
+}
+.main .intro h1 {
+  font-size: 4.4cqw;
+}
+.main .intro p {
+  width: 76%;
+  font-weight: 550;
+}
+.main .base,
+.main .smile {
+  mask: url(../public/images/duo-silhouette.svg) center / 100% 100% no-repeat;
+}
+.main .up {
+  mask: none;
+  filter: url(#studio-key);
+}
+.contact {
+  position: absolute;
+  top: 74%;
+  left: 49.25%;
+  width: min(41%, 540px);
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--s2) var(--s1);
+  font-size: var(--small);
+  font-weight: 600;
+  z-index: 1;
+}
+.contact strong,
+.contact button,
+.contact small {
+  grid-column: 1/-1;
+  text-align: center;
+}
+.contact strong {
+  font-size: var(--sub);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.contact span {
+  line-height: 44px;
+}
+.contact em {
+  display: none;
+  font-style: normal;
+}
+.contact input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  border-radius: var(--s1);
+  background: color-mix(in srgb, var(--milk) 60%, transparent);
+  padding: var(--s1);
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+.contact input::placeholder {
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.contact button {
+  font-size: var(--body);
+}
+.contact small {
+  position: absolute;
+  top: calc(100% + 6px);
+  width: 100%;
+  font-size: 14px;
+}
+@media (max-width: 940px) {
+  .main .intro h1 {
+    font-size: 9.4cqw;
+  }
+  .main .intro p {
+    width: 94%;
+  }
+  .main .frame::before {
+    width: 114%;
+    left: -7%;
+    height: 68%;
+    filter: blur(4vw);
+  }
+  .main .stage {
+    margin-top: -6vw;
+  }
+  .waves svg {
+    width: 420vw;
+    margin-block: 0;
+  }
+  .contact {
+    width: 42%;
+    top: 76%;
+    gap: var(--s1);
+  }
+}
+@media (max-width: 740px) {
+  .waves {
+    mask-image: linear-gradient(var(--ink) 57%, transparent 76%);
+  }
+  .main .up {
+    mask-image: linear-gradient(var(--ink) 80%, transparent);
+  }
+  .main .base,
+  .main .smile {
+    mask-image: url(../public/images/duo-silhouette.svg), linear-gradient(var(--ink) 80%, transparent);
+    mask-composite: intersect;
+  }
+
+  .main .frame::before {
+    width: 140%;
+    left: -20%;
+    height: 76%;
+  }
+  .main.hero {
+    padding-bottom: max(0px, calc(292px - 34vw));
+  }
+  .main .stage {
+    width: 137%;
+    left: -17.5%;
+  }
+  .main .stage::after {
+    content: '';
+    position: absolute;
+    top: 76%;
+    left: 25.85%;
+    right: 27.35%;
+    height: 356px;
+    background: url(../public/images/duo.webp) center bottom / 330% 900px;
+    mask-image: linear-gradient(transparent, var(--ink) 12%);
+  }
+  .contact {
+    top: 59%;
+    transform: translateX(-50%);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .contact strong {
+    font-size: clamp(16px, 5vw, 22px);
+  }
+  .contact span {
+    display: none;
+  }
+  .contact label em {
+    display: inline;
+  }
+  .contact label:nth-of-type(2) {
+    text-transform: lowercase;
+  }
+  .contact input {
+    text-transform: none;
+  }
+  .contact button {
+    margin-top: var(--s1);
+    padding: var(--s1) 4px;
+    min-height: 46px;
+  }
+  .waves svg {
+    width: 630vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion {
+    display: none;
+  }
+  .waves svg {
+    animation: none;
   }
 }

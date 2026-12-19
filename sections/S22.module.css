@@ -109,6 +109,7 @@
   content: '';
   position: absolute;
   place-self: center;
+  opacity: 0.9;
   width: calc(4.8 * var(--play-size));
   aspect-ratio: 1;
   pointer-events: none;

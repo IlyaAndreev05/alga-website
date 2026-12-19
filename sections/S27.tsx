@@ -5,10 +5,9 @@ import { ArrowUpRight, LockKeyhole, Truck } from 'lucide-react';
 import styles from './S27.module.css';
 
 const words = {
-  title: 'Переходите в АЛГА с тарифом прежнего фулфилмента',
-  offer: 'Пришлите тариф и объём отгрузок за месяц. Сравним услуги и объёмы, проверим, сможем ли сохранить вашу ставку. Цену согласуем до перевозки товара.',
-  compare: 'Сравнить тарифы',
-  request: 'Хочу перейти в АЛГА. Сравните, пожалуйста, мой текущий тариф с вашим при тех же услугах и объёмах. Можно ли сохранить ставку и согласовать цену до перевозки товара?',
+  title: 'Как перевезти остатки и продолжать продавать',
+  offer: 'Не обязательно перевозить весь склад сразу. Начните с одной партии и проверьте, как проходит приёмка в АЛГА.',
+  compare: 'Сравнить условия до переезда',
   copy: 'Сначала отложим товар под текущие заказы. Из свободного остатка выберем, что перевезти первым и как сверить приёмку.',
   source: 'Остатки перед переездом',
   instruction: 'Отметьте товары для переезда',
@@ -38,16 +37,10 @@ export default function S27() {
           <h2>{words.title}</h2>
           <div className={styles.offer}>
             <p>{words.offer}</p>
-            <button
-              type="button"
-              className="btn hot"
-              onClick={() =>
-                window.dispatchEvent(new CustomEvent('alga:request', { detail: words.request }))
-              }
-            >
+            <a className={styles.compare} href="#s12">
               {words.compare}
               <ArrowUpRight size={20} aria-hidden />
-            </button>
+            </a>
           </div>
         </div>
         <div className={styles.scene}>
