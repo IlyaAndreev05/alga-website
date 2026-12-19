@@ -1,5 +1,6 @@
 'use client';
 import { Lights, Preview } from './Season';
+import styles from './Tree.module.css';
 import { useEffect, useRef, useState } from 'react';
 import { Calculator, UserRound, Menu, X } from 'lucide-react';
 const nav = [
@@ -52,9 +53,10 @@ export function Header() {
           ))}
         </nav>
         <div className="tools">
-          <a className="btn hot" href="/calculator">
+          <Lights />
+          <a className={`btn hot ${styles.calc}`} href="/calculator" aria-label={copy.calc}>
             <Calculator size={19} />
-            {copy.calc}
+            <span>{copy.calc}</span>
           </a>
           <a href="https://app.mpfit.ru/" className="btn light" aria-label={copy.lk}>
             <UserRound size={19} />
@@ -64,7 +66,6 @@ export function Header() {
             {open ? <X /> : <Menu />}
           </button>
         </div>
-        <Lights />
       </div>
     </header>
   );

@@ -275,7 +275,7 @@
   isolation: isolate;
   position: relative;
 }
-.hero[data-scene]::before {
+.hero[data-warehouse]::before {
   content: '';
   position: absolute;
   inset: -5px;
@@ -315,7 +315,7 @@
   .hero[data-scene="night"] {
     --light: linear-gradient(var(--ink), color-mix(in srgb, var(--ink) 80%, transparent) 35%, transparent 56%);
   }
-  .hero[data-scene]::before {
+  .hero[data-warehouse]::before {
     background-size: cover, 100% 100%;
   }
   .hero[data-scene="brand"] {
@@ -328,7 +328,7 @@
   clip-path: polygon(0 0, 100% 0, 100% 100%, 27% 100%, 27% 38%, 0 38%);
 }
 @media (max-width: 570px) {
-  .hero[data-scene]::after {
+  .hero[data-warehouse]::after {
     content: '';
     position: absolute;
     inset: 56% 0 0;

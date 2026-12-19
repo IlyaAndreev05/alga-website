@@ -1,61 +1,89 @@
 'use client';
 import { useEffect, useState } from 'react';
+import styles from './Tree.module.css';
+
+const storageKey = 'alga:garland';
 const labels = {
   name: 'Палитра',
   themes: ['Оранжевая', 'Картон', 'Молочная'],
   garland: 'Гирлянда',
-  modes: ['По дате', 'Включена', 'Выключена'],
+  enable: 'Включить гирлянду',
+  disable: 'Выключить гирлянду',
 };
-function season() {
-  const [, m, d] = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' })
-    .format(new Date())
-    .split('-')
-    .map(Number);
-  return (m === 12 && d >= 15) || (m === 1 && d <= 5);
-}
+
 export function Lights() {
-  const [active, set] = useState(false);
+  const [active, setActive] = useState(false);
   useEffect(() => {
-    const update = () => {
-      const v = document.documentElement.dataset.lights;
-      set(v === '1' || (v !== '2' && season()));
-    };
-    update();
-    const timer = setInterval(update, 60000);
-    window.addEventListener('alga:lights', update);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener('alga:lights', update);
-    };
+    function restore() {
+      try {
+        setActive(sessionStorage.getItem(storageKey) === '1');
+      } catch {
+        // Storage can be disabled. The button still works in this document.
+      }
+    }
+    restore();
+    window.addEventListener('pageshow', restore);
+    return () => window.removeEventListener('pageshow', restore);
   }, []);
-  return active ? (
-    <div className="lights" aria-hidden>
-      {Array.from({ length: 24 }, (_, i) => (
-        <i key={i} />
-      ))}
-    </div>
-  ) : null;
+
+  function toggle() {
+    setActive(!active);
+    try {
+      if (active) sessionStorage.removeItem(storageKey);
+      else sessionStorage.setItem(storageKey, '1');
+    } catch {
+      // Keep the in-memory state when the browser blocks storage.
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.tree}
+        aria-label={labels.garland}
+        aria-pressed={active}
+        title={active ? labels.disable : labels.enable}
+        onClick={toggle}
+      >
+        <svg viewBox="0 0 36 42" aria-hidden="true">
+          <path fill="var(--cardboard)" d="M15.5 33h5v7h-5z" />
+          <path fill="var(--pine)" stroke="var(--pine)" strokeWidth="2" strokeLinejoin="round"
+            d="M18 7 9 19l4-1-8 10 6-1-8 9q15 2 30 0l-8-9 6 1-8-10 4 1Z" />
+          <path fill="none" stroke="var(--milk)" strokeLinecap="round" strokeWidth="1.4"
+            d="M12 16q5 5 13 5M24 24q-7 6-15 6" />
+          <g className={styles.bulbs}>
+            <path fill="var(--gold)" d="m18 0 1.8 4 4.5.5-3.4 3 .9 4.4-3.8-2.2-3.8 2.2.9-4.4-3.4-3 4.5-.5Z" />
+            <g fill="var(--orange)">
+              <circle cx="19" cy="19.5" r="2.4" />
+              <circle cx="11" cy="30" r="2.4" />
+              <circle cx="26" cy="32" r="2.4" />
+            </g>
+            <circle cx="21" cy="26" r="2" fill="var(--gold)" />
+            <circle cx="16" cy="34" r="1.8" fill="var(--milk)" />
+          </g>
+        </svg>
+      </button>
+      {active && (
+        <div className="lights" aria-hidden>
+          {Array.from({ length: 24 }, (_, i) => <i key={i} />)}
+        </div>
+      )}
+    </>
+  );
 }
+
 export function Preview() {
   return (
     <div className="controls small">
-      {[labels.themes, labels.modes].map((list, i) => (
-        <label key={i}>
-          {i ? labels.garland : labels.name}{' '}
-          <select
-            onChange={(e) => {
-              document.documentElement.dataset[i ? 'lights' : 'palette'] = e.target.value;
-              window.dispatchEvent(new Event('alga:lights'));
-            }}
-          >
-            {list.map((label, j) => (
-              <option value={j} key={j}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
+      <label>
+        {labels.name}{' '}
+        <select onChange={(e) => { document.documentElement.dataset.palette = e.target.value; }}>
+          {labels.themes.map((label, index) => (
+            <option value={index} key={label}>{label}</option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }

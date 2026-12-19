@@ -8,7 +8,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page()
     page.set_default_timeout(5000)
-    for scene in ['day','night','brand']:
+    for scene in sys.argv[3:] or ['day','night','brand']:
         page.mouse.move(0,0)
         page.goto(f'http://127.0.0.1:{sys.argv[1]}/preview/{scene}/')
         page.evaluate('document.fonts.ready')

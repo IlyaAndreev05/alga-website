@@ -5,7 +5,32 @@ import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
 import styles from './S01.module.css';
 
+import poster from './poster.module.css';
+import split from './split.module.css';
+import trial from './trial.module.css';
+
+const orange = {
+  poster: {
+    style: poster.variant,
+    lines: ['Вы продаёте.', 'Мы отгружаем.'],
+    intro: 'Фулфилмент в Казани для Wildberries и Ozon.',
+  },
+  split: {
+    style: split.variant,
+    lines: ['Вы пришли', 'продавать', 'или рулить', 'складом?'],
+    intro: 'Берём на себя упаковку и отгрузку на Wildberries и Ozon в Казани.',
+  },
+  trial: {
+    style: trial.variant,
+    lines: ['Первая', 'поставка по', 'себестоимости'],
+    intro: 'Фулфилмент в Казани • Условия акции уточняются',
+  },
+};
+export type Scene = 'day' | 'night' | 'brand' | keyof typeof orange;
+
 const copy = {
+  brand: 'АЛГА',
+  offer: 'Для новых клиентов',
   lead: 'Вы продаёте.',
   title: 'Мы упаковываем',
   end: 'и отгружаем',
@@ -22,7 +47,8 @@ const copy = {
   units: 'шт.',
 };
 
-export default function S01({ scene }: { scene?: 'day' | 'night' | 'brand' }) {
+export default function S01({ scene }: { scene?: Scene }) {
+  const design = scene === 'poster' || scene === 'split' || scene === 'trial' ? orange[scene] : null;
   const [ready, setReady] = useState(false);
 
   function validate(form: HTMLFormElement) {
@@ -47,7 +73,8 @@ export default function S01({ scene }: { scene?: 'day' | 'night' | 'brand' }) {
   }
 
   return (
-    <section id="s01" data-scene={scene} className={`section ${styles.hero}`}>
+    <section id="s01" data-scene={scene} data-warehouse={scene && !design ? '' : undefined}
+      className={`section ${styles.hero} ${design?.style ?? ''}`}>
       {scene && (
         <svg width="0" height="0" aria-hidden="true" className={styles.key}>
           <defs>
@@ -58,16 +85,18 @@ export default function S01({ scene }: { scene?: 'day' | 'night' | 'brand' }) {
           </defs>
         </svg>
       )}
-      <div className={styles.frame}>
-        <div className={`wrap ${styles.intro}`}>
+      <div data-frame="" className={styles.frame}>
+        {scene === 'poster' && <span data-word="" aria-hidden="true">{copy.brand}</span>}
+        <div data-intro="" className={`wrap ${styles.intro}`}>
+          {scene === 'trial' && <span data-sticker="">{copy.offer}</span>}
           <h1>
-            <span>{copy.lead}</span> {copy.title} <span>{copy.end}</span>
+            {design ? design.lines.map(line => <span key={line}>{line} </span>) : (
+              <><span>{copy.lead}</span> {copy.title} <span>{copy.end}</span></>
+            )}
           </h1>
-          <p>
-            {copy.intro} <span>{copy.help}</span>
-          </p>
+          <p>{design ? design.intro : <>{copy.intro} <span>{copy.help}</span></>}</p>
         </div>
-        <div className={styles.stage} data-ready={ready}>
+        <div data-stage="" className={styles.stage} data-ready={ready}>
           <Image src="/images/duo.webp" className={styles.base} alt={copy.alt} fill unoptimized preload />
           <Image
             src="/images/duo-up.webp"

@@ -1,0 +1,51 @@
+.tree {
+  --pine: #38956d;
+  --gold: #ffd35a;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.tree svg {
+  width: 32px;
+  transform-origin: 50% 90%;
+}
+.tree[aria-pressed='true'] {
+  --pine: #44bd88;
+}
+.tree[aria-pressed='true'] .bulbs {
+  filter: drop-shadow(0 0 3px var(--gold)) brightness(1.2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tree svg {
+    transition: transform 180ms ease-out;
+  }
+  .tree:is(:hover, :focus-visible) svg {
+    transform: rotate(-7deg);
+  }
+  .tree:active svg {
+    transform: scale(.92);
+  }
+}
+@media (max-width: 1000px) {
+  .tree {
+    width: 32px;
+    flex-basis: 32px;
+  }
+  .tree svg {
+    width: 28px;
+  }
+}
+@media (max-width: 379px) {
+  .tree ~ .calc:global(.hot) {
+    padding-inline: 12px;
+  }
+  .tree ~ .calc:global(.hot) svg {
+    display: block;
+  }
+  .calc span {
+    display: none;
+  }
+}

@@ -1,0 +1,72 @@
+.variant[data-scene='trial'] {
+  background: var(--stage, var(--orange));
+  color: var(--ink);
+}
+
+.variant[data-scene='trial']::before,
+.variant[data-scene='trial']::after {
+  content: none;
+}
+
+.variant[data-scene='trial'] [data-intro] {
+  top: 1.65cqw;
+  width: 44%;
+}
+
+.variant[data-scene='trial'] [data-sticker] {
+  display: inline-block;
+  transform: rotate(-4deg);
+  padding: .48em 1.05em;
+  margin-bottom: 1.5cqw;
+  border-radius: .24em;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.43cqw;
+  line-height: 1.15;
+  font-weight: 680;
+  letter-spacing: -.025em;
+}
+
+.variant[data-scene='trial'] [data-intro] h1 {
+  font-size: 4.94cqw;
+  line-height: .96;
+  white-space: nowrap;
+}
+
+.variant[data-scene='trial'] [data-intro] h1 span:first-child {
+  font-size: 1.38em;
+  color: var(--ink);
+}
+
+.variant[data-scene='trial'] [data-intro] h1 span:last-child {
+  color: var(--milk);
+}
+
+.variant[data-scene='trial'] [data-intro] p {
+  width: 100%;
+  margin: .85cqw auto 0;
+  font-size: 1.37cqw;
+  font-weight: 530;
+}
+
+@media (max-width: 940px) {
+  .variant[data-scene='trial'] [data-intro] {
+    width: 94%;
+    padding-top: var(--s4);
+  }
+
+  .variant[data-scene='trial'] [data-sticker] {
+    margin-bottom: var(--s2);
+    font-size: clamp(var(--small), 3.5cqw, var(--body));
+  }
+
+  .variant[data-scene='trial'] [data-intro] h1 {
+    font-size: min(12cqw, 74px);
+  }
+
+  .variant[data-scene='trial'] [data-intro] p {
+    margin-block: var(--s2);
+    width: min(100%, 28em);
+    font-size: var(--body);
+  }
+}

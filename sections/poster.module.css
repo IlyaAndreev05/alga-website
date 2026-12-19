@@ -1,0 +1,104 @@
+.variant[data-scene='poster'] {
+  background: var(--orange);
+  isolation: isolate;
+}
+
+.variant[data-scene='poster']::before,
+.variant[data-scene='poster']::after {
+  content: none;
+}
+
+.variant[data-scene='poster'] [data-word] {
+  position: absolute;
+  z-index: 0;
+  top: 16cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  font: 700 47.5cqw/0.75 AlgaCondensed, sans-serif;
+  letter-spacing: -0.06em;
+  padding-right: 0.06em;
+  color: var(--milk);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.variant[data-scene='poster'] [data-stage] {
+  position: relative;
+  z-index: 1;
+}
+
+.variant[data-scene='poster'] [data-intro] {
+  z-index: 2;
+  top: 1.65cqw;
+  width: 48%;
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none;
+}
+
+.variant[data-scene='poster'] [data-intro] h1 {
+  font: 700 5.65cqw/0.94 AlgaCondensed, sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.variant[data-scene='poster'] [data-intro] h1 span {
+  display: block;
+  color: var(--ink);
+}
+
+.variant[data-scene='poster'] [data-intro] p {
+  margin: 0.85cqw auto 0;
+  width: 100%;
+  font-size: min(var(--body), 1.36cqw);
+  font-weight: 550;
+  line-height: 1.2;
+}
+
+@media (max-width: 940px) {
+  .variant[data-scene='poster'] [data-intro] {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: 94%;
+    margin-inline: auto;
+    padding: var(--s3) 0 0;
+  }
+
+  .variant[data-scene='poster'] [data-intro] h1 {
+    font-size: 11.6cqw;
+  }
+
+  .variant[data-scene='poster'] [data-intro] p {
+    margin: var(--s2) auto var(--s3);
+    font-size: max(1rem, 2.45cqw);
+    max-width: 90%;
+    text-wrap: balance;
+  }
+
+  .variant[data-scene='poster'] [data-word] {
+    top: auto;
+    bottom: 45cqw;
+  }
+
+  .variant[data-scene='poster'] [data-stage] {
+    margin-top: 6cqw;
+  }
+}
+@media (min-width: 941px) {
+  .variant[data-scene='poster'] [data-frame] {
+    max-width: min(1536px, max(1060px, 132svh));
+  }
+  .variant[data-scene='poster'] [data-stage] {
+    top: 10cqw;
+    margin-bottom: 0;
+  }
+  .variant[data-scene='poster'] [data-word] {
+    font-size: 35cqw;
+    top: 16.8cqw;
+  }
+  .variant[data-scene='poster'] [data-stage] form {
+    top: 68%;
+  }
+}

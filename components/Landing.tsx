@@ -1,4 +1,4 @@
-import S01 from '@/sections/S01';
+import S01, { type Scene } from '@/sections/S01';
 import S02 from '@/sections/S02';
 import S03 from '@/sections/S03';
 import S04 from '@/sections/S04';
@@ -30,7 +30,7 @@ import S29 from '@/sections/S29';
 import S30 from '@/sections/S30';
 import S31 from '@/sections/S31';
 import S32 from '@/sections/S32';
-export default function Landing({ scene }: { scene?: 'day' | 'night' | 'brand' }) {
+export default function Landing({ scene }: { scene?: Scene }) {
   return (
     <>
       <S01 scene={scene} />
