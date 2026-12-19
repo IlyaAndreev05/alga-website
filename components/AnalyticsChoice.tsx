@@ -87,6 +87,14 @@ export default function AnalyticsChoice() {
       }
     }, 60000);
     if (!choice.allowed || started.current) return () => clearInterval(expiry);
+    const host = window as MetricsWindow;
+    // The Yandex tag consumes the command queue created by its bootstrap.
+    if (!host.ym) {
+      const queue = Object.assign(function () {
+        queue.a.push(arguments);
+      }, { a: [] as IArguments[], l: Date.now() });
+      host.ym = queue;
+    }
     const script = document.createElement('script');
     script.src = `https://mc.yandex.ru/metrika/tag.js?id=${id}`;
     script.async = true;
