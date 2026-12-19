@@ -1,0 +1,6 @@
+:HL["/alga-website/_next/static/chunks/2a_jy79j_g7pd.css","style"]
+:HC["/",""]
+:HL["/alga-website/_next/static/chunks/2ab-y1-7xjov5.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"documents","h":96,"c":"$Q2"}]]
+0:{"b":"IixamWVVwxsMZx8aL15-f","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
