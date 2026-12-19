@@ -1,13 +1,13 @@
 .dock,
 .panel {
-  --edge: clamp(12px, 2vw, 32px);
+  --edge: var(--s2);
   position: fixed;
   right: max(var(--edge), env(safe-area-inset-right));
   bottom: calc(var(--edge) + env(safe-area-inset-bottom));
 }
 .dock {
   display: grid;
-  gap: var(--s1);
+  gap: var(--edge);
   z-index: 15;
   pointer-events: none;
 }
@@ -36,7 +36,7 @@
 }
 @media (max-width: 850px) {
   .dock[data-calculator='true'] {
-    bottom: calc(var(--s8) + env(safe-area-inset-bottom));
+    bottom: calc(var(--s1) + 46px + var(--edge) + env(safe-area-inset-bottom));
   }
 }
 .panel {
