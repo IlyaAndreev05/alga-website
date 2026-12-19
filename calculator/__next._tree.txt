@@ -1,6 +1,6 @@
 :HL["/alga-website/_next/static/chunks/3nne01nvn0fs2.css","style"]
 :HC["/",""]
-:HL["/alga-website/_next/static/chunks/3n5qt144k1kv1.css","style"]
+:HL["/alga-website/_next/static/chunks/24y-ijf8ft70b.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"calculator","h":96,"c":"$Q2"}]]
-0:{"b":"MORtifIza8flJqC9EN5Ar","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"AjW7pro24k4dV29BmmE_P","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
