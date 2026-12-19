@@ -1,6 +1,6 @@
 'use client';
 import { publicPath } from '@/lib/paths';
-import { Lights, Preview } from './Season';
+import { Lights } from './Season';
 import { ManagerChat } from './ManagerChat';
 import styles from './Tree.module.css';
 import { useEffect, useRef, useState } from 'react';
@@ -96,7 +96,6 @@ export function Footer() {
           </a>
         ))}
       </footer>
-      <Preview />
       <ManagerChat />
       <dialog ref={ref} onClose={() => set('')}>
         <form method="dialog">

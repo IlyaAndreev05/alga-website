@@ -4,8 +4,6 @@ import styles from './Tree.module.css';
 
 const storageKey = 'alga:garland';
 const labels = {
-  name: 'Палитра',
-  themes: ['Оранжевая', 'Картон', 'Молочная'],
   garland: 'Гирлянда',
   enable: 'Включить гирлянду',
   disable: 'Выключить гирлянду',
@@ -105,26 +103,5 @@ export function Lights() {
         ))}
       </div>
     </>
-  );
-}
-
-export function Preview() {
-  return (
-    <div className="controls small">
-      <label>
-        {labels.name}{' '}
-        <select
-          onChange={(e) => {
-            document.documentElement.dataset.palette = e.target.value;
-          }}
-        >
-          {labels.themes.map((label, index) => (
-            <option value={index} key={label}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
   );
 }

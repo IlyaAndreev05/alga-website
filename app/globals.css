@@ -481,33 +481,3 @@ html {
     inset-inline: 9%;
   }
 }
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  justify-content: center;
-  padding: var(--s2);
-  color: var(--muted);
-}
-.controls select {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px;
-}
-:root[data-palette='1'] {
-  --milk: #f1ddbd;
-  --orange: #f59843;
-  --ink: #2a1c13;
-  --paper: #fffaf0;
-  --line: #c2a789;
-  --muted: #71583f;
-}
-:root[data-palette='2'] {
-  --orange: #ffa456;
-  --milk: #fff3dc;
-  --paper: #fffefa;
-  --ink: #17202b;
-  --muted: #465262;
-  --line: #dacfbf;
-}
