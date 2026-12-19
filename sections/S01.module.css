@@ -504,6 +504,7 @@
   .main .stage::after {
     top: 55%;
     height: 265px;
+    mask-image: none;
     box-shadow: inset 0 2px 3px rgb(68 34 12 / 32%);
   }
   .contact {
