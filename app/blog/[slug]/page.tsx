@@ -40,10 +40,11 @@ export default async function Article({ params }: Props) {
       <header className={s.hero}>
         <img src={publicPath('/images/' + p.photo + '.webp')} alt="" />
         <div>
-          <span className="kicker">{p.tag}</span>
+          {!p.story && <span className="kicker">{p.tag}</span>}
           <h1>{p.title}</h1>
+          {p.story && <p><em>{p.tag}</em></p>}
           <p>{p.lead}</p>
-          <p className="small">{p.status}</p>
+          {p.story ? <p>{p.story.introduction}</p> : <p className="small">{p.status}</p>}
         </div>
       </header>
       <div className={s.body}>
@@ -58,11 +59,17 @@ export default async function Article({ params }: Props) {
           {p.sources && <a href="#sources">{copy.sources}</a>}
         </nav>
         <div>
-          {p.sections.map(([title, a, b], i) => (
+          {p.sections.map(([title, ...paragraphs], i) => (
             <section id={'part-' + i} key={title}>
               <h2 className="lead">{title}</h2>
-              <p>{a}</p>
-              <p>{b}</p>
+              {paragraphs.map(text => <p key={text}>{text}</p>)}
+              {p.story && i === p.sections.length - 1 && (
+                <>
+                  <p><strong>{p.story.motto}</strong></p>
+                  <p>{p.story.closing}</p>
+                  <p className="small"><em>{p.status}</em></p>
+                </>
+              )}
             </section>
           ))}
           {p.checks && (
