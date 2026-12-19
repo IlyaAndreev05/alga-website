@@ -24,6 +24,15 @@
   font-size: min(var(--title), 4.7vw);
   text-wrap: balance;
 }
+.reason {
+  max-width: 56ch;
+  font-size: clamp(16px, 1.18vw, 18px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.reason strong {
+  font-weight: 650;
+}
 .stub {
   position: relative;
   padding-inline: var(--s4);

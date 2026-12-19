@@ -7,6 +7,8 @@ const promo = process.env.NEXT_PUBLIC_TRIAL !== 'off';
 const offer = promo
   ? {
       title: 'Первая поставка по себестоимости',
+      why: 'Почему нам это выгодно?',
+      reason: 'Так мы привлекаем новых клиентов. Большинство остаётся с нами надолго, и мы зарабатываем на следующих поставках.',
       button: 'Попробовать по себестоимости',
       context: 'Первая поставка по себестоимости · Запрос условий',
     }
@@ -27,6 +29,11 @@ export default function S04() {
         <div className={styles.ticket}>
           <div className={styles.main}>
             <h2 id="trial-heading">{offer.title}</h2>
+            {offer.reason && (
+              <p className={styles.reason}>
+                <strong>{offer.why}</strong> {offer.reason}
+              </p>
+            )}
           </div>
           <div className={styles.stub}>
             <Scissors className={styles.cut} size={30} aria-hidden />
