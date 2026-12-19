@@ -4,6 +4,7 @@ import { legalLinks, site } from '@/lib/siteInfo';
 import styles from './Footer.module.css';
 import { Lights } from './Season';
 import { ManagerChat } from './ManagerChat';
+import AnalyticsChoice from './AnalyticsChoice';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Calculator, UserRound, Menu, X } from 'lucide-react';
 const nav = [
@@ -155,6 +156,7 @@ export function Footer() {
             {legalLinks.map(({ text, path }) => (
               <a key={path} href={publicPath(path)}>{text}</a>
             ))}
+            <AnalyticsChoice />
           </nav>
         </div>
       </footer>

@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowUpRight, FileText } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
+import { publicPath } from '@/lib/paths';
 import s from './S25.module.css';
 
 const content = {
@@ -9,9 +10,9 @@ const content = {
   title: 'Заключим договор за 60 минут',
   intro: 'Сначала согласуем тариф и объём работ. Час отсчитываем с момента, когда получим ваши реквизиты.',
   primary: 'Заключить договор',
-  secondary: 'Запросить проект',
+  secondary: 'Скачать образец договора',
+  sample: '/documents/alga-fulfillment-sample.docx',
   sign: 'Хочу заключить договор с АЛГА за 60 минут. Давайте согласуем тариф и объём работ. Какие реквизиты вам нужны?',
-  review: 'Хочу посмотреть проект договора АЛГА до подписания. Пришлите, пожалуйста, договор с приложением о тарифах и условиями ответственности за товар.',
 };
 
 function request(detail: string) {
@@ -35,9 +36,9 @@ export default function S25() {
             <button type="button" className="btn hot" onClick={() => request(content.sign)}>
               {content.primary}<ArrowUpRight size={19} aria-hidden />
             </button>
-            <button type="button" className={s.link} onClick={() => request(content.review)}>
-              <FileText size={18} aria-hidden />{content.secondary}
-            </button>
+            <a className={s.link} href={publicPath(content.sample)} download>
+              <Download size={18} aria-hidden />{content.secondary}
+            </a>
           </div>
         </div>
       </article>

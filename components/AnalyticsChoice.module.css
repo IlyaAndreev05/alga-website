@@ -1,0 +1,28 @@
+.settings {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  justify-self: start;
+}
+.panel {
+  font-size: 16px;
+  font-weight: 400;
+  padding: clamp(18px, 4vw, 32px);
+}
+.panel h2 {
+  font-size: var(--sub);
+  margin-bottom: var(--s2);
+}
+.links, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.links {
+  margin-block: var(--s3);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.actions button {
+  flex: 1 1 190px;
+  padding-inline: var(--s1);
+}

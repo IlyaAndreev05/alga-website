@@ -10,7 +10,7 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru">
-      <body>
+      <body className="ym-hide-content ym-disable-keys">
         <DialogBackdrop />
         <Header />
         <main>{children}</main>

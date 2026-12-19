@@ -108,7 +108,8 @@
   .barcode {
     height: var(--s3);
   }
-  .actions button {
+  .actions button,
+  .link {
     width: 100%;
     justify-content: center;
     padding-inline: var(--s1);

@@ -323,9 +323,6 @@
   .line {
     animation: mark 0.45s ease-out;
   }
-  .prompt {
-    animation: expand 0.28s ease-out;
-  }
   .schemes button,
   .modes button,
   .bands > div {
@@ -340,14 +337,6 @@
   }
   to {
     background: transparent;
-  }
-}
-@keyframes expand {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
   }
 }
 @media (max-width: 1110px) {

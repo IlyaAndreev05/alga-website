@@ -50,9 +50,9 @@ export default function Landing({ scene }: { scene?: Scene }) {
       <S19 />
       <S20 />
       <S21 />
+      <S24 />
       <S22 />
       <S23 />
-      <S24 />
       <S25 />
       <S30 />
       <S31 />

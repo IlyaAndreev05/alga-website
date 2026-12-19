@@ -13,9 +13,7 @@ const copy = {
     ['Яндекс Карты', 'https://yandex.ru/maps/org/alga_fulfilment_tsentr/167659098015/reviews/'],
     ['2ГИС', 'https://2gis.ru/kazan/firm/70000001117728729/tab/reviews'],
   ],
-  intro: 'Откройте коробку с вашим товаром. На конвейере — пять историй клиентов и два сценария упаковки.',
-  scenario: 'Сценарий',
-  automation: 'Для FBS заказы поступают в складскую систему WMS по API. Сборка начинается без ручной передачи заданий и без доступа к вашему личному кабинету.',
+  intro: 'Откройте коробку с вашим товаром.',
   pause: 'Остановить конвейер',
   play: 'Запустить конвейер',
   open: 'Открыть кейс',
@@ -88,7 +86,7 @@ const examples = [
   {
     name: 'Керамика',
     mark: 'Керамика',
-    market: 'Сценарий упаковки',
+    market: '',
     scenario: true,
     icon: Coffee,
     work: 'Проверка на брак, упаковка в пузырчатую плёнку и коробки, маркировка',
@@ -101,7 +99,7 @@ const examples = [
   {
     name: 'Подарочные наборы',
     mark: 'Наборы',
-    market: 'Сценарий упаковки',
+    market: '',
     scenario: true,
     icon: Gift,
     work: 'Комплектация наборов, упаковка в коробки и маркировка',
@@ -147,7 +145,7 @@ export default function S09() {
           </div>
         </div>
         <div className={s.controls}>
-          {examples.map(({ name, icon: Icon, scenario }, i) => (
+          {examples.map(({ name, icon: Icon }, i) => (
             <button
               key={name}
               type="button"
@@ -156,7 +154,7 @@ export default function S09() {
               onClick={(e) => belt.current?.choose(i, e.currentTarget)}
             >
               <Icon size={20} aria-hidden="true" />
-              {scenario && <small>{copy.scenario}</small>} {name}
+              {name}
             </button>
           ))}
           <button
@@ -193,7 +191,7 @@ export default function S09() {
             </button>
           </header>
           <h3 id="shipment-title">
-            {current.name} · {current.market}
+            {current.name}{current.market && ' · ' + current.market}
           </h3>
           <dl>
             {current.story.map((step, index) => (
@@ -212,7 +210,6 @@ export default function S09() {
           </Link>
         </article>
       </div>
-      <p className={`wrap ${s.automation}`}>{copy.automation}</p>
     </section>
   );
 }

@@ -20,3 +20,5 @@ export const operator = {
   email: '',
   confirmed: false,
 };
+
+export const metrikaId = 115217323;

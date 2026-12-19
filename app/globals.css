@@ -146,14 +146,13 @@ h3,
 :is(input:not([type='checkbox'], [type='range'], [type='radio'], [type='submit'], [type='button']), textarea, select) {
   background-color: var(--field-surface);
   color: var(--ink);
-  border: 1px solid var(--field-edge);
+  border: 2px solid var(--field-edge);
   border-radius: var(--s1);
   box-shadow: var(--field-shadow);
 
   &:focus {
     border-color: var(--orange);
-    outline: 2px solid var(--orange);
-    outline-offset: -2px;
+    outline: none;
   }
 }
 .mast,

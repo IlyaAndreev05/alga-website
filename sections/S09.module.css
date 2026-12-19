@@ -52,17 +52,6 @@
   font-size: var(--small);
   font-weight: 600;
 }
-.controls small {
-  font-size: .8em;
-  font-weight: 400;
-}
-.automation {
-  margin-top: var(--s3);
-  max-width: 70ch;
-  text-align: center;
-  text-wrap: balance;
-  color: var(--muted);
-}
 .controls button:last-child {
   margin-left: auto;
   padding: 0;
@@ -132,14 +121,21 @@
   transform: translateX(-200%);
   transform-origin: top left;
   touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .box svg {
   display: block;
   overflow: visible;
   pointer-events: none;
 }
-.box:hover .edge,
-.box:focus-visible .edge {
+.box:focus {
+  outline: none;
+}
+.box:is(:hover, :focus-visible, [aria-expanded="true"]) .shine {
+  opacity: 0;
+}
+.box:is(:hover, :focus-visible, [aria-expanded="true"]) .edge {
   stroke: var(--orange);
   stroke-width: 4;
 }

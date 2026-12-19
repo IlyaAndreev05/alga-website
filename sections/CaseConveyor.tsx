@@ -58,17 +58,17 @@ export function Carton({ name, icon: Icon }: { name: string; icon: LucideIcon })
   return (
     <svg viewBox="-97 -126 194 126" aria-hidden="true">
       <path d="M-99 4l163 8 47-31-39-21Z" fill="var(--ink)" opacity=".32" />
-      <g stroke="var(--ink)" strokeWidth="1.7" strokeLinejoin="round">
+      <g className={s.edge} stroke="var(--ink)" strokeWidth="1.7" strokeLinejoin="round">
         <path fill="var(--inside)" d="M-97-101l34-25H97l-34 25Z" />
         <path fill="url(#case-side)" d="M63-101l34-25v101L63 0Z" />
         <g data-flaps="" fill="url(#case-cap)">
           <path d="M-97-101l34-25 80 0-34 25Z" />
           <path d="M63-101l34-25 -80 0-34 25Z" />
         </g>
-        <path className={s.edge} fill="url(#case-front)" d="M-97-101H63V0H-97Z" />
+        <path fill="url(#case-front)" d="M-97-101H63V0H-97Z" />
       </g>
       <path fill="url(#case-grain)" d="M-97-101H63V0H-97Z" />
-      <path d="M-96-99H62L96-124" fill="none" stroke="var(--cap-light)" strokeWidth="2" />
+      <path className={s.shine} d="M-96-99H62L96-124" fill="none" stroke="var(--cap-light)" strokeWidth="2" />
       <path
         stroke="var(--stamp)"
         fill="none"

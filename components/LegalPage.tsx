@@ -7,13 +7,13 @@ type Page = {
   title: string;
   summary: string;
   sections: { title: string; paragraphs: string[] }[];
-  source: { href: string; text: string };
+  sources: { href: string; text: string }[];
 };
 
 const labels = {
   home: 'На главную',
   operator: 'Оператор персональных данных',
-  pending: 'Временное наименование. Реквизиты оператора ещё не подтверждены.',
+  pending: 'Временное наименование. Реквизиты оператора ещё не подтверждены. До их подтверждения Яндекс Метрика отключена.',
   nav: 'Документы сайта',
   source: 'Подробнее',
 };
@@ -53,7 +53,9 @@ export default function LegalPage({ path, page }: {
           ))}
           <section>
             <h2>{labels.source}</h2>
-            <a href={page.source.href} rel="noreferrer">{page.source.text}</a>
+            {page.sources.map(({ href, text }) => (
+              <p key={href}><a href={href} rel="noreferrer">{text}</a></p>
+            ))}
           </section>
         </div>
       </div>

@@ -63,7 +63,7 @@ with sync_playwright() as pw:
  assert 'сколько штук' in l('#s08 aside').inner_text()
  for query in ['?scheme=FBS','?task=FBS']:
   p.goto(base+'/calculator/'+query)
-  assert l('#s08-volume').is_visible()
+  l('#s08-volume').wait_for(state='visible')
   assert not l('#s08-text').count()
   l('#s08-qty').fill('500')
   l('#s08-volume').fill('0,7')

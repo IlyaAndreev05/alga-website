@@ -32,7 +32,8 @@ with sync_playwright() as pw:
         assert loc('main > section').count() == 28
         assert loc('#s09 [data-parcel]').count() == 7
         assert loc('#s09 [data-arrows]').count() == 0
-        expect(loc('#s09')).to_contain_text('WMS по API')
+        expect(loc('#s09')).not_to_contain_text('WMS по API')
+        expect(loc('#s09')).not_to_contain_text('Сценарий')
         expect(loc('#s09 [data-rolling]')).to_have_count(1)
         assert loc('#case-route').evaluate("""path => {
             const svg = path.ownerSVGElement;
