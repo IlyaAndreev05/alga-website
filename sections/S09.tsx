@@ -8,6 +8,11 @@ import s from './S09.module.css';
 
 const copy = {
   title: 'Кейсы и отзывы клиентов',
+  reviews: 'Отзывы об АЛГА',
+  sources: [
+    ['Яндекс Карты', 'https://yandex.ru/maps/org/alga_fulfilment_tsentr/167659098015/reviews/'],
+    ['2ГИС', 'https://2gis.ru/kazan/firm/70000001117728729/tab/reviews'],
+  ],
   intro:
     'Нажмите на коробку, чтобы увидеть, как мы готовим товар к отгрузке. Кнопка «Хочу так же» перенесёт эти работы в расчёт.',
   pause: 'Остановить конвейер',
@@ -77,13 +82,12 @@ export default function S09() {
           <div>
             <p className="lead">{copy.intro}</p>
             <div className={s.reviews}>
-              <span>Отзывы об АЛГА</span>
-              <a href="https://yandex.ru/maps/org/alga_fulfilment_tsentr/167659098015/reviews/" target="_blank" rel="noopener noreferrer">
-                Яндекс Карты <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-              <a href="https://2gis.ru/kazan/firm/70000001117728729/tab/reviews" target="_blank" rel="noopener noreferrer">
-                2ГИС <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
+              <span>{copy.reviews}</span>
+              {copy.sources.map(([label, url]) => (
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                  {label} <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              ))}
             </div>
           </div>
         </div>
