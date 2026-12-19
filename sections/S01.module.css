@@ -352,34 +352,9 @@
 .waves {
   position: absolute;
   inset: var(--nav-height) 0 0;
-  display: grid;
-  grid-auto-rows: max-content;
-  align-content: center;
+  width: 100%;
+  height: calc(100% - var(--nav-height));
   pointer-events: none;
-  user-select: none;
-}
-.waves svg {
-  display: block;
-  width: max(3600px, 250vw);
-  margin-block: 0;
-  fill: var(--milk);
-  font:
-    700 163px AlgaCondensed,
-    sans-serif;
-  letter-spacing: -0.045em;
-  animation: drift 20s linear infinite;
-}
-.waves svg:nth-child(even) {
-  animation-direction: reverse;
-  animation-delay: -5s;
-}
-.waves[data-paused='true'] svg {
-  animation-play-state: paused;
-}
-@keyframes drift {
-  to {
-    transform: translateX(-33.333333%);
-  }
 }
 .motion {
   position: absolute;
@@ -505,10 +480,6 @@
   .main .stage {
     margin-top: -6vw;
   }
-  .waves svg {
-    width: 420vw;
-    margin-block: 0;
-  }
   .contact {
     width: 42%;
     top: 76%;
@@ -576,15 +547,9 @@
     padding: var(--s1) 4px;
     min-height: 46px;
   }
-  .waves svg {
-    width: 630vw;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .motion {
     display: none;
-  }
-  .waves svg {
-    animation: none;
   }
 }

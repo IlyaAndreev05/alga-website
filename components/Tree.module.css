@@ -38,12 +38,6 @@
     width: 28px;
   }
 }
-@media (max-width: 379px) {
-  .tree ~ .calc:global(.hot) {
-    padding-inline: 8px;
-    font-size: 13px;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .tree[aria-pressed='true'] svg {
     animation: sway 0.65s ease-out;

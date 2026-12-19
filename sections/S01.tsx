@@ -1,5 +1,6 @@
 'use client';
 
+import { TypeWaves } from './TypeWaves';
 import { publicPath } from '@/lib/paths';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import Image from 'next/image';
@@ -65,27 +66,6 @@ const main = {
   pause: 'Остановить движение фона',
   resume: 'Возобновить движение фона',
 };
-
-function Waves({ paused }: { paused: boolean }) {
-  return (
-    <div aria-hidden="true" className={styles.waves} data-paused={paused}>
-      {[0, 1, 2, 3, 4, 5].map((row) => (
-        <svg key={row} viewBox="0 0 3600 210">
-          <defs>
-            <path id={`wave-${row}`} d={`M0 164 ${'q300 -54 600 0 t600 0 '.repeat(3)}`} />
-          </defs>
-          {[0, 1, 2].map((index) => (
-            <text key={index} textLength="1160" lengthAdjust="spacingAndGlyphs">
-              <textPath href={`#wave-${row}`} startOffset={index * 1206.45 + 23}>
-                {main.slogan}
-              </textPath>
-            </text>
-          ))}
-        </svg>
-      ))}
-    </div>
-  );
-}
 
 function contacts(form: HTMLFormElement) {
   const phone = (form.elements.namedItem('hero-phone') as HTMLInputElement).value.trim();
@@ -199,7 +179,7 @@ export default function S01({ scene }: { scene?: Scene }) {
       data-warehouse={scene && !design ? '' : undefined}
       className={`section ${styles.hero} ${scene ? (design?.style ?? '') : styles.main}`}
     >
-      {!scene && <Waves paused={paused} />}
+      {!scene && <TypeWaves paused={paused} text={main.slogan} />}
       <svg width="0" height="0" aria-hidden="true" className={styles.key}>
         <defs>
           {/* Key out the saturated orange studio backdrop without swapping portraits. */}

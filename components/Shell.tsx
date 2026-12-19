@@ -2,7 +2,6 @@
 import { publicPath } from '@/lib/paths';
 import { Lights } from './Season';
 import { ManagerChat } from './ManagerChat';
-import styles from './Tree.module.css';
 import { useEffect, useRef, useState } from 'react';
 import { Calculator, UserRound, Menu, X } from 'lucide-react';
 const nav = [
@@ -14,6 +13,9 @@ const nav = [
 ];
 const copy = {
   brand: 'АЛГА',
+  phone: '8 800 555 35 35',
+  phoneHref: 'tel:+78005553535',
+  hours: 'Пн–Сб 8:00–20:00',
   calc: 'Калькулятор',
   lk: 'Личный кабинет',
   menu: 'Меню',
@@ -47,7 +49,10 @@ export function Header() {
   return (
     <header className="shell">
       <div className="mast wrap">
-        <Logo />
+        <div className="mast-brand">
+          <Logo />
+          <Lights />
+        </div>
         <nav className={open ? 'open' : ''}>
           {nav.map(([t, h]) => (
             <a key={h} href={publicPath(h)} onClick={() => set(false)}>
@@ -56,8 +61,11 @@ export function Header() {
           ))}
         </nav>
         <div className="tools">
-          <Lights />
-          <a className={`btn hot ${styles.calc}`} href={publicPath('/calculator')} aria-label={copy.calc}>
+          <a className="mast-phone" href={copy.phoneHref}>
+            <span>{copy.phone}</span>
+            <small>{copy.hours}</small>
+          </a>
+          <a className="btn hot" href={publicPath('/calculator')} aria-label={copy.calc}>
             <Calculator size={19} />
             <span>{copy.calc}</span>
           </a>

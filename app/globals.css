@@ -243,9 +243,6 @@ dialog form > button:first-child {
   .tools {
     gap: 4px;
   }
-  .tools .hot svg {
-    display: none;
-  }
   .tools .light {
     padding: 10px;
   }
@@ -292,6 +289,57 @@ html {
     inset 0 0 0 1px color-mix(in srgb, var(--paper) 26%, transparent),
     0 10px 24px color-mix(in srgb, var(--ink) 14%, transparent);
 }
+.mast-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.mast .logo {
+  font-weight: 700;
+}
+.mast-phone {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  white-space: nowrap;
+  font-size: var(--small);
+  line-height: 1.3;
+  margin-right: var(--s1);
+}
+.mast-phone small {
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--milk);
+}
+.mast-phone:hover span {
+  text-decoration: underline;
+}
+@media (max-width: 1150px) {
+  .mast-brand {
+    gap: var(--s2);
+  }
+  .mast-phone {
+    margin-right: 0;
+  }
+}
+@media (max-width: 560px) {
+  .mast-brand {
+    gap: 4px;
+  }
+  .mast .tools {
+    gap: 4px;
+  }
+  .mast .tools .btn {
+    width: 40px;
+    padding-inline: 0;
+  }
+  .mast .tools .hot span {
+    display: none;
+  }
+  .mast-phone {
+    margin-right: 4px;
+  }
+}
 .mast .tools {
   flex-shrink: 0;
   white-space: nowrap;
@@ -307,7 +355,7 @@ html {
     white-space: nowrap;
   }
 }
-@media (min-width: 1001px) and (max-width: 1150px) {
+@media (min-width: 1001px) and (max-width: 1320px) {
   .mast .light span {
     display: none;
   }
@@ -316,13 +364,25 @@ html {
     padding: 0;
   }
 }
-@media (min-width: 1001px) and (max-width: 1280px) {
-  .mast,
+@media (min-width: 1001px) {
   .mast nav {
     gap: var(--s2);
   }
   .mast .tools .btn {
     padding-inline: 12px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1050px) {
+  .mast .tools .hot svg {
+    display: none;
+  }
+}
+@media (min-width: 1321px) {
+  .mast .tools {
+    font-size: 14px;
+  }
+  .mast-phone {
+    font-size: 15px;
   }
 }
 .mast .light {
@@ -361,7 +421,7 @@ html {
     width: 26px;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 425px) {
   .mast {
     width: calc(100% - 16px);
     padding-inline: 10px 6px;
@@ -392,7 +452,19 @@ html {
     padding-inline: 0;
   }
   .mast .menu {
-    width: 38px;
+    width: 32px;
+  }
+}
+
+@media (max-width: 345px) {
+  .mast .logo svg {
+    width: 26px;
+  }
+  .mast-phone {
+    font-size: 13px;
+  }
+  .mast .tools .btn {
+    width: 36px;
   }
 }
 
