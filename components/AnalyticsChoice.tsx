@@ -3,13 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { publicPath } from '@/lib/paths';
-import { operator, metrikaId } from '@/lib/siteInfo';
+import { metrikaId } from '@/lib/siteInfo';
 import s from './AnalyticsChoice.module.css';
 
-const rawId = String(metrikaId);
-const configured = Boolean(operator.confirmed && operator.name && operator.address && operator.email
-  && /^[1-9]\d{0,12}$/.test(rawId));
-const id = Number(rawId);
+const id = metrikaId;
+const configured = Number.isSafeInteger(id) && id > 0;
 const key = 'alga:metrics-v1';
 const duration = 180 * 86400000;
 const copy = {

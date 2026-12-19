@@ -13,7 +13,7 @@ type Page = {
 const labels = {
   home: 'На главную',
   operator: 'Оператор персональных данных',
-  pending: 'Временное наименование. Реквизиты оператора ещё не подтверждены. До их подтверждения Яндекс Метрика отключена.',
+  pending: 'Реквизиты оператора уточняются. Вы можете отказаться от аналитики и пользоваться сайтом без ограничений.',
   nav: 'Документы сайта',
   source: 'Подробнее',
 };
@@ -40,7 +40,7 @@ export default function LegalPage({ path, page }: {
           <p className={s.summary}>{page.summary}</p>
           <section>
             <h2>{labels.operator}</h2>
-            <p>{operator.name}</p>
+            {operator.confirmed && <p>{operator.name}</p>}
             {operator.address && <p>{operator.address}</p>}
             {operator.email && <a href={`mailto:${operator.email}`}>{operator.email}</a>}
             {!operator.confirmed && <p className="small">{labels.pending}</p>}
