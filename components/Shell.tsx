@@ -13,6 +13,7 @@ const nav = [
 ];
 const copy = {
   brand: 'АЛГА',
+  descriptor: 'ФУЛФИЛМЕНТ',
   phone: '8 800 555 35 35',
   phoneHref: 'tel:+78005553535',
   hours: 'Пн–Сб 8:00–20:00',
@@ -36,11 +37,18 @@ const copy = {
 };
 function Logo() {
   return (
-    <a className="logo" href={publicPath('/')}>
-      <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden>
-        <path fill="none" stroke="var(--orange)" strokeWidth="2.6" strokeLinejoin="round" d="M20 2 37.32 12V32L20 42 2.68 32V12ZM2.68 12 20 22 37.32 12M20 22V42" />
+    <a className="logo" aria-label={`${copy.brand} ${copy.descriptor}`} href={publicPath('/')}>
+      <svg width="128" height="44" viewBox="0 0 128 44" aria-hidden>
+        <path fill="none" stroke="var(--orange)" strokeWidth="2.6" strokeLinejoin="round" d="M20 2 37.32 12V32L20 42 2.68 32V12ZM2.68 12 20 22 37.32 12M20 22V42M11.34 7 28.66 17" />
+        <g fill="currentColor" letterSpacing="normal">
+          <text x="48" y="28" fontSize="35" fontWeight="700" textLength="80" lengthAdjust="spacingAndGlyphs">
+            {copy.brand}
+          </text>
+          <text x="48" y="41" fontSize="11" fontWeight="600" textLength="80" lengthAdjust="spacingAndGlyphs">
+            {copy.descriptor}
+          </text>
+        </g>
       </svg>
-      {copy.brand}
     </a>
   );
 }

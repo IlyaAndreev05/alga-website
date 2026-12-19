@@ -174,11 +174,9 @@ h3,
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.logo {
-  gap: var(--s1);
-  font-size: 32px;
-  font-weight: 900;
-  letter-spacing: -0.055em;
+.logo svg {
+  width: 128px;
+  height: auto;
 }
 .tools {
   gap: var(--s1);
@@ -237,13 +235,6 @@ dialog form > button:first-child {
   .mast {
     min-height: 66px;
     gap: 4px;
-  }
-  .logo {
-    font-size: 25px;
-    gap: 4px;
-  }
-  .logo svg {
-    width: 30px;
   }
   .tools .btn {
     padding-inline: 12px;
@@ -306,8 +297,8 @@ html {
   align-items: center;
   gap: var(--s3);
 }
-.mast .logo {
-  font-weight: 700;
+.mast .logo svg {
+  width: clamp(90px, 12vw, 128px);
 }
 .mast-phone {
   display: grid;
@@ -426,12 +417,6 @@ html {
     border-radius: var(--radius);
     margin-top: 8px;
   }
-  .mast .logo {
-    font-size: 23px;
-  }
-  .mast .logo svg {
-    width: 26px;
-  }
 }
 @media (max-width: 425px) {
   .mast {
@@ -441,24 +426,24 @@ html {
   .mast .tools {
     gap: 2px;
   }
-  .mast .logo {
-    font-size: 20px;
-  }
   .tools .hot {
     padding-inline: 9px;
   }
+}
+@media (max-width: 390px) {
   .mast .logo svg {
-    width: 20px;
+    width: 82px;
+  }
+  .mast .tools,
+  .mast-brand {
+    gap: 0;
+  }
+  .mast-phone {
+    margin-right: 0;
+    font-size: 13px;
   }
 }
 @media (max-width: 374px) {
-  .mast .logo {
-    font-size: 0;
-    gap: 0;
-  }
-  .mast .logo svg {
-    width: 32px;
-  }
   .mast .tools .light {
     width: 40px;
     padding-inline: 0;
@@ -468,15 +453,29 @@ html {
   }
 }
 
-@media (max-width: 345px) {
+@media (max-width: 360px) {
+  .mast {
+    padding-inline: 6px 4px;
+    gap: 0;
+  }
   .mast .logo svg {
-    width: 26px;
+    width: 76px;
   }
   .mast-phone {
-    font-size: 13px;
+    font-size: 12px;
   }
   .mast .tools .btn {
-    width: 36px;
+    width: 32px;
+  }
+}
+
+@media (max-width: 335px) {
+  .mast .menu {
+    width: 28px;
+  }
+  .mast-brand button {
+    flex-basis: 28px;
+    width: 28px;
   }
 }
 
