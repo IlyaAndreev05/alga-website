@@ -1,4 +1,4 @@
-:HL["/alga-website/_next/static/chunks/3kx23nzwl2dgf.css","style"]
+:HL["/alga-website/_next/static/chunks/1uo6prqys5iv4.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"CzqPJvgOcpQNOA4rXY-tK","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"PFxpeWeOsVxwCG4cMo1jR","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
