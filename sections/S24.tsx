@@ -1,5 +1,6 @@
 'use client';
 
+import { publicPath } from '@/lib/paths';
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { Plus, X } from 'lucide-react';
@@ -36,7 +37,7 @@ export default function S24() {
           <h2>{t.title}</h2>
           <p>{t.copy}</p>
           <div className={s.photo}>
-            <Image src="/images/dock.webp" fill sizes="(max-width: 760px) 92vw, 48vw" alt={t.photo} />
+            <Image src={publicPath('/images/dock.webp')} fill sizes="(max-width: 760px) 92vw, 48vw" alt={t.photo} />
           </div>
         </div>
         <form

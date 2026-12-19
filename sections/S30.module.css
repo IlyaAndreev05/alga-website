@@ -6,6 +6,7 @@
   justify-items: start;
   gap: var(--s4) var(--s6);
 }
+
 .pallet {
   grid-area: 1 / 2 / 3;
   width: 100%;
@@ -13,49 +14,64 @@
   position: relative;
   gap: var(--s2);
   isolation: isolate;
-  --timber: color-mix(in srgb, var(--cardboard) 72%, var(--ink));
-  --pale: color-mix(in srgb, var(--cardboard) 70%, var(--milk));
-  --grain: color-mix(in srgb, var(--timber) 15%, transparent);
+  --oak: color-mix(in srgb, var(--cardboard) 87%, var(--orange));
+  --timber: color-mix(in srgb, var(--oak) 52%, var(--ink));
+  --edge: color-mix(in srgb, var(--oak) 68%, var(--ink));
+  --nail: color-mix(in srgb, var(--timber) 52%, var(--ink));
   --inset: clamp(32px, 4vw, 64px);
+  --depth: 5px;
+  --travel: 430ms cubic-bezier(0.35, 0, 0.2, 1);
 }
+
 .pallet::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 0 1% -5px;
-  background: linear-gradient(
+  inset: 0 2%;
+  --beam: linear-gradient(
     90deg,
-    var(--timber) 10%,
-    transparent 10% 45%,
-    var(--timber) 45% 55%,
-    transparent 55% 90%,
-    var(--timber) 90%
+    var(--nail) 2%,
+    var(--timber) 3%,
+    var(--edge) 18%,
+    var(--timber) 96%,
+    var(--nail) 98%
   );
-}
-.board {
-  --knot: 15% 28%;
   background:
-    repeating-radial-gradient(
-      ellipse 180px 15px at var(--knot),
-      var(--grain),
-      transparent 3%,
-      transparent 31%,
-      var(--grain) 33%,
-      transparent 38%,
-      transparent 60%
-    ),
-    linear-gradient(178deg, var(--pale), var(--cardboard) 88%, var(--pale));
+    var(--beam) left / 10% 100% no-repeat,
+    var(--beam) center / 10% 100% no-repeat,
+    var(--beam) right / 10% 100% no-repeat;
+}
+
+.board {
+  --face: color-mix(in srgb, var(--cardboard) 65%, var(--milk));
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--face);
+  border: 1px solid var(--edge);
   border-radius: 4px;
   box-shadow:
-    0 5px var(--timber),
-    0 9px 10px color-mix(in srgb, var(--ink) 12%, transparent);
+    inset 0 2px color-mix(in srgb, var(--milk) 60%, transparent),
+    inset 0 -2px color-mix(in srgb, var(--edge) 25%, transparent),
+    0 var(--depth) var(--timber),
+    0 8px 9px color-mix(in srgb, var(--ink) 16%, transparent);
 }
+
 .board:nth-child(even) {
-  --knot: 82% 68%;
+  --face: color-mix(in srgb, var(--cardboard) 86%, var(--milk));
 }
-.board:nth-child(3n) {
-  --knot: 41% 76%;
+
+.grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 300px;
+  mask-image: linear-gradient(var(--ink) 35%, transparent);
+  z-index: -1;
+  color: var(--timber);
+  pointer-events: none;
 }
+
 .board button {
   position: relative;
   width: 100%;
@@ -69,65 +85,96 @@
   font-weight: 650;
   letter-spacing: -0.035em;
   line-height: 1.15;
+  outline-offset: -4px;
 }
+
 .board button::before,
 .board button::after {
   content: '';
   position: absolute;
   top: var(--s2);
-  left: calc(var(--inset) / 2);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--muted);
-  box-shadow:
-    inset 1px 1px 2px var(--ink),
-    0 1px var(--pale);
+  bottom: var(--s2);
+  left: calc(var(--inset) / 2 - 5px);
+  width: 10px;
+  --pin: radial-gradient(
+    circle at 43% 43%,
+    var(--muted) 24%,
+    var(--nail) 38% 52%,
+    var(--edge) 56%,
+    var(--milk) 62%,
+    transparent 70%
+  );
+  background:
+    var(--pin) top / 10px 10px no-repeat,
+    var(--pin) bottom / 10px 10px no-repeat;
 }
+
 .board button::after {
   left: auto;
-  right: calc(var(--inset) / 2);
+  right: calc(var(--inset) / 2 - 5px);
 }
-.board svg {
+
+.chevron {
   flex: none;
+  width: clamp(32px, 3vw, 44px);
+  height: auto;
+  padding: 4px;
   transition:
-    transform 0.28s,
+    transform var(--travel),
     background 0.2s;
   border-radius: 50%;
 }
-.board button:hover svg,
-.board [aria-expanded='true'] svg {
+
+@media (hover: hover) {
+  .board button:hover .chevron {
+    background: var(--orange);
+  }
+}
+
+.board button:focus-visible .chevron,
+.board [aria-expanded='true'] .chevron {
   background: var(--orange);
 }
-.board [aria-expanded='true'] svg {
+
+.board [aria-expanded='true'] .chevron {
   transform: rotate(180deg);
 }
+
 .answer {
   display: grid;
   grid-template-rows: 0fr;
   transition:
-    grid-template-rows 0.3s ease,
-    opacity 0.25s;
+    grid-template-rows var(--travel),
+    opacity 160ms;
   opacity: 0;
 }
+
 .answer[aria-hidden='false'] {
   grid-template-rows: 1fr;
   opacity: 1;
+  transition-delay: 0ms, 145ms;
 }
+
 .answer > div {
   overflow: hidden;
 }
+
 .answer p {
   padding: 0 var(--inset) var(--s3);
 }
+
 @media (max-width: 900px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+
   .pallet {
     grid-area: auto;
+    --inset: clamp(24px, 6vw, 40px);
   }
+
   .board button {
     padding-block: var(--s2);
+    gap: var(--s1);
   }
 }

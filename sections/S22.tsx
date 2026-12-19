@@ -1,5 +1,6 @@
 'use client';
 
+import { publicPath } from '@/lib/paths';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
@@ -58,7 +59,7 @@ export default function S22() {
           <span>{words[0]}</span> <span>{words[1]}</span>
         </h2>
         <div className={s.photo}>
-          <Image unoptimized width={1536} height={1024} src="/images/duo.webp" alt={labels.founders} />
+          <Image unoptimized width={1536} height={1024} src={publicPath('/images/duo.webp')} alt={labels.founders} />
           <button
             ref={trigger}
             className={s.play}
@@ -89,7 +90,7 @@ export default function S22() {
         </button>
         <figure>
           <div className={s.frame}>
-            <Image unoptimized fill key={index} src={`/images/${frames[index][0]}.webp`} alt="" />
+            <Image unoptimized fill key={index} src={publicPath(`/images/${frames[index][0]}.webp`)} alt="" />
           </div>
           <figcaption aria-live={playing ? 'off' : 'polite'}>{frames[index][1]}</figcaption>
         </figure>

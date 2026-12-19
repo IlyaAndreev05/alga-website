@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Minus, Plus, Package } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
+import ShipmentLift from './ShipmentLift';
 import s from './S17.module.css';
 
 const t = {
@@ -9,7 +10,7 @@ const t = {
   copy: 'Распределите партию по складам маркетплейса. В конце сверим, все ли короба учли.',
   button: 'Выбрать направления отгрузки',
   hide: 'Свернуть настройки',
-  demo: 'Распределение партии',
+  caption: 'Распределение партии',
   note: 'Направления и даты рейсов нужно подтвердить.',
   origin: 'Казань',
   total: 'Коробов в партии',
@@ -21,15 +22,17 @@ const t = {
   remove: 'Убрать короб',
 };
 const routes = [
-  { name: 'Коледино', x: 92, y: 78, d: 'M285 152 Q205 32 92 78' },
-  { name: 'Екатеринбург', x: 460, y: 94, d: 'M285 152 Q374 32 460 94' },
-  { name: 'Краснодар', x: 126, y: 240, d: 'M285 152 Q263 265 126 240' },
+  { name: 'Коледино', x: 90, d: 'M300 104 C300 52 90 78 90 12' },
+  { name: 'Екатеринбург', x: 300, d: 'M300 104 V12' },
+  { name: 'Краснодар', x: 510, d: 'M300 104 C300 52 510 78 510 12' },
 ];
 
 export default function S17() {
   const [open, setOpen] = useState(false);
   const [counts, setCounts] = useState(['12', '7', '5', '0']);
-  const remaining = Number(counts[0]) - counts.slice(1).reduce((a, b) => a + Number(b), 0);
+  const allocation = counts.slice(1).map(Number);
+  const assigned = allocation.reduce((a, b) => a + b, 0);
+  const remaining = Number(counts[0]) - assigned;
   const status = !Number(counts[0])
     ? t.empty
     : remaining === 0
@@ -82,36 +85,49 @@ export default function S17() {
           </div>
         </div>
         <figure className={s.map}>
-          <span className="kicker">{t.demo}</span>
-          <svg viewBox="0 0 560 302" aria-hidden="true">
-            {routes.map(({ name, d, x, y }, i) => {
-              const n = Number(counts[i + 1]);
+          <span className="kicker">{t.caption}</span>
+          <div className={s.destinations}>
+            {routes.map(({ name }, i) => (
+              <div key={name}>
+                {name}
+                <b>{allocation[i]}</b>
+              </div>
+            ))}
+          </div>
+          <svg viewBox="0 0 600 116" aria-hidden="true" fill="none">
+            {routes.map(({ name, d, x }, i) => {
+              const active = Boolean(allocation[i]);
               return (
                 <g key={name}>
-                  <path d={d} pathLength="1" stroke="var(--line)" strokeWidth="4" fill="none" />
+                  <path d={d} stroke="var(--line)" strokeWidth="4" />
                   <path
                     className={s.route}
                     d={d}
                     pathLength="1"
                     strokeDasharray="1"
-                    strokeDashoffset={n ? 0 : 1}
-                    strokeWidth={4}
+                    strokeDashoffset={active ? 0 : 1}
+                    strokeWidth="4"
                     stroke="var(--orange)"
-                    fill="none"
                   />
-                  <circle cx={x} cy={y} r={10} fill={n ? 'var(--orange)' : 'var(--line)'} />
-                  <text x={x} y={y + (i === 2 ? 38 : -25)}>
-                    {name} · {n}
-                  </text>
+                  <path
+                    data-pulse=""
+                    d={d}
+                    pathLength="1"
+                    strokeDasharray=".02 2"
+                    strokeDashoffset=".04"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    stroke="var(--ink)"
+                    opacity={active ? 1 : 0}
+                  />
+                  <circle cx={x} cy="12" r="10" fill={active ? 'var(--orange)' : 'var(--line)'} />
                 </g>
               );
             })}
-            <circle cx="285" cy="152" r="31" fill="var(--ink)" />
-            <Package x={268} y={135} size={34} color="var(--paper)" />
-            <text x="301" y="211">
-              {t.origin}
-            </text>
+            <circle cx="300" cy="104" r="11" fill="var(--ink)" />
           </svg>
+          <div className={s.origin}>{t.origin}</div>
+          <ShipmentLift allocation={assigned ? allocation.join(',') : ''} />
           <figcaption>
             <strong aria-live="polite">{status}</strong>
             <p className="small">{t.note}</p>

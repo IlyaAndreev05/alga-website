@@ -5,15 +5,17 @@ const redirects = [
   ['/site/a', '/'],
   ['/lk', 'https://app.mpfit.ru/'],
 ];
+const exporting = process.env.STATIC_EXPORT === '1';
 const config: NextConfig = {
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || '',
+  ...(exporting ? { output: 'export', images: { unoptimized: true } } : {}),
   devIndicators: false,
   trailingSlash: true,
-  async redirects() {
-    return redirects.map(([source, destination]) => ({
+  redirects: exporting ? undefined : async () =>
+    redirects.map(([source, destination]) => ({
       source: source + '/',
       destination,
       permanent: false,
-    }));
-  },
+    })),
 };
 export default config;

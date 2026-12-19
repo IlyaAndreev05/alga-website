@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/paths';
 import { rates, tiers, groups, money, storageRate } from '@/lib/quote';
 import s from './Rates.module.css';
 const copy = {
@@ -34,7 +35,7 @@ export default function Rates() {
             </b>
           </div>
         ))}
-        <a className="btn hot" href="/calculator/?scheme=FBS">
+        <a className="btn hot" href={publicPath('/calculator/?scheme=FBS')}>
           {copy.fbs}
         </a>
       </details>
@@ -56,7 +57,7 @@ export default function Rates() {
             ))}
         </details>
       ))}
-      <a className="btn hot" href="/calculator/">
+      <a className="btn hot" href={publicPath('/calculator/')}>
         {copy.calc}
       </a>
     </section>

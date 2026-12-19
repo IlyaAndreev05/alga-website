@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/paths';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
@@ -168,7 +169,7 @@ export default function Service({ route, children }: { route: Route; children: R
           </div>
           <div className={`${s.art} ${s[page.image]}`} aria-hidden>
             <Image
-              src={`/images/${page.image}.webp`}
+              src={publicPath(`/images/${page.image}.webp`)}
               alt=""
               fill
               sizes="(max-width: 800px) 92vw, 43vw"

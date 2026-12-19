@@ -20,7 +20,7 @@
   height: clamp(320px, 32vw, 500px);
   border-radius: var(--radius);
   overflow: hidden;
-  background: var(--ink) url('/images/dock.webp') center / cover;
+  background: var(--ink) url('../../public/images/dock.webp') center / cover;
 }
 .map span {
   position: absolute;

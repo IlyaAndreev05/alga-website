@@ -1,5 +1,6 @@
 'use client';
 
+import { publicPath } from '@/lib/paths';
 import Image from 'next/image';
 import { useState } from 'react';
 import styles from './S10.module.css';
@@ -17,21 +18,21 @@ const stops = [
     label: 'Приёмка',
     detail:
       'Кладовщик пересчитывает товар и сверяет артикулы с вашей заявкой. Если в коробке чего-то не хватает, вы узнаете об этом до упаковки.',
-    photo: '/images/carry.webp',
+    photo: publicPath('/images/carry.webp'),
     position: '50% 43%',
   },
   {
     label: 'Упаковка',
     detail:
       'Упаковщик сверяет артикул на товаре с этикеткой, подбирает защиту и закрывает коробку. Штрихкод остаётся снаружи, чтобы его можно было считать.',
-    photo: '/images/packing.webp',
+    photo: publicPath('/images/packing.webp'),
     position: '80% 50%',
   },
   {
     label: 'Отгрузка',
     detail:
       'Кладовщик сверяет адрес склада и количество коробок с заявкой на поставку. После проверки партию передают водителю.',
-    photo: '/images/dock.webp',
+    photo: publicPath('/images/dock.webp'),
     position: '80% 50%',
   },
 ];

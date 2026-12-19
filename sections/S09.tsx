@@ -1,14 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowRight, ChevronDown, Coffee, Shirt, SprayCan } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Pause, Play, X, Coffee, Shirt, SprayCan } from 'lucide-react';
+import { connectConveyor, Carton, Rollers } from './CaseConveyor';
 import s from './S09.module.css';
 
 const copy = {
   title: 'Как подготовить товар к поставке?',
   intro:
-    'Выберите товар и посмотрите, какие операции ему нужны. Нажмите «Хочу так же», чтобы перенести эти работы в свой расчёт.',
-  note: 'Три задачи для склада',
+    'Нажмите на коробку, чтобы увидеть, как мы готовим товар к отгрузке. Кнопка «Хочу так же» перенесёт эти работы в расчёт.',
+  pause: 'Остановить конвейер',
+  play: 'Запустить конвейер',
   open: 'Открыть кейс',
   close: 'Закрыть кейс',
   action: 'Хочу так же',
@@ -51,8 +54,20 @@ const examples = [
 ];
 
 export default function S09() {
+  const stage = useRef<HTMLDivElement>(null);
+  const belt = useRef<ReturnType<typeof connectConveyor> | null>(null);
   const [selected, select] = useState<number | null>(null);
-  const current = selected === null ? null : examples[selected];
+  const [paused, setPaused] = useState(false);
+  const current = examples[(selected ?? 0) % examples.length];
+
+  useEffect(() => {
+    const controller = connectConveyor(stage.current!, examples.length, select, setPaused);
+    belt.current = controller;
+    return () => {
+      controller.destroy();
+      belt.current = null;
+    };
+  }, []);
 
   return (
     <section id="s09" className="section">
@@ -61,70 +76,71 @@ export default function S09() {
           <h2>{copy.title}</h2>
           <p className="lead">{copy.intro}</p>
         </div>
-        <p className={s.note}>{copy.note}</p>
-        <div className={s.line}>
-          {examples.map(({ name, icon: Icon }, index) => {
-            const expanded = selected === index;
-            return (
-              <button
-                key={name}
-                type="button"
-                className={s.item}
-                aria-expanded={expanded}
-                aria-controls="shipment-story"
-                onClick={() => select(expanded ? null : index)}
-              >
-                <svg viewBox="0 0 270 192" aria-hidden="true" className={s.box}>
-                  <path fill="var(--cardboard)" d="M25 67 70 42H245V166L200 191H25Z" />
-                  <path className={s.side} d="M200 67 245 42V166L200 191Z" />
-                  <path fill="var(--ink)" d="M25 67 70 42H245L200 67Z" />
-                  <g className={s.lid}>
-                    <path fill="var(--cardboard)" d="M25 67 70 42H245L200 67Z" />
-                    <path className={s.top} d="M25 67 70 42H245L200 67Z" />
-                    <path fill="var(--orange)" d="M96 67 141 42H174L129 67Z" />
-                  </g>
-                  <path fill="var(--orange)" d="M96 67H129V101L122 97L116 101L109 97L102 101L96 97Z" />
-                  <rect fill="var(--paper)" x="39" y="112" width="70" height="65" rx="4" />
-                  <Icon x="49" y="119" width="50" height="50" strokeWidth="1.6" />
-                  <path
-                    stroke="var(--ink)"
-                    strokeWidth="5"
-                    d="M140 174H186M150 166V137M141 146L150 137L159 146M176 166V137M167 146L176 137L185 146"
-                  />
-                </svg>
-                <strong>{name}</strong>
-                <span className="small">
-                  {expanded ? copy.close : copy.open}
-                  <ChevronDown size={16} />
-                </span>
-              </button>
-            );
-          })}
+        <div className={s.controls}>
+          {examples.map(({ name, icon: Icon }, i) => (
+            <button
+              key={name}
+              type="button"
+              aria-expanded={selected !== null && selected % examples.length === i}
+              aria-controls="shipment-story"
+              onClick={(e) => belt.current?.choose(i, e.currentTarget)}
+            >
+              <Icon size={20} aria-hidden="true" />
+              {name}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-label={paused ? copy.play : copy.pause}
+            title={paused ? copy.play : copy.pause}
+            onClick={() => belt.current?.togglePause()}
+          >
+            {paused ? <Play size={19} /> : <Pause size={19} />}
+          </button>
         </div>
-        <div id="shipment-story" aria-live="polite">
-          {current && (
-            <article className={s.story}>
-              <h3>
-                {current.name} · {current.market}
-              </h3>
-              <dl>
-                {current.story.map((step, index) => (
-                  <div key={step}>
-                    <dt>{copy.labels[index]}</dt>
-                    <dd>{step}</dd>
-                  </div>
-                ))}
-              </dl>
-              <a
-                className="btn hot"
-                href={`/calculator?task=${encodeURIComponent([current.market, current.name, current.work].join('. '))}`}
-              >
-                {copy.action}
-                <ArrowRight size={20} />
-              </a>
-            </article>
-          )}
-        </div>
+      </div>
+      <div ref={stage} className={s.stage}>
+        <Rollers />
+        {[...examples, ...examples].map(({ name, icon }, i) => (
+          <button
+            type="button"
+            key={i}
+            className={s.box}
+            data-parcel={i}
+            aria-label={`${selected === i ? copy.close : copy.open} · ${name}`}
+            aria-controls="shipment-story"
+            aria-expanded={selected === i}
+            onClick={(e) => belt.current?.choose(i, e.currentTarget, true)}
+          >
+            <Carton name={name} icon={icon} />
+          </button>
+        ))}
+        <article id="shipment-story" aria-labelledby="shipment-title" className={s.story}>
+          <header>
+            <span className={s.code} aria-hidden="true" />
+            <button type="button" aria-label={copy.close} onClick={() => belt.current?.close()}>
+              <X size={22} />
+            </button>
+          </header>
+          <h3 id="shipment-title">
+            {current.name} · {current.market}
+          </h3>
+          <dl>
+            {current.story.map((step, index) => (
+              <div key={step}>
+                <dt>{copy.labels[index]}</dt>
+                <dd>{step}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link
+            className="btn hot"
+            href={`/calculator/?task=${encodeURIComponent([current.market, current.name, current.work].join('. '))}`}
+          >
+            {copy.action}
+            <ArrowRight size={20} />
+          </Link>
+        </article>
       </div>
     </section>
   );

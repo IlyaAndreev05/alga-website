@@ -1,6 +1,6 @@
 @font-face {
   font-family: AlgaCondensed;
-  src: url(/images/condensed.woff2) format('woff2');
+  src: url(../public/images/condensed.woff2) format('woff2');
   font-weight: 700;
   font-display: swap;
 }
@@ -173,7 +173,7 @@
     left: 0;
     right: 0;
     height: 145px;
-    background: url(/images/duo.webp) center bottom / 100% 3500%;
+    background: url(../public/images/duo.webp) center bottom / 100% 3500%;
   }
   .label {
     z-index: 2;
@@ -287,14 +287,14 @@
   filter: url(#studio-key);
 }
 .hero[data-scene="day"] {
-  --warehouse: url(/images/day.webp);
+  --warehouse: url(../public/images/day.webp);
   --light: radial-gradient(ellipse 32% 38% at 50% 25%, var(--paper) 10%, transparent 95%);
 }
 .hero[data-scene="day"] .intro h1 span:first-child {
   color: var(--stage);
 }
 .hero[data-scene="night"] {
-  --warehouse: url(/images/night.webp);
+  --warehouse: url(../public/images/night.webp);
   --light: radial-gradient(ellipse 33% 44% at 50% 24%, var(--ink), transparent);
 }
 .hero[data-scene="night"] .intro,
@@ -305,7 +305,7 @@
   color: var(--orange);
 }
 .hero[data-scene="brand"] {
-  --warehouse: url(/images/brand.webp);
+  --warehouse: url(../public/images/brand.webp);
   --light: linear-gradient(transparent, transparent);
 }
 @media (max-width: 940px) {

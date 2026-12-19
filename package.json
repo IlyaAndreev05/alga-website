@@ -5,7 +5,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "build:static": "node scripts/static.mjs"
   },
   "dependencies": {
     "lucide-react": "1.94.0",

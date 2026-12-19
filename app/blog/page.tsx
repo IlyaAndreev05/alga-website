@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/paths';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { copy, posts } from './posts';
@@ -9,7 +10,7 @@ export default function Blog() {
       <h1>{copy.title}</h1>
       {posts.map((post, i) => (
         <Link key={post.slug} href={'/blog/' + post.slug} className={i === 0 ? s.hero : s.row}>
-          <img src={'/images/' + post.photo + '.webp'} alt="" loading={i ? 'lazy' : 'eager'} />
+          <img src={publicPath('/images/' + post.photo + '.webp')} alt="" loading={i ? 'lazy' : 'eager'} />
           <div>
             <span className="kicker">{post.tag}</span>
             <h2 className={i ? 'lead' : ''}>{post.title}</h2>

@@ -1,5 +1,6 @@
 'use client';
 
+import { publicPath } from '@/lib/paths';
 import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
@@ -97,16 +98,16 @@ export default function S01({ scene }: { scene?: Scene }) {
           <p>{design ? design.intro : <>{copy.intro} <span>{copy.help}</span></>}</p>
         </div>
         <div data-stage="" className={styles.stage} data-ready={ready}>
-          <Image src="/images/duo.webp" className={styles.base} alt={copy.alt} fill unoptimized preload />
+          <Image src={publicPath('/images/duo.webp')} className={styles.base} alt={copy.alt} fill unoptimized preload />
           <Image
-            src="/images/duo-up.webp"
+            src={publicPath('/images/duo-up.webp')}
             className={styles.smile}
             alt=""
             fill
             unoptimized
             loading="eager"
           />
-          <Image src="/images/duo-up.webp" className={styles.up} alt="" fill unoptimized loading="eager" />
+          <Image src={publicPath('/images/duo-up.webp')} className={styles.up} alt="" fill unoptimized loading="eager" />
           <form
             className={styles.label}
             onInput={(e) => validate(e.currentTarget)}

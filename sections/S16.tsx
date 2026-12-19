@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Link2, Wine } from 'lucide-react';
+import PackingTape from './PackingTape';
 import s from './S16.module.css';
 
 const t = {
@@ -44,6 +45,7 @@ export default function S16() {
             {t.title} <span>{t.next}</span>
           </h2>
           <p className={s.copy}>{t.copy}</p>
+          <PackingTape />
         </div>
         <form
           className={s.sheet}

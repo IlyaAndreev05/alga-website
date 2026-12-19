@@ -1,3 +1,4 @@
+import { publicPath } from '@/lib/paths';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
@@ -37,7 +38,7 @@ export default async function Article({ params }: Props) {
         {copy.back}
       </Link>
       <header className={s.hero}>
-        <img src={'/images/' + p.photo + '.webp'} alt="" />
+        <img src={publicPath('/images/' + p.photo + '.webp')} alt="" />
         <div>
           <span className="kicker">{p.tag}</span>
           <h1>{p.title}</h1>
@@ -92,7 +93,7 @@ export default async function Article({ params }: Props) {
         </div>
       </div>
       <Link href={'/blog/' + next.slug} className={s.row}>
-        <img src={'/images/' + next.photo + '.webp'} alt="" loading="lazy" />
+        <img src={publicPath('/images/' + next.photo + '.webp')} alt="" loading="lazy" />
         <div>
           <span className="kicker">{copy.next}</span>
           <h2 className="lead">{next.title}</h2>

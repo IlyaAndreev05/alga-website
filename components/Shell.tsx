@@ -1,4 +1,5 @@
 'use client';
+import { publicPath } from '@/lib/paths';
 import { Lights, Preview } from './Season';
 import styles from './Tree.module.css';
 import { useEffect, useRef, useState } from 'react';
@@ -32,7 +33,7 @@ const copy = {
 };
 function Logo() {
   return (
-    <a className="logo" href="/">
+    <a className="logo" href={publicPath('/')}>
       <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden>
         <path fill="var(--orange)" d="M20 1 39 11V33L20 43 1 33V11Z" />
         <path stroke="var(--ink)" strokeWidth="2" fill="none" d="m1 11 19 10 19-10M20 21v22" />
@@ -50,14 +51,14 @@ export function Header() {
         <Logo />
         <nav className={open ? 'open' : ''}>
           {nav.map(([t, h]) => (
-            <a key={h} href={h} onClick={() => set(false)}>
+            <a key={h} href={publicPath(h)} onClick={() => set(false)}>
               {t}
             </a>
           ))}
         </nav>
         <div className="tools">
           <Lights />
-          <a className={`btn hot ${styles.calc}`} href="/calculator" aria-label={copy.calc}>
+          <a className={`btn hot ${styles.calc}`} href={publicPath('/calculator')} aria-label={copy.calc}>
             <Calculator size={19} />
             <span>{copy.calc}</span>
           </a>
@@ -91,7 +92,7 @@ export function Footer() {
       <footer className="wrap foot">
         <Logo />
         {copy.foot.map(([t, h]) => (
-          <a key={h} href={h}>
+          <a key={h} href={publicPath(h)}>
             {t}
           </a>
         ))}

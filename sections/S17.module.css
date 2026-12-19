@@ -53,13 +53,33 @@
 .map > svg {
   display: block;
   width: 100%;
-  margin-block: var(--s2);
 }
-.map text {
-  fill: var(--ink);
+.destinations {
+  display: grid;
+  grid-template-columns: 30% 40% 30%;
+  font-size: var(--small);
+  font-weight: 600;
+  margin: var(--s3) 0 var(--s1);
+}
+.destinations b {
+  display: block;
+  font-size: var(--sub);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.origin {
   font-weight: 650;
-  font-size: calc(var(--small) * 1.5);
-  text-anchor: middle;
+  font-size: var(--body);
+}
+.lift {
+  --paint: color-mix(in srgb, var(--orange) 58%, var(--milk));
+  --rust: color-mix(in srgb, var(--orange) 64%, var(--ink));
+  --wood: color-mix(in srgb, var(--cardboard) 52%, var(--ink));
+  --tape: color-mix(in srgb, var(--milk) 58%, var(--cardboard));
+  --rim: color-mix(in srgb, var(--ink) 76%, var(--muted));
+  --steel: color-mix(in srgb, var(--ink) 48%, var(--muted));
+  --glint: color-mix(in srgb, var(--muted) 70%, var(--line));
+  margin-bottom: var(--s2);
 }
 .map strong {
   font-size: var(--sub);
