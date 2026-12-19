@@ -54,6 +54,18 @@ function Logo() {
 }
 export function Header() {
   const [open, set] = useState(false);
+  const actions = (
+    <>
+      <a onClick={() => set(false)} className="btn hot" href={publicPath('/calculator')} aria-label={copy.calc}>
+        <Calculator size={19} />
+        <span>{copy.calc}</span>
+      </a>
+      <a onClick={() => set(false)} href="https://app.mpfit.ru/" className="btn light" aria-label={copy.lk}>
+        <UserRound size={19} />
+        <span>{copy.lk}</span>
+      </a>
+    </>
+  );
   return (
     <header className="shell">
       <div className="mast wrap">
@@ -61,27 +73,21 @@ export function Header() {
           <Logo />
           <Lights />
         </div>
-        <nav className={open ? 'open' : ''}>
+        <nav id="site-menu" className={open ? 'open' : ''}>
           {nav.map(([t, h]) => (
             <a key={h} href={publicPath(h)} onClick={() => set(false)}>
               {t}
             </a>
           ))}
+          {actions}
         </nav>
         <div className="tools">
           <a className="mast-phone" href={copy.phoneHref}>
             <span>{copy.phone}</span>
             <small>{copy.hours}</small>
           </a>
-          <a className="btn hot" href={publicPath('/calculator')} aria-label={copy.calc}>
-            <Calculator size={19} />
-            <span>{copy.calc}</span>
-          </a>
-          <a href="https://app.mpfit.ru/" className="btn light" aria-label={copy.lk}>
-            <UserRound size={19} />
-            <span>{copy.lk}</span>
-          </a>
-          <button aria-expanded={open} aria-label={copy.menu} className="menu" onClick={() => set(!open)}>
+          {actions}
+          <button aria-controls="site-menu" aria-expanded={open} aria-label={copy.menu} className="menu" onClick={() => set(!open)}>
             {open ? <X /> : <Menu />}
           </button>
         </div>
