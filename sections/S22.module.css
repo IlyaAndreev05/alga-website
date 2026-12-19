@@ -1,5 +1,5 @@
 .section.section {
-  --row-size: max(90px, 10vw);
+  --row-size: max(108px, 12vw);
   --loop: 18s;
   background: var(--stage);
   padding-block: var(--s4) 0;
@@ -45,13 +45,15 @@
   position: relative;
   display: grid;
   place-items: end center;
-  height: calc(4.5 * var(--row-size));
+  --play-size: clamp(54px, 7.2vw, 112px);
+  overflow: clip;
 }
 .names {
-  position: absolute;
-  inset: 0;
+  /* Match the condensed font’s 711-unit capitals and center their ink. */
+  width: 100%;
+  transform: translateY(0.014em);
   color: var(--milk);
-  font: 700 var(--row-size)/0.9 AlgaCondensed, sans-serif;
+  font: 700 var(--row-size)/0.711 AlgaCondensed, sans-serif;
   letter-spacing: -0.045em;
   text-transform: uppercase;
   pointer-events: none;
@@ -62,9 +64,19 @@
   display: flex;
   animation: scrollNames var(--loop) linear infinite paused;
 }
+.row > div,
 .row span {
-  padding-right: 0.2em;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+.row span::after {
+  content: '';
+  width: 0.225em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 0 0.01em 0 0.04em;
+  background: currentColor;
+  transform: translateY(-0.014em);
 }
 .row:nth-child(even) {
   animation-direction: reverse;
@@ -79,8 +91,10 @@
 .row:nth-child(5) {
   animation-delay: -6s;
 }
-.scene[data-moving='true'] .row {
-  animation-play-state: running;
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-moving='true'] .row {
+    animation-play-state: running;
+  }
 }
 .section:has(dialog[open]) .row {
   animation-play-state: paused;
@@ -91,25 +105,33 @@
     transform: translateX(-25%);
   }
 }
-.photo {
-  position: relative;
-  width: min(100%, 6.6 * var(--row-size));
-  container-type: inline-size;
+.scene::after {
+  content: '';
+  position: absolute;
+  place-self: center;
+  width: calc(3.5 * var(--play-size));
+  aspect-ratio: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 23% 32%, var(--stage) 4%, transparent 11%),
+    radial-gradient(circle at 74% 21%, var(--stage) 2%, transparent 7%),
+    radial-gradient(circle at 83% 59%, var(--stage) 3%, transparent 10%),
+    radial-gradient(circle at 33% 79%, var(--stage) 3%, transparent 9%),
+    radial-gradient(closest-side, var(--stage) 40%, transparent);
+  filter: blur(calc(0.04 * var(--play-size)));
 }
-.photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  mask-size: 100% 100%;
-  mask-position: center;
-  mask-repeat: no-repeat;
+.photo {
+  position: absolute;
+  z-index: 1;
+  height: 100%;
+  width: auto;
+  max-width: none;
 }
 .play {
   position: absolute;
-  left: 50%;
-  top: 74%;
-  translate: -50% -50%;
-  width: clamp(54px, 11cqw, 112px);
+  place-self: center;
+  z-index: 2;
+  width: var(--play-size);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--ink);
@@ -154,31 +176,11 @@
   right: var(--s2);
   z-index: 1;
 }
-.frame {
-  position: relative;
-  height: min(60vw, 54dvh, 530px);
-}
-.frame img {
-  object-fit: contain;
-  animation: reveal 0.35s ease-out;
-}
-@keyframes reveal {
-  from {
-    opacity: 0.55;
-  }
-}
-.dialog figcaption {
-  padding: var(--s3);
-  min-height: calc(4.35em + var(--s6));
-}
-.controls {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  padding: 0 var(--s3) var(--s3);
-}
-.controls span {
-  margin-right: auto;
+.dialog video {
+  display: block;
+  width: 100%;
+  max-height: 85dvh;
+  aspect-ratio: 16 / 9;
 }
 @media (prefers-reduced-motion: reduce) {
   .motion {
@@ -190,7 +192,7 @@
 }
 @media (max-width: 720px) {
   .section.section {
-    --row-size: 17vw;
+    --row-size: 19vw;
   }
   .heading {
     padding-inline: 0;
@@ -204,15 +206,5 @@
   }
   .heading p {
     max-width: 26em;
-  }
-}
-@media (max-width: 540px) {
-  .controls {
-    gap: var(--s1);
-    padding: 0 var(--s2) var(--s2);
-  }
-  .dialog figcaption {
-    padding: var(--s2);
-    min-height: calc(5.8em + var(--s4));
   }
 }

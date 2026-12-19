@@ -86,7 +86,7 @@ with sync_playwright() as pw:
         assert rows.evaluate_all('els=>els.map(e=>getComputedStyle(e).animationDirection)') == [
             'normal', 'reverse', 'normal', 'reverse', 'normal'
         ]
-        assert all('Алмаз • Ильнур •' in text for text in rows.all_text_contents())
+        assert all('АлмазИльнур' in text for text in rows.all_text_contents())
         shot('22')
         loc('#s22 button[aria-label="Остановить движение имён"]').click()
         expect(scene).to_have_attribute('data-moving', 'false')

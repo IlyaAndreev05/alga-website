@@ -1,6 +1,7 @@
 'use client';
 import { publicPath } from '@/lib/paths';
 import { Lights, Preview } from './Season';
+import { ManagerChat } from './ManagerChat';
 import styles from './Tree.module.css';
 import { useEffect, useRef, useState } from 'react';
 import { Calculator, UserRound, Menu, X } from 'lucide-react';
@@ -98,6 +99,7 @@ export function Footer() {
         ))}
       </footer>
       <Preview />
+      <ManagerChat />
       <dialog ref={ref} onClose={() => set('')}>
         <form method="dialog">
           <button aria-label={copy.close}>

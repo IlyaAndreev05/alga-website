@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, Car, Map, Truck } from 'lucide-react';
+import { ArrowUpRight, Car, Map, MessageCircle, Truck } from 'lucide-react';
 import styles from './arrival.module.css';
 
 const copy = {
@@ -10,6 +10,7 @@ const copy = {
   intro:
     'Перед выездом запросите точный адрес, координаты ворот и видео проезда. Если поставка уже согласована, укажите номер партии.',
   action: 'Уточнить въезд',
+  chat: 'Чат с менеджером',
   context: 'Адрес склада, видео проезда и время приёмки',
   load: 'Показать карту Казани',
   close: 'Скрыть карту',
@@ -63,6 +64,10 @@ export default function Arrival() {
             <button className="btn hot" onClick={request}>
               {copy.action}
               <ArrowUpRight aria-hidden />
+            </button>
+            <button className="btn" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('alga:chat'))}>
+              <MessageCircle size={20} aria-hidden />
+              {copy.chat}
             </button>
           </div>
           <figure>
