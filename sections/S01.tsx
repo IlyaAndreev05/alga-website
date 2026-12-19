@@ -119,10 +119,8 @@ function ContactForm({ onReady }: { onReady: (ready: boolean) => void }) {
           aria-describedby={error ? 'hero-error' : undefined}
         />
       </label>
-      <span>{main.or}</span>
       <label>
-        <em>{main.or} </em>
-        {main.email}
+        {main.or} {main.email}
         <input
           id="hero-email"
           type="email"

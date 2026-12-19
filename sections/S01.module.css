@@ -374,10 +374,7 @@
   left: 20%;
   width: 60%;
   height: 96%;
-  background: var(--stage);
-  opacity: 0.9;
-  border-radius: 50%;
-  filter: blur(2.4cqw);
+  background: radial-gradient(ellipse, var(--stage) 52%, transparent 76%);
 }
 @media (max-width: 940px) {
   .main .intro:global(.wrap) {
@@ -385,8 +382,9 @@
     inset: auto;
   }
 }
+.main .intro h1,
 .main .intro h1 span {
-  color: var(--ink);
+  color: var(--paper);
 }
 .main .intro h1 {
   font-size: 4.4cqw;
@@ -407,12 +405,12 @@
   position: absolute;
   top: 74%;
   left: 49.25%;
-  width: min(41%, 540px);
+  width: min(39%, 390px);
   transform: translate(-50%, -50%);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
-  gap: var(--s2) var(--s1);
+  gap: var(--s1);
   font-size: var(--small);
   font-weight: 600;
   z-index: 1;
@@ -428,14 +426,11 @@
   letter-spacing: -0.04em;
   line-height: 1.05;
 }
-.contact span {
-  line-height: 44px;
-}
-.contact em {
-  display: none;
-  font-style: normal;
+.contact label:nth-of-type(2) {
+  text-transform: lowercase;
 }
 .contact input {
+  text-transform: none;
   display: block;
   width: 100%;
   margin-top: 4px;
@@ -465,17 +460,16 @@
     width: 94%;
   }
   .main .frame::before {
-    width: 114%;
-    left: -7%;
+    width: 127%;
+    left: -13.5%;
     height: 68%;
-    filter: blur(4vw);
   }
   .main .stage {
     margin-top: -6vw;
   }
   .contact {
     width: 42%;
-    top: 76%;
+    top: 73%;
     gap: var(--s1);
   }
 }
@@ -493,8 +487,8 @@
   }
 
   .main .frame::before {
-    width: 140%;
-    left: -20%;
+    width: 146%;
+    left: -23%;
     height: 76%;
   }
   .main.hero {
@@ -522,18 +516,6 @@
   }
   .contact strong {
     font-size: clamp(16px, 5vw, 22px);
-  }
-  .contact span {
-    display: none;
-  }
-  .contact label em {
-    display: inline;
-  }
-  .contact label:nth-of-type(2) {
-    text-transform: lowercase;
-  }
-  .contact input {
-    text-transform: none;
   }
   .contact button {
     margin-top: var(--s1);
