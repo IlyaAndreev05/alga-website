@@ -15,7 +15,7 @@ const labels = {
   resumeRows: 'Возобновить движение имён',
   founders: 'Алмаз и Ильнур, основатели АЛГА',
   intro: 'Мы — Алмаз и Ильнур, основатели АЛГА. Покажем, как готовим поставки в Казани.',
-  watch: 'Смотреть видео',
+  watch: 'Посмотреть видео',
   video: 'Как мы готовим поставку',
   close: 'Закрыть',
 };
@@ -80,7 +80,8 @@ export default function S22() {
             });
           }}
         >
-          <Play fill="currentColor" aria-hidden />
+          <span className={s.icon}><Play fill="currentColor" aria-hidden /></span>
+          <span>{labels.watch}</span>
         </button>
       </div>
       <dialog
