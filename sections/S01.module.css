@@ -390,10 +390,6 @@
 .main .intro h1 {
   font-size: 4.4cqw;
 }
-.main .intro p {
-  width: 76%;
-  font-weight: 550;
-}
 .main .base,
 .main .smile {
   mask: url(../public/images/duo-silhouette.svg) center / 100% 100% no-repeat;
@@ -457,16 +453,13 @@
   .main .intro h1 {
     font-size: 9.4cqw;
   }
-  .main .intro p {
-    width: 94%;
-  }
   .main .frame::before {
     width: 127%;
     left: -13.5%;
     height: 68%;
   }
   .main .stage {
-    margin-top: -6vw;
+    margin-top: 0;
   }
   .contact {
     width: 42%;

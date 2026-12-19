@@ -51,7 +51,6 @@ const copy = {
 
 const main = {
   lines: ['Примем и отгрузим', 'ваш товар', 'на маркетплейс', 'за 24 часа'],
-  intro: 'Упакуем товар в Казани. Срок подтвердим с учётом объёма партии и окна приёмки.',
   alt: 'Алмаз и Ильнур, основатели АЛГА, у коробки с формой заявки',
   heading: 'Как с вами связаться?',
   phone: 'Телефон',
@@ -205,17 +204,15 @@ export default function S01({ scene }: { scene?: Scene }) {
               </>
             )}
           </h1>
-          <p>
-            {!scene ? (
-              main.intro
-            ) : design ? (
-              design.intro
-            ) : (
-              <>
-                {copy.intro} <span>{copy.help}</span>
-              </>
-            )}
-          </p>
+          {scene && (
+            <p>
+              {design ? design.intro : (
+                <>
+                  {copy.intro} <span>{copy.help}</span>
+                </>
+              )}
+            </p>
+          )}
         </div>
         <div data-stage="" className={styles.stage} data-ready={ready}>
           <Image
