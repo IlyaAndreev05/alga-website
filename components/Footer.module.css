@@ -31,7 +31,7 @@
   color: var(--caption);
 }
 .main nav a,
-.legal a,
+.legal > a,
 .account {
   padding-block: 4px;
 }
@@ -62,7 +62,7 @@
   margin-top: var(--s4);
   border-top: 1px solid color-mix(in srgb, var(--ink) 75%, var(--paper));
 }
-.footer a:where(:hover, :focus-visible):not(:global(.btn), :global(.logo)) {
+:is(.main a, .legal > a):where(:hover, :focus-visible):not(:global(.btn), :global(.logo)) {
   color: var(--paper);
   text-decoration: underline;
   text-underline-offset: 4px;

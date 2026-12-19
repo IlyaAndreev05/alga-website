@@ -65,20 +65,37 @@ function Logo() {
 }
 export function Header() {
   const [open, set] = useState(false);
+  const shell = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = shell.current;
+    if (!header) return;
+    header.removeAttribute('data-hidden');
+    if (open) return;
+    let anchor = window.scrollY;
+    function onScroll() {
+      const y = Math.max(0, window.scrollY);
+      const delta = y - anchor;
+      if (y > 100 && Math.abs(delta) < 8) return;
+      header?.toggleAttribute('data-hidden', y > 100 && delta > 0);
+      anchor = y;
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [open]);
   const actions = (
     <>
       <a onClick={() => set(false)} className="btn hot" href={publicPath('/calculator')} aria-label={copy.calc}>
         <Calculator size={19} />
         <span>{copy.calc}</span>
       </a>
-      <a onClick={() => set(false)} href={copy.account} className="btn light" aria-label={copy.lk}>
+      <a onClick={() => set(false)} href={copy.account} className="btn outline" aria-label={copy.lk}>
         <UserRound size={19} />
         <span>{copy.lk}</span>
       </a>
     </>
   );
   return (
-    <header className="shell">
+    <header ref={shell} className="shell" onFocus={() => shell.current?.removeAttribute('data-hidden')}>
       <div className="mast wrap">
         <div className="mast-brand">
           <Logo />

@@ -123,18 +123,20 @@ h3,
   padding: 12px var(--s3);
   border-radius: 100px;
   line-height: 1.2;
-  transition: filter 0.2s;
+  --hover-bg: color-mix(in srgb, var(--ink) 86%, var(--paper));
+  transition: background-color 160ms ease;
 }
-.btn:hover {
-  filter: brightness(1.13);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
 .btn.hot {
+  --hover-bg: color-mix(in srgb, var(--orange) 73%, var(--ink));
   background: var(--orange);
   color: var(--paper);
 }
 .btn.light {
+  --hover-bg: var(--page);
   background: var(--paper);
   color: var(--ink);
 }
@@ -186,9 +188,7 @@ h3,
   min-height: 44px;
   padding-inline: 18px;
 }
-.tools .light {
-  border: 1px solid var(--line);
-}
+
 .menu {
   display: none;
 }
@@ -256,7 +256,7 @@ dialog form > button:first-child {
   .mast nav.open > a {
     display: flex;
     align-items: center;
-    min-height: 42px;
+    min-height: 44px;
   }
 }
 .mast nav .btn {
@@ -285,6 +285,10 @@ html {
   z-index: 20;
   padding-top: var(--s2);
   height: var(--nav-height);
+  transition: translate 220ms ease;
+}
+.shell[data-hidden]:not(:has(:focus-visible)) {
+  translate: 0 calc(-100% - 40px);
 }
 .mast {
   position: relative;
@@ -349,10 +353,10 @@ html {
   }
 }
 @media (min-width: 1001px) and (max-width: 1320px) {
-  .mast .light span {
+  .mast .outline span {
     display: none;
   }
-  .mast .light {
+  .mast .outline {
     width: 44px;
     padding: 0;
   }
@@ -378,10 +382,14 @@ html {
     font-size: 15px;
   }
 }
-.mast .light {
+.btn.outline {
+  --hover-bg: color-mix(in srgb, var(--paper) 16%, transparent);
   background: transparent;
   color: var(--paper);
-  border-color: color-mix(in srgb, var(--paper) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--paper) 35%, transparent);
+}
+.btn:where(:hover, :focus-visible):not(:disabled) {
+  background-color: var(--hover-bg);
 }
 .shell + main:has(> #s01) {
   margin-top: calc(-1 * var(--nav-height));
@@ -567,7 +575,7 @@ select option {
     transform: translateY(2px) rotate(225deg);
   }
   select option {
-    min-height: 42px;
+    min-height: 44px;
     padding: 10px 12px;
     border-radius: var(--s1);
     white-space: normal;

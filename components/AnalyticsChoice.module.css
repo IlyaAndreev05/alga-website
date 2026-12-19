@@ -26,3 +26,11 @@
   flex: 1 1 190px;
   padding-inline: var(--s1);
 }
+
+.links a {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+.links a:is(:hover, :focus-visible) {
+  text-decoration: underline 2px var(--orange);
+}
