@@ -38,19 +38,62 @@ jobs:
           test -s out/blog/index.html
           grep -q 'data-parcel' out/index.html
           grep -q '/alga-website/images/duo.webp' out/index.html
-      - uses: actions/upload-pages-artifact@v3
+          grep -q '/alga-website/images/duo-silhouette.svg' out/index.html
+          grep -q 'Алмаз • Ильнур •' out/index.html
+          tar -cf "$RUNNER_TEMP/site.tar" -C out .
+      - uses: actions/upload-artifact@v4
         with:
-          path: out
-  deploy:
+          name: site
+          path: ${{ runner.temp }}/site.tar
+          retention-days: 2
+          if-no-files-found: error
+
+  publish:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - id: publish
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: published
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+      - name: Update the Pages branch
+        run: |
+          mkdir export
+          tar -xf site.tar -C export
+          test -s export/index.html
+          test -f export/.nojekyll
+          rsync -a --delete --exclude='.git' export/ published/
+          cd published
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -f -- .
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish ALGA from main ${GITHUB_SHA}"
+            git push origin HEAD:gh-pages
+          fi
+      # A push made by GITHUB_TOKEN does not itself start a Pages build.
+      - name: Publish gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          revision=$(git -C published rev-parse HEAD)
+          for attempt in {1..45}; do
+            read -r commit status < <(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit, .status] | @tsv')
+            if [[ "$commit" == "$revision" ]]; then
+              if [[ "$status" == "built" ]]; then
+                echo "https://ilyaandreev05.github.io/alga-website/" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              if [[ "$status" == "errored" ]]; then exit 1; fi
+            fi
+            sleep 5
+          done
+          exit 1
