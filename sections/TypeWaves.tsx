@@ -15,8 +15,8 @@ const tracks = [
 
 const levels = [0.1, 0.14, 0.18];
 
-function randomOpacity() {
-  return levels[Math.floor(Math.random() * levels.length)];
+function randomTone() {
+  return Math.floor(Math.random() * levels.length);
 }
 
 // Compute arc lengths once per layout. Native SVG sampling would walk each
@@ -47,15 +47,26 @@ function sample(path: number[], sx: number, sy: number) {
 export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
-  const opacities = useRef<number[][]>([]);
+  const toneIndices = useRef<number[][]>([]);
   useEffect(() => {
-    if (!opacities.current.length) {
-      opacities.current = tracks.map(() => Array.from({ length: 64 }, randomOpacity));
+    if (!toneIndices.current.length) {
+      toneIndices.current = tracks.map(() => Array.from({ length: 64 }, randomTone));
     }
     const words = text.split('•').map(word => word.trim()).filter(Boolean);
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d');
     if (!ctx || !words.length) return;
+    // Pre-mix white with the hero colour once. Opaque glyphs of the same
+    // tone never increase brightness where two paths cross.
+    const css = getComputedStyle(canvas);
+    const paper = css.getPropertyValue('--paper');
+    const stage = css.getPropertyValue('--stage');
+    type Letter = { char: string; x: number; y: number; cos: number; sin: number };
+    const layers = levels.map(alpha => ({
+      color: `color-mix(in srgb, ${paper} ${alpha * 100}%, ${stage})`,
+      letters: [] as Letter[],
+      count: 0,
+    }));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false, disposed = false, frame = 0, last = 0;
     let paths: ReturnType<typeof sample>[] = [];
@@ -65,11 +76,12 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
     function draw(c: CanvasRenderingContext2D) {
       c.resetTransform();
       c.clearRect(0, 0, canvas.width, canvas.height);
+      for (const layer of layers) layer.count = 0;
       paths.forEach((points, index) => {
         const direction = index % 2 ? -1 : 1;
         const phase = index * .37 + direction * elapsed.current / 21000;
         const cycle = Math.floor(phase);
-        const palette = opacities.current[index];
+        const palette = toneIndices.current[index];
         let firstWord = -(cycle + 1) * words.length;
         let distance = (phase - cycle - 1) * period;
         let i = 1;
@@ -90,11 +102,25 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
           const tx = a.tx + (b.tx - a.tx) * t;
           const ty = a.ty + (b.ty - a.ty) * t;
           const norm = Math.sqrt(tx * tx + ty * ty) || 1;
-          c.globalAlpha = palette[(key + palette.length) % palette.length];
-          c.setTransform(tx / norm, ty / norm, -ty / norm, tx / norm, x, y);
-          c.fillText(char, 0, cell * .36);
+          const layer = layers[palette[(key + palette.length) % palette.length]];
+          const letter = layer.letters[layer.count] ??= { char, x, y, cos: 0, sin: 0 };
+          layer.count++;
+          letter.char = char;
+          letter.x = x;
+          letter.y = y;
+          letter.cos = tx / norm;
+          letter.sin = ty / norm;
         }
       });
+      // Paint brighter words last, reusing the glyph buffers on each frame.
+      for (const layer of layers) {
+        c.fillStyle = layer.color;
+        for (let i = 0; i < layer.count; i++) {
+          const { char, x, y, cos, sin } = layer.letters[i];
+          c.setTransform(cos, sin, -sin, cos, x, y);
+          c.fillText(char, 0, cell * .36);
+        }
+      }
     }
 
     function resize() {
@@ -111,7 +137,6 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
       cell = Math.min(sx * 139, sy * 124, Math.sqrt(sx * sy) * 105);
       ctx!.font = '700 ' + cell + 'px AlgaCondensed, sans-serif';
       ctx!.textAlign = 'center';
-      ctx!.fillStyle = getComputedStyle(canvas).getPropertyValue('--paper');
       glyphs = words.flatMap((label, word) =>
         Array.from(label + ' • ', char => ({
           char, width: ctx!.measureText(char).width, word,
