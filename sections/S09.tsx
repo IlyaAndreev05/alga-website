@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Pause, Play, X, Coffee, Shirt, SprayCan } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Pause, Play, X, Coffee, Shirt, SprayCan } from 'lucide-react';
 import { connectConveyor, Carton, Rollers } from './CaseConveyor';
 import s from './S09.module.css';
 
 const copy = {
-  title: 'Как подготовить товар к поставке?',
+  title: 'Кейсы и отзывы клиентов',
   intro:
     'Нажмите на коробку, чтобы увидеть, как мы готовим товар к отгрузке. Кнопка «Хочу так же» перенесёт эти работы в расчёт.',
   pause: 'Остановить конвейер',
@@ -74,7 +74,18 @@ export default function S09() {
       <div className="wrap">
         <div className={s.head}>
           <h2>{copy.title}</h2>
-          <p className="lead">{copy.intro}</p>
+          <div>
+            <p className="lead">{copy.intro}</p>
+            <div className={s.reviews}>
+              <span>Отзывы об АЛГА</span>
+              <a href="https://yandex.ru/maps/org/alga_fulfilment_tsentr/167659098015/reviews/" target="_blank" rel="noopener noreferrer">
+                Яндекс Карты <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+              <a href="https://2gis.ru/kazan/firm/70000001117728729/tab/reviews" target="_blank" rel="noopener noreferrer">
+                2ГИС <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
         </div>
         <div className={s.controls}>
           {examples.map(({ name, icon: Icon }, i) => (

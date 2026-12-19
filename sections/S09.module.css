@@ -4,6 +4,32 @@
   gap: var(--s4);
   align-items: end;
 }
+.reviews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s2);
+  margin-top: var(--s1);
+  font-size: var(--small);
+}
+.reviews a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--orange);
+}
+.reviews a:hover {
+  text-decoration-thickness: 2px;
+}
+@media (max-width: 420px) {
+  .reviews span {
+    width: 100%;
+  }
+}
 .controls {
   display: flex;
   gap: var(--s1);
