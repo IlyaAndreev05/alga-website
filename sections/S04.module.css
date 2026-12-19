@@ -24,31 +24,6 @@
   font-size: min(var(--title), 4.7vw);
   text-wrap: balance;
 }
-.terms {
-  margin-top: calc(-1 * var(--s2));
-}
-.terms summary {
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
-  min-height: 48px;
-  cursor: pointer;
-  font-weight: 600;
-  width: fit-content;
-}
-.terms summary::-webkit-details-marker {
-  display: none;
-}
-.terms summary:hover {
-  text-decoration: underline;
-}
-.terms[open] svg {
-  transform: rotate(45deg);
-}
-.terms p {
-  max-width: 56ch;
-  margin-top: var(--s1);
-}
 .stub {
   position: relative;
   padding-inline: var(--s4);
@@ -143,10 +118,5 @@
   }
   .bars {
     height: var(--s4);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .terms svg {
-    transition: transform 180ms ease-out;
   }
 }

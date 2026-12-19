@@ -23,10 +23,6 @@ import S22 from '@/sections/S22';
 import S23 from '@/sections/S23';
 import S24 from '@/sections/S24';
 import S25 from '@/sections/S25';
-import S26 from '@/sections/S26';
-import S27 from '@/sections/S27';
-import S28 from '@/sections/S28';
-import S29 from '@/sections/S29';
 import S30 from '@/sections/S30';
 import S31 from '@/sections/S31';
 import S32 from '@/sections/S32';
@@ -58,10 +54,6 @@ export default function Landing({ scene }: { scene?: Scene }) {
       <S23 />
       <S24 />
       <S25 />
-      <S26 />
-      <S27 />
-      <S28 />
-      <S29 />
       <S30 />
       <S31 />
       <S32 />

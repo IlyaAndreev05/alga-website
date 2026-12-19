@@ -9,13 +9,9 @@
   align-items: center;
 }
 .intro,
-.pass,
-.questions {
+.pass {
   display: grid;
   gap: var(--s3);
-}
-.intro p {
-  max-width: 48ch;
 }
 .photo {
   position: relative;
@@ -48,59 +44,33 @@
   left: auto;
   right: calc(-1 * var(--s2));
 }
-.stop {
+.pass ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pass li {
   display: flex;
   align-items: center;
   gap: var(--s2);
-  min-height: 58px;
-  font-weight: 600;
-  width: 100%;
+  padding-block: var(--s2);
   border-bottom: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
-  text-align: left;
 }
-.stop span {
-  border: 1px solid var(--ink);
+.pass li:first-child {
+  padding-top: 0;
+}
+.pass li span {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  transition:
-    transform 0.2s,
-    background-color 0.2s;
   flex: 0 0 var(--s4);
   height: var(--s4);
-}
-.stop[aria-pressed='true'] span {
   background: var(--ink);
-  color: var(--milk);
-}
-.stop:hover span {
-  transform: scale(1.12);
-}
-.date {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s1);
-  flex-wrap: wrap;
-}
-.date input {
-  padding: var(--s1);
-  color: var(--ink);
-  border-radius: var(--s1);
-  min-height: 46px;
-  max-width: 100%;
-}
-.pass button:disabled {
-  opacity: 0.55;
-  cursor: default;
+  color: var(--paper);
+  font-weight: 600;
 }
 .tour button:focus-visible {
   outline-color: var(--ink);
-}
-.questions {
-  margin: 0;
-  padding-left: var(--s3);
-  gap: var(--s2);
 }
 @media (max-width: 760px) {
   .layout {
@@ -108,9 +78,6 @@
   }
   .pass {
     gap: var(--s2);
-  }
-  .date input {
-    flex: 1;
   }
   .photo {
     aspect-ratio: 2;
@@ -131,8 +98,5 @@
   .pass {
     min-width: 0;
     padding: var(--s2);
-  }
-  .date input {
-    min-width: 0;
   }
 }

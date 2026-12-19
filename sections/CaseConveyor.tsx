@@ -33,25 +33,21 @@ export function Rollers() {
           strokeDashoffset="-2"
         />
         <use
+          className={s.glint}
           href="#case-route"
           strokeDashoffset="-8"
           stroke="var(--paper)"
           strokeWidth="122"
-          strokeDasharray="4 20"
+          strokeDasharray="3 21"
         />
         <use href="#case-route" strokeWidth="120" opacity=".12" />
         <use href="#case-route" strokeWidth="149" strokeDasharray="2 94" opacity=".24" />
-      </g>
-      <g fill="var(--orange)" data-arrows="">
-        {[0, 53, 106].map((x) => (
-          <path key={x} transform={`translate(${x})`} d="M0 0h28l25 35-25 35H0l25-35Z" />
-        ))}
       </g>
       {[0, 1, 2, 3].map((i) => (
         <g key={i} data-axle="">
           <circle r="13" fill="var(--steel)" stroke="var(--rail)" strokeWidth="2" />
           <circle r="8" fill="var(--metal)" />
-          <path d="M-5-3h10v6H-5z" fill="var(--ink)" />
+          <path className={s.spindle} d="M-5-3h10v6H-5z" fill="var(--ink)" />
         </g>
       ))}
     </svg>
@@ -82,7 +78,7 @@ export function Carton({ name, icon: Icon }: { name: string; icon: LucideIcon })
       />
       <path d="M-89-6h24m4 0h11m83 0h22" stroke="var(--side-dark)" strokeWidth="2" />
       <Icon x="-83" y="-68" width="31" height="31" strokeWidth="1.7" />
-      <text x="0" y="-54" textAnchor="middle" fontSize="19" fontWeight="750" fill="var(--ink)">
+      <text x="5" y="-54" textAnchor="middle" fontSize="18" fontWeight="650" fill="var(--ink)">
         {name}
       </text>
       <g fill="var(--ink)" transform="translate(-37 -45) scale(.78 .85)">
@@ -110,13 +106,13 @@ function route(stage: HTMLElement) {
   const w = stage.clientWidth / scale,
     h = stage.clientHeight / scale;
   const narrow = w < 930;
-  const left = narrow ? w * 0.255 : w * 0.31,
+  const left = narrow ? Math.max(108, w * 0.20) : w * 0.205,
     y = 122,
     bottom = h - 102;
   const radius = narrow ? 94 : 110;
-  const dock = narrow ? w * 0.68 : w - 237;
+  const dock = w * 0.5;
   // Extend the loop offscreen to keep adjacent cartons apart on tight turns.
-  const margin = Math.max(156, (1210 - w) / 2);
+  const margin = Math.max(156, (1470 - w) / 2);
   const path = `M-${margin} ${y}H${left - radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}V${bottom - radius}a${radius} ${radius} 0 0 0 ${radius} ${radius}H${w + margin}`;
   const length = w + 2 * margin + bottom - y + (Math.PI - 4) * radius;
 
@@ -141,10 +137,8 @@ function route(stage: HTMLElement) {
   const svg = stage.querySelector('svg')!;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.querySelector('#case-route')!.setAttribute('d', path);
-  const arrows = [w - 220, y - 35];
-  svg.querySelector('[data-arrows]')!.setAttribute('transform', `translate(${arrows.join(' ')})`);
   svg.querySelectorAll('[data-axle]').forEach((node, i) => {
-    const x = i < 2 ? 32 + i * Math.min(76, left - radius) : w - 32 - (i - 2) * 76;
+    const x = i < 2 ? 28 + i * Math.min(76, Math.max(33, left - radius - 28)) : w - 32 - (i - 2) * 76;
     node.setAttribute('transform', `translate(${x} ${(i < 2 ? y : bottom) + 78})`);
   });
   return { w, h, scale, carton: narrow ? 0.88 : 1, point, length, dock, margin, bottom };
@@ -159,14 +153,6 @@ export function connectConveyor(
   const boxes = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-parcel]'));
   const doors = boxes.map((box) => box.querySelector('[data-flaps]')!.children);
   const sheet = stage.querySelector('article')!;
-  // Paint the roller bed once. Move the belt seams independently of the SVG.
-  const seams = boxes.map(() => {
-    const seam = document.createElement('span');
-    seam.className = s.seam;
-    seam.setAttribute('aria-hidden', 'true');
-    stage.insertBefore(seam, boxes[0]);
-    return seam;
-  });
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   let belt = route(stage);
   let offset = 0.18,
@@ -199,11 +185,6 @@ export function connectConveyor(
       // Only neighbouring parcels can wrap, beyond the edge of the screen.
       const d = location(i);
       const [x, y] = point(d);
-      const seam = mod(d + length / boxes.length / 2, length);
-      const [sx, sy] = point(seam);
-      const [nx, ny] = point(seam + 1);
-      const angle = Math.atan2(ny - sy, nx - sx);
-      seams[i].style.transform = `translate3d(${sx * scale}px,${sy * scale}px,0) rotate(${angle}rad) scale(${scale})`;
       const size = carton * scale;
       box.style.transform = `translate3d(${x * scale - 97 * size}px,${(y + 32) * scale - 126 * size}px,0) scale(${size})`;
       const active = i === chosen;
@@ -228,7 +209,7 @@ export function connectConveyor(
     const base = (bottom + 32) * scale;
     const size = scale * carton;
     const sheetScale = lerp(Math.min(106 / sw, 95 / sh) * size, 1, grow);
-    const finalX = Math.min(dock * scale, w * scale - sw / 2 - 12);
+    const finalX = w * scale / 2;
     const cx = lerp(dock * scale - 14 * size, finalX, grow);
     const raised = lerp(base - 54 * size, base - 250 * size, lift);
     const cy = lerp(lerp(raised, sh / 2 + 12, grow), h * scale - sh / 2 - 18, lower);
@@ -240,7 +221,10 @@ export function connectConveyor(
 
   function schedule() {
     const moving = chosen < 0 ? !paused && !held && !keyboardFocus : closing || progress < 1;
-    if (visible && !document.hidden && moving) {
+    const running = visible && !document.hidden && moving;
+    const rolling = running && !media.matches && (chosen < 0 || (!closing && progress < 0.49));
+    if (stage.hasAttribute('data-rolling') !== rolling) stage.toggleAttribute('data-rolling', rolling);
+    if (running) {
       if (!frame) frame = requestAnimationFrame(tick);
     } else {
       cancelAnimationFrame(frame);
@@ -301,9 +285,14 @@ export function connectConveyor(
         }
       }
       source = trigger;
+      sheet.scrollTop = 0;
       closing = false;
       const goal = belt.length - belt.margin - belt.w + belt.dock;
-      travel = Math.max(0, goal - location(chosen)) / belt.length;
+      const position = location(chosen);
+      // Shortcuts may select a parcel on the hidden return run.
+      travel = (position > belt.length - belt.margin
+        ? goal + belt.length - position
+        : Math.max(0, goal - position)) / belt.length;
       duration = 1200 + Math.min(1400, travel * belt.length);
       if (!travel) progress = 0.49;
       select(chosen);
@@ -374,7 +363,7 @@ export function connectConveyor(
     togglePause,
     destroy() {
       cancelAnimationFrame(frame);
-      seams.forEach((seam) => seam.remove());
+      stage.removeAttribute('data-rolling');
       resize.disconnect();
       viewport.disconnect();
       stage.removeEventListener('pointerdown', press);

@@ -43,6 +43,24 @@ with sync_playwright() as pw:
    p.wait_for_timeout(100)
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
    if width==390:p.screenshot(path=target/(mode+'-390.png'),full_page=True)
+ p.goto(base+'/calculator/')
+ assert l('#s08 a[href="/prices/"]').count()==1
+ with p.expect_download() as dl:
+  l('#s08 a[download]').click()
+ data=dl.value.path().read_text(encoding="utf-8-sig")
+ assert len(data.splitlines())==83 and 'Хранение' in data and 'XXL' in data
+ assert not l('#s08').get_by_text('Согласована скидка 5% на складские работы').count()
+ p.get_by_role('button',name='Описать словами').click()
+ assert not l('#s08 input,#s08 select').count()
+ assert not l('#s08 button').filter(has_text='FBS').count()
+ for description,total in [('Упаковать 300 футболок и наклеить этикетки','5100'),('FBS 500 шт 700 мл 10 суток','15210')]:
+  l('#s08-text').fill(description)
+  l('#s08').get_by_text('Рассчитать по описанию',exact=True).click()
+  check(total)
+  assert not l('#s08 input,#s08 select').count()
+ l('#s08-text').fill('Нужна маркировка')
+ p.get_by_role('button',name='Рассчитать по описанию').click()
+ assert 'сколько штук' in l('#s08 aside').inner_text()
  for query in ['?scheme=FBS','?task=FBS']:
   p.goto(base+'/calculator/'+query)
   assert l('#s08-volume').is_visible()

@@ -1,9 +1,11 @@
 'use client';
 import { publicPath } from '@/lib/paths';
+import { legalLinks, site } from '@/lib/siteInfo';
+import styles from './Footer.module.css';
 import { Lights } from './Season';
 import { ManagerChat } from './ManagerChat';
 import { useEffect, useRef, useState } from 'react';
-import { Calculator, UserRound, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Calculator, UserRound, Menu, X } from 'lucide-react';
 const nav = [
   ['Услуги', '/#s02'],
   ['Кейсы', '/#s09'],
@@ -12,11 +14,7 @@ const nav = [
   ['Контакты', '/contacts'],
 ];
 const copy = {
-  brand: 'АЛГА',
-  descriptor: 'ФУЛФИЛМЕНТ',
-  phone: '8 800 555 35 35',
-  phoneHref: 'tel:+78005553535',
-  hours: 'Пн–Сб 8:00–20:00',
+  ...site,
   calc: 'Калькулятор',
   lk: 'Личный кабинет',
   menu: 'Меню',
@@ -27,11 +25,23 @@ const copy = {
   save: 'Скопировать запрос',
   copied: 'Скопировано',
   fallback: 'Выделите текст, чтобы скопировать его',
-  foot: [
-    ['Обработка данных', '/privacy'],
-    ['Тарифы', '/prices'],
+  city: 'Фулфилмент в Казани',
+  cityTime: 'по Москве',
+  legal: 'Персональные данные',
+  company: 'О компании',
+  services: 'Услуги',
+  serviceLinks: [
+    ['Поставки FBO', '/fbo'],
+    ['Заказы FBS', '/fbs'],
+    ['Хранение', '/storage'],
+    ['Упаковка', '/packing'],
+    ['Прайс-лист', '/prices'],
+  ],
+  companyLinks: [
+    ['Основатели', '/#s22'],
+    ['Кейсы и отзывы', '/#s09'],
+    ['Блог', '/blog'],
     ['Документы', '/documents'],
-    ['Вопросы', '/#s30'],
     ['Контакты', '/contacts'],
   ],
 };
@@ -60,7 +70,7 @@ export function Header() {
         <Calculator size={19} />
         <span>{copy.calc}</span>
       </a>
-      <a onClick={() => set(false)} href="https://app.mpfit.ru/" className="btn light" aria-label={copy.lk}>
+      <a onClick={() => set(false)} href={copy.account} className="btn light" aria-label={copy.lk}>
         <UserRound size={19} />
         <span>{copy.lk}</span>
       </a>
@@ -110,13 +120,43 @@ export function Footer() {
   }, []);
   return (
     <>
-      <footer className="wrap foot">
-        <Logo />
-        {copy.foot.map(([t, h]) => (
-          <a key={h} href={publicPath(h)}>
-            {t}
-          </a>
-        ))}
+      <footer className={styles.footer}>
+        <div className={`wrap foot ${styles.content}`}>
+          <div className={styles.main}>
+            <div className={styles.identity}>
+              <Logo />
+              <p>{copy.city}</p>
+              <a className="btn hot" href={publicPath('/calculator')}>
+                <Calculator size={19} aria-hidden />
+                {copy.calc}
+              </a>
+            </div>
+            <nav aria-label={copy.services}>
+              <h3>{copy.services}</h3>
+              {copy.serviceLinks.map(([label, path]) => (
+                <a key={path} href={publicPath(path)}>{label}</a>
+              ))}
+            </nav>
+            <nav aria-label={copy.company}>
+              <h3>{copy.company}</h3>
+              {copy.companyLinks.map(([label, path]) => (
+                <a key={path} href={publicPath(path)}>{label}</a>
+              ))}
+            </nav>
+            <div className={styles.contacts}>
+              <a className={styles.phone} href={copy.phoneHref}>{copy.phone}</a>
+              <p>{copy.hours} {copy.cityTime}</p>
+              <a className={styles.account} href={copy.account}>
+                {copy.lk} <ArrowUpRight size={18} aria-hidden />
+              </a>
+            </div>
+          </div>
+          <nav aria-label={copy.legal} className={styles.legal}>
+            {legalLinks.map(({ text, path }) => (
+              <a key={path} href={publicPath(path)}>{text}</a>
+            ))}
+          </nav>
+        </div>
       </footer>
       <ManagerChat />
       <dialog ref={ref} onClose={() => set('')}>

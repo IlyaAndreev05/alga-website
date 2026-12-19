@@ -17,26 +17,31 @@ import {
   type Edit,
   type Input,
 } from '@/lib/quote';
+import { publicPath } from '@/lib/paths';
 import s from './S08.module.css';
 
 const t = {
   title: 'Калькулятор фулфилмента',
-  intro: 'Выберите схему и укажите объём партии. Смета обновится сразу.',
+  intro: 'Выберите работы из прайса или опишите поставку своими словами.',
+  priceList: 'Полный прайс-лист',
+  source: 'Скачать тарифы в CSV',
   mode: 'Схема отгрузки',
   fbo: 'Партия на склад',
   fbs: 'Заказы покупателям',
   desc: 'Описать словами',
   regular: 'По параметрам',
   description: 'Товар, количество и работы',
-  prompt: 'Что нужно сделать с товаром?',
-  parse: 'Заполнить параметры',
-  check: 'Сверьте количество и выбранные работы. Дополнительные услуги можно добавить ниже.',
-  unclear: 'Укажите количество и услуги или выберите параметры вручную.',
-  pending: 'Нажмите «Заполнить параметры», чтобы пересчитать смету по описанию.',
+  prompt: 'Упаковать 300 футболок в пакеты и наклеить этикетки',
+  parse: 'Рассчитать по описанию',
+  check: 'Сверьте работы в смете. Если чего-то не хватает, дополните описание.',
+  unclear: 'Напишите, сколько товаров в партии и какие работы нужны.',
+  unrecognized: 'Не удалось определить работы. Уточните, нужна ли приёмка, упаковка, проверка или маркировка.',
+  pending: 'Обновите смету по новому описанию.',
+  missingDays: 'Добавьте в описание срок хранения в сутках.',
   tiers: 'Категория определяется по фактическому объёму одной упаковки.',
   extras: 'Фиксацию крышек нужно оценить отдельно. Она не входит в расчёт.',
-  boxes: 'Укладка учтена. Если нужны сами короба, выберите их размер и количество отдельно.',
-  delivery: 'Для отгрузки добавьте направление и количество мест в разделе «Доставка».',
+  boxes: 'Укладка учтена. Для покупки коробов добавьте их размер и количество в режиме «По параметрам».',
+  delivery: 'Для расчёта доставки укажите направление и количество мест в режиме «По параметрам».',
   packing: 'Стоимость упаковки в ставку FBS по объёму не включена.',
   missingQty: 'Укажите, сколько штук в партии.',
   comparison: 'Из сравнения перенесены количество, пакет с клапаном M и маркировка.',
@@ -57,7 +62,6 @@ const t = {
   liter: 'за литр в сутки',
   applied: 'Согласованная скидка на работы',
   full: 'Без скидки',
-  warehouseDiscount: 'Согласована скидка 5% на складские работы',
   find: 'Найти услугу или город',
   notFound: 'Такой позиции нет в прайсе. Уточните стоимость отдельно.',
   choose: 'Отметьте работы в одной из категорий.',
@@ -91,7 +95,6 @@ const start = (task: string): Input => {
     bySize: false,
     discount: 0,
     size: 40,
-    fboDiscount: false,
   };
 };
 function Amount({ amount }: { amount: number }) {
@@ -138,28 +141,32 @@ export function Calculator({
   const [textMode, setTextMode] = useState(Boolean(task));
   const [applied, setApplied] = useState(task);
   const [compared, setCompared] = useState(false);
-  const [knownQty, setKnownQty] = useState(task ? form.qty : '');
-  const pending = textMode && (draft.trim() !== applied.trim() || (!draft.trim() && !knownQty));
-  const [msg, setMsg] = useState(task ? (form.qty ? t.check : t.missingQty) : '');
+  const pending = textMode && (!draft.trim() || draft.trim() !== applied.trim());
   const [find, setFind] = useState('');
   const [group, setGroup] = useState(task && Object.keys(form.selection).length ? t.selected : groups[0]);
-  const { mode, qty, volume, days, selection, bySize, size, discount, fboDiscount } = form;
+  const { mode, qty, volume, days, selection, bySize, size, discount } = form;
   const result = pending
     ? { lines: [], total: 0, perItem: 0, error: !draft.trim() ? t.unclear : t.pending }
     : quote(form);
+  const error = textMode && !pending && result.error
+    ? (!qty && t.missingQty) ||
+      (mode === 'FBO' && !Object.keys(selection).length && t.unrecognized) ||
+      (mode === 'FBS' && volume && !days && t.missingDays) ||
+      result.error
+    : result.error;
   const packageMode = mode === 'FBS' && !bySize;
   const chosen = Object.keys(selection).map(Number);
   const tier = tiers.find((t) => valueOf(volume) <= t.max && valueOf(volume) > 0);
   const receipt = useRef<HTMLElement>(null);
   const patch = (obj: Partial<Input>) => {
     setCompared(false);
+    setApplied('');
     setForm((old) => ({ ...old, ...obj }));
   };
   useEffect(() => {
     if (standalone) return;
     function compare(event: Event) {
       const qty = (event as CustomEvent<string>).detail;
-      setKnownQty(qty);
       setForm({ ...start(''), qty });
       setTextMode(false);
       setCompared(true);
@@ -167,7 +174,6 @@ export function Calculator({
       setGroup(t.selected);
       setDraft('');
       setApplied('');
-      setMsg('');
     }
     window.addEventListener('alga:comparison', compare);
     return () => window.removeEventListener('alga:comparison', compare);
@@ -179,28 +185,12 @@ export function Calculator({
     patch({ selection: sel });
   }
   function analyze() {
-    const parsed = parseTask(draft);
-    const found = Object.keys(parsed.selection).length > 0;
-    if (!draft.trim()) {
-      setMsg(t.unclear);
-      return;
-    }
-    const nextMode = /fbs|фбс|fbo|фбо/i.test(draft) ? parsed.mode : mode;
-    const nextQty = parsed.qty || knownQty;
-    if (parsed.qty) setKnownQty(parsed.qty);
-    const needsDays = /хранени/i.test(draft) && !/без хранения/i.test(draft);
-    patch({
-      mode: nextMode,
-      qty: nextQty,
-      volume: parsed.volume,
-      days: parsed.days || (needsDays ? '' : '0'),
-      selection: parsed.selection,
-      bySize: false,
-    });
-    setApplied(draft);
-    setMsg(!nextQty ? t.missingQty : !found && nextMode === 'FBO' ? t.unclear : t.check);
+    setCompared(false);
+    const next = start(draft.trim());
+    setForm(next);
+    setApplied(draft.trim());
     setFind('');
-    setGroup(found ? t.selected : groups[0]);
+    setGroup(Object.keys(next.selection).length ? t.selected : groups[0]);
   }
   const notes = [
     mode === 'FBO' && /фиксаци[яию] крышек/i.test(applied) && t.extras,
@@ -248,16 +238,14 @@ export function Calculator({
           {t.title}
         </Heading>
         <p className={`lead ${s.intro}`}>{t.intro}</p>
+        <div className={s.links}>
+          <a href={publicPath('/prices/')}>{t.priceList}</a>
+          <a href={publicPath('/prices/alga.csv')} download="ALGA.csv">
+            <Download aria-hidden size={16} /> {t.source}
+          </a>
+        </div>
         <div className={s.grid}>
           <div className={s.entry}>
-            <div className={s.schemes} role="group" aria-label={t.mode}>
-              {types.map((k) => (
-                <button key={k} aria-pressed={mode === k} onClick={() => patch({ mode: k })}>
-                  <b>{k}</b>
-                  <span>{k === 'FBO' ? t.fbo : t.fbs}</span>
-                </button>
-              ))}
-            </div>
             <div className={s.modes} role="group" aria-label={t.descMode}>
               {[false, true].map((m) => (
                 <button key={String(m)} aria-pressed={m === textMode} onClick={() => setTextMode(m)}>
@@ -265,249 +253,246 @@ export function Calculator({
                 </button>
               ))}
             </div>
-            {compared && <p role="status">{t.comparison}</p>}
+            {compared && !textMode && <p role="status">{t.comparison}</p>}
             {textMode && (
               <div className={s.prompt}>
                 <label htmlFor="s08-text">{t.description}</label>
                 <textarea
                   id="s08-text"
-                  rows={2}
+                  rows={4}
                   placeholder={t.prompt}
                   value={draft}
                   maxLength={500}
-                  onChange={(e) => {
-                    setDraft(e.target.value);
-                    setMsg('');
-                  }}
+                  onChange={(e) => setDraft(e.target.value)}
                 />
-                <button type="button" className="btn" onClick={analyze}>
+                <button type="button" className="btn" disabled={!draft.trim()} onClick={analyze}>
                   {t.parse}
                   <ArrowDownRight aria-hidden size={18} />
                 </button>
-                {msg && <p role="status">{msg}</p>}
+                {!error && <p role="status">{t.check}</p>}
               </div>
             )}
-            {mode === 'FBS' && (
-              <div className={s.modes}>
-                {[false, true].map((b) => (
-                  <button key={String(b)} aria-pressed={bySize === b} onClick={() => patch({ bySize: b })}>
-                    {b ? t.dimension : t.price}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className={s.columns}>
-              <label>
-                {t.qty}
-                <input
-                  id="s08-qty"
-                  inputMode="numeric"
-                  value={qty}
-                  maxLength={6}
-                  onChange={(e) => {
-                    setKnownQty(e.target.value);
-                    patch({ qty: e.target.value });
-                    if (msg === t.missingQty) setMsg(t.check);
-                  }}
-                />
-              </label>
-              {packageMode && (
-                <>
-                  <label>
-                    {t.volume}
-                    <input
-                      id="s08-volume"
-                      inputMode="decimal"
-                      value={volume}
-                      maxLength={11}
-                      onChange={(e) => patch({ volume: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    {t.days}
-                    <input
-                      id="s08-days"
-                      inputMode="numeric"
-                      value={days}
-                      maxLength={4}
-                      onChange={(e) => patch({ days: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    {t.applied}
-                    <select value={discount} onChange={(e) => patch({ discount: Number(e.target.value) })}>
-                      {discountSteps.map((n) => (
-                        <option key={n} value={n}>
-                          {n ? n + '%' : t.full}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              )}
-              {mode === 'FBS' && bySize && (
-                <label>
-                  {t.sizeLabel}
-                  <select value={size} onChange={(e) => patch({ size: Number(e.target.value) })}>
-                    {[39, 40, 41].map((id) => (
-                      <option key={id} value={id}>
-                        {lookup(id).name}
-                      </option>
-                    ))}
-                    <option value={0}>{t.otherSize}</option>
-                  </select>
-                </label>
-              )}
-            </div>
-            {mode === 'FBS' ? (
-              bySize ? (
-                <p className="small">{size ? t.sizeNote : t.empty}</p>
-              ) : (
-                <>
-                  <p>{t.tiers}</p>
-                  <div className={s.bands}>
-                    {tiers.map((b) => (
-                      <div key={b.id} aria-current={tier?.id === b.id ? 'true' : undefined}>
-                        <b>{b.id}</b>
-                        <small>≤ {b.max.toLocaleString('ru-RU')} л</small>
-                        <strong>{money(b.price)}</strong>
-                      </div>
+            {!textMode && (
+              <>
+                <div className={s.schemes} role="group" aria-label={t.mode}>
+                  {types.map((k) => (
+                    <button key={k} aria-pressed={mode === k} onClick={() => patch({ mode: k })}>
+                      <b>{k}</b>
+                      <span>{k === 'FBO' ? t.fbo : t.fbs}</span>
+                    </button>
+                  ))}
+                </div>
+                {mode === 'FBS' && (
+                  <div className={s.modes}>
+                    {[false, true].map((b) => (
+                      <button key={String(b)} aria-pressed={bySize === b} onClick={() => patch({ bySize: b })}>
+                        {b ? t.dimension : t.price}
+                      </button>
                     ))}
                   </div>
-                  <p>{t.included}</p>
-                  <p className="small">
-                    {t.store} · {money(storageRate)} {t.liter}
-                  </p>
-                </>
-              )
-            ) : (
-              <>
-                <div className={s.tools}>
-                  <h3>{t.jobs}</h3>
-                  <button
-                    onClick={() => {
-                      patch({ selection: {} });
-                      setFind('');
-                      setGroup(groups[0]);
-                    }}
-                  >
-                    {t.clear}
-                  </button>
-                </div>
-                <div className={s.filters}>
-                  <select
-                    aria-label={t.jobs}
-                    value={group}
-                    onChange={(e) => {
-                      setGroup(e.target.value);
-                      setFind('');
-                    }}
-                  >
-                    {[...groups, t.selected].map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                        {g === t.selected ? ' · ' + chosen.length : ''}
-                      </option>
-                    ))}
-                  </select>
+                )}
+                <div className={s.columns}>
                   <label>
-                    <Search size={16} aria-hidden />
+                    {t.qty}
                     <input
-                      type="search"
-                      aria-label={t.find}
-                      placeholder={t.find}
-                      value={find}
-                      onChange={(e) => setFind(e.target.value)}
+                      id="s08-qty"
+                      inputMode="numeric"
+                      value={qty}
+                      maxLength={6}
+                      onChange={(e) => patch({ qty: e.target.value })}
                     />
                   </label>
+                  {packageMode && (
+                    <>
+                      <label>
+                        {t.volume}
+                        <input
+                          id="s08-volume"
+                          inputMode="decimal"
+                          value={volume}
+                          maxLength={11}
+                          onChange={(e) => patch({ volume: e.target.value })}
+                        />
+                      </label>
+                      <label>
+                        {t.days}
+                        <input
+                          id="s08-days"
+                          inputMode="numeric"
+                          value={days}
+                          maxLength={4}
+                          onChange={(e) => patch({ days: e.target.value })}
+                        />
+                      </label>
+                      <label>
+                        {t.applied}
+                        <select value={discount} onChange={(e) => patch({ discount: Number(e.target.value) })}>
+                          {discountSteps.map((n) => (
+                            <option key={n} value={n}>
+                              {n ? n + '%' : t.full}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </>
+                  )}
+                  {mode === 'FBS' && bySize && (
+                    <label>
+                      {t.sizeLabel}
+                      <select value={size} onChange={(e) => patch({ size: Number(e.target.value) })}>
+                        {[39, 40, 41].map((id) => (
+                          <option key={id} value={id}>
+                            {lookup(id).name}
+                          </option>
+                        ))}
+                        <option value={0}>{t.otherSize}</option>
+                      </select>
+                    </label>
+                  )}
                 </div>
-                {!list.length && <p className="small">{query ? t.notFound : t.choose}</p>}
-                <div className={s.list}>
-                  {list.map((r) => {
-                    const edit = selection[r.id];
-                    const k = edit?.factor ?? r.factor ?? 1;
-                    return (
-                      <div key={r.id} className={s.option} data-active={!!edit}>
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={!!edit}
-                            onChange={(e) => change(r.id, e.target.checked ? {} : undefined)}
-                          />
-                          <span>{r.name}</span>
-                          <b title={t.fee}>
-                            {money(r.price * k)} / {r.unit}
-                          </b>
-                        </label>
-                        {edit && (
-                          <div className={s.adjust}>
-                            {r.factor && (
-                              <label>
-                                {t.dimensions}
-                                <select
-                                  aria-label={t.dimensions + ' · ' + r.name}
-                                  value={k}
-                                  onChange={(e) => change(r.id, { factor: Number(e.target.value) })}
-                                >
-                                  {sizes.map((o) => (
-                                    <option key={o.value} value={o.value}>
-                                      {o.label} × {o.value.toLocaleString('ru-RU')}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                            )}
-                            <label>
-                              {r.unit}
-                              <input
-                                aria-label={t.count + ' · ' + r.name + ' · ' + r.unit}
-                                inputMode={r.unit === 'м³' ? 'decimal' : 'numeric'}
-                                maxLength={11}
-                                value={edit.count ?? ''}
-                                placeholder={edit.count === '' ? t.count : r.unit === 'шт.' ? qty : '1'}
-                                onChange={(e) => change(r.id, { count: e.target.value || undefined })}
-                              />
-                            </label>
+                {mode === 'FBS' ? (
+                  bySize ? (
+                    <p className="small">{size ? t.sizeNote : t.empty}</p>
+                  ) : (
+                    <>
+                      <p>{t.tiers}</p>
+                      <div className={s.bands}>
+                        {tiers.map((b) => (
+                          <div key={b.id} aria-current={tier?.id === b.id ? 'true' : undefined}>
+                            <b>{b.id}</b>
+                            <small>≤ {b.max.toLocaleString('ru-RU')} л</small>
+                            <strong>{money(b.price)}</strong>
                           </div>
-                        )}
-                        {r.id === 5 && edit && <p className="small">{t.period}</p>}
+                        ))}
                       </div>
-                    );
-                  })}
-                </div>
-                <button
-                  type="button"
-                  className={s.selected}
-                  onClick={() => {
-                    setFind('');
-                    setGroup(t.selected);
-                  }}
-                >
-                  {t.selected} · {chosen.length}
-                </button>
-                <label className={s.check}>
-                  <input
-                    type="checkbox"
-                    checked={fboDiscount}
-                    onChange={(e) => patch({ fboDiscount: e.target.checked })}
-                  />
-                  {t.warehouseDiscount}
-                </label>
+                      <p>{t.included}</p>
+                      <p className="small">
+                        {t.store} · {money(storageRate)} {t.liter}
+                      </p>
+                    </>
+                  )
+                ) : (
+                  <>
+                    <div className={s.tools}>
+                      <h3>{t.jobs}</h3>
+                      <button
+                        onClick={() => {
+                          patch({ selection: {} });
+                          setFind('');
+                          setGroup(groups[0]);
+                        }}
+                      >
+                        {t.clear}
+                      </button>
+                    </div>
+                    <div className={s.filters}>
+                      <select
+                        aria-label={t.jobs}
+                        value={group}
+                        onChange={(e) => {
+                          setGroup(e.target.value);
+                          setFind('');
+                        }}
+                      >
+                        {[...groups, t.selected].map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                            {g === t.selected ? ' · ' + chosen.length : ''}
+                          </option>
+                        ))}
+                      </select>
+                      <label>
+                        <Search size={16} aria-hidden />
+                        <input
+                          type="search"
+                          aria-label={t.find}
+                          placeholder={t.find}
+                          value={find}
+                          onChange={(e) => setFind(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                    {!list.length && <p className="small">{query ? t.notFound : t.choose}</p>}
+                    <div className={s.list}>
+                      {list.map((r) => {
+                        const edit = selection[r.id];
+                        const k = edit?.factor ?? r.factor ?? 1;
+                        return (
+                          <div key={r.id} className={s.option} data-active={!!edit}>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={!!edit}
+                                onChange={(e) => change(r.id, e.target.checked ? {} : undefined)}
+                              />
+                              <span>{r.name}</span>
+                              <b title={t.fee}>
+                                {money(r.price * k)} / {r.unit}
+                              </b>
+                            </label>
+                            {edit && (
+                              <div className={s.adjust}>
+                                {r.factor && (
+                                  <label>
+                                    {t.dimensions}
+                                    <select
+                                      aria-label={t.dimensions + ' · ' + r.name}
+                                      value={k}
+                                      onChange={(e) => change(r.id, { factor: Number(e.target.value) })}
+                                    >
+                                      {sizes.map((o) => (
+                                        <option key={o.value} value={o.value}>
+                                          {o.label} × {o.value.toLocaleString('ru-RU')}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                )}
+                                <label>
+                                  {r.unit}
+                                  <input
+                                    aria-label={t.count + ' · ' + r.name + ' · ' + r.unit}
+                                    inputMode={r.unit === 'м³' ? 'decimal' : 'numeric'}
+                                    maxLength={11}
+                                    value={edit.count ?? ''}
+                                    placeholder={edit.count === '' ? t.count : r.unit === 'шт.' ? qty : '1'}
+                                    onChange={(e) => change(r.id, { count: e.target.value || undefined })}
+                                  />
+                                </label>
+                              </div>
+                            )}
+                            {r.id === 5 && edit && <p className="small">{t.period}</p>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      className={s.selected}
+                      onClick={() => {
+                        setFind('');
+                        setGroup(t.selected);
+                      }}
+                    >
+                      {t.selected} · {chosen.length}
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>
           <button className={s.compact} onClick={() => receipt.current?.scrollIntoView({ block: 'start' })}>
-            {t.back} <b>{result.error ? t.no : money(result.total)}</b> ↓
+            {t.back} <b>{error ? (textMode ? '' : t.no) : money(result.total)}</b> ↓
           </button>
           <aside ref={receipt} className={s.receipt} aria-label={t.sum}>
             <div className={s.row}>
               <h3>
-                {t.sum} · {mode}
+                {t.sum}{!pending && ' · ' + mode}
               </h3>
               <ReceiptText size={30} aria-hidden />
             </div>
-            {result.error ? (
-              <p role="alert">{result.error}</p>
+            {error ? (
+              <p role={pending ? 'status' : 'alert'}>{error}</p>
             ) : (
               <>
                 <div className={s.lines}>
@@ -518,7 +503,7 @@ export function Calculator({
                         <small>{l.detail}</small>
                       </span>
                       <b>{money(l.amount)}</b>
-                      {mode === 'FBO' && i < chosen.length && (
+                      {!textMode && mode === 'FBO' && i < chosen.length && (
                         <button aria-label={'Убрать ' + l.label} onClick={() => change(chosen[i])}>
                           <X size={15} />
                         </button>

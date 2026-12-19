@@ -7,15 +7,13 @@ import styles from './arrival.module.css';
 const copy = {
   label: 'Контакты',
   title: 'Склад в Казани',
-  intro:
-    'Перед выездом запросите точный адрес, координаты ворот и видео проезда. Если поставка уже согласована, укажите номер партии.',
+  intro: 'Если поставка уже согласована, укажите номер партии.',
   action: 'Уточнить въезд',
   chat: 'Чат с менеджером',
   context: 'Адрес склада, видео проезда и время приёмки',
   load: 'Показать карту Казани',
   close: 'Скрыть карту',
   attribution: '© Участники OpenStreetMap',
-  notice: 'Запросите у менеджера координаты нужных ворот.',
   preview: 'Иллюстрация',
   driver: 'Что спросить перед рейсом',
   vehicle: 'Тип машины',
@@ -87,9 +85,11 @@ export default function Arrival() {
                 {shown ? copy.close : copy.load}
               </button>
             </div>
-            <figcaption className="small">
-              {copy.notice} <a href="https://www.openstreetmap.org/copyright">{copy.attribution}</a>
-            </figcaption>
+            {shown && (
+              <figcaption className="small">
+                <a href="https://www.openstreetmap.org/copyright">{copy.attribution}</a>
+              </figcaption>
+            )}
           </figure>
         </div>
       </section>

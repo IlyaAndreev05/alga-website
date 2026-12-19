@@ -3,6 +3,7 @@ import { rates, tiers, groups, money, storageRate } from '@/lib/quote';
 import s from './Rates.module.css';
 const copy = {
   title: 'Прайс по операциям',
+  download: 'Скачать тарифы в CSV',
   line: 'FBS под ключ',
   note:
     'Приёмка, сборка, маркировка, сканирование КИЗ и отгрузка включены. Хранение — ' +
@@ -22,6 +23,11 @@ export default function Rates() {
     <section className={`section wrap ${s.prices}`}>
       <h2>{copy.title}</h2>
       <p>{copy.conditions}</p>
+      <p>
+        <a href={publicPath('/prices/alga.csv')} download="ALGA.csv" className="btn">
+          {copy.download}
+        </a>
+      </p>
       <details open>
         <summary>{copy.line}</summary>
         <p>{copy.note}</p>

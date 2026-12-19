@@ -12,7 +12,7 @@
 }
 .options {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: var(--s6);
   gap: var(--s4);
 }
@@ -42,18 +42,17 @@
   text-wrap: balance;
   color: var(--muted);
 }
-.option:is(:focus-visible, :hover) h3 {
-  text-decoration: underline;
-  text-decoration-color: var(--orange);
-  text-underline-offset: 6px;
-}
 @media (prefers-reduced-motion: no-preference) {
   .item {
-    transform-origin: center;
-    transition: transform 0.28s ease-out;
+    transition: transform 0.24s ease-out;
   }
   .option:is(:focus-visible, :hover) .item {
-    transform: perspective(560px) rotateY(-16deg);
+    transform: translateY(-10px);
+  }
+}
+@media (max-width: 960px) {
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 760px) {

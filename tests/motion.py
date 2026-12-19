@@ -29,8 +29,16 @@ with sync_playwright() as pw:
             return element.evaluate('node=>node.style.transform')
         box = loc('#s09 [data-parcel]').first
         focus(box.locator('..'))
-        assert loc('main > section').count() == 32
-        assert loc('#s09 [data-parcel]').count() >= 3
+        assert loc('main > section').count() == 28
+        assert loc('#s09 [data-parcel]').count() == 7
+        assert loc('#s09 [data-arrows]').count() == 0
+        expect(loc('#s09')).to_contain_text('WMS по API')
+        expect(loc('#s09 [data-rolling]')).to_have_count(1)
+        assert loc('#case-route').evaluate("""path => {
+            const svg = path.ownerSVGElement;
+            return path.getAttribute('d').includes('a') &&
+              path.getPointAtLength(path.getTotalLength() * .4).x < svg.viewBox.baseVal.width * .32;
+        }""")
         before = coord(box)
         page.wait_for_function("""prev => {
             const x = document.querySelector('#s09 [data-parcel]').style.transform;
@@ -40,6 +48,7 @@ with sync_playwright() as pw:
         shot('09')
         loc('#s09 button[aria-label="Остановить конвейер"]').click()
         page.wait_for_timeout(150)
+        expect(loc('#s09 [data-rolling]')).to_have_count(0)
         frozen = coord(box)
         page.wait_for_timeout(230)
         assert coord(box) == frozen
@@ -60,10 +69,15 @@ with sync_playwright() as pw:
             const el = document.querySelector('#shipment-story');
             return el.style.visibility === 'visible' && !el.inert;
         }''', timeout=15000)
+        story = loc('#shipment-story')
+        assert story.evaluate("""e => {
+            const outer = e.parentElement.getBoundingClientRect(), inner = e.getBoundingClientRect();
+            return Math.abs((outer.left + outer.right - inner.left - inner.right) / 2) < 3;
+        }""")
         loc("#s09").screenshot(path=shots / ("09-open-"+str(width)+".jpg"), quality=91)
         loc('#shipment-story a').click()
         page.wait_for_url('**/calculator/**')
-        expect(loc('#s08-text')).to_contain_text(label)
+        assert label in loc('#s08-text').input_value()
         assert label in parse_qs(urlparse(page.url).query)['task'][0]
         page.goto(base + '/#s16', wait_until='networkidle')
         tape = loc('#s16 button[data-visible]')

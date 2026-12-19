@@ -6,6 +6,7 @@ const title = 'Что мы можем взять на себя?';
 const services = [
   { href: '/fbo', name: 'FBO', task: 'Подготовить партию для склада маркетплейса', art: Pallet },
   { href: '/fbs', name: 'FBS', task: 'Собрать отдельные заказы', art: Parcel },
+  { href: '/storage', name: 'Хранение', task: 'Разместить товар на складе и вести учёт остатков', art: Rack },
   { href: '/packing', name: 'Упаковка', task: 'Только упаковать товар', art: Film },
 ];
 
@@ -64,6 +65,32 @@ function Parcel() {
   return (
     <g transform="translate(42 22) scale(2.16)">
       <Box />
+    </g>
+  );
+}
+
+function Rack() {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M47 24 104 1 252 56V188L194 211 47 157Z" fill="var(--shade)" />
+      <path d="M47 24 104 1 252 56 194 80Z" fill="var(--top)" />
+      <path d="M47 24 194 80V211L47 157Z" fill="var(--ink)" />
+      <path d="M252 56V188L194 211V80Z" fill="var(--muted)" />
+      <g fill="none" stroke="var(--line)" strokeWidth="4">
+        <path d="M198 82 248 185M248 59 198 207M198 143 248 122" />
+      </g>
+      {[0, 62].map(y => (
+        <g key={y} transform={`translate(0 ${y})`}>
+          {[0, 1, 2].map(i => (
+            <g key={i} transform={`translate(${55 + 45 * i} ${31 + 17 * i}) scale(.72)`}>
+              <Box />
+            </g>
+          ))}
+          <path d="M47 82 194 137V146L47 91Z" fill="var(--orange)" />
+          <path d="M53 88 71 95M143 122 161 129" stroke="var(--paper)" strokeWidth="3" />
+        </g>
+      ))}
+      <path d="M47 24 194 80V212M47 158V24M252 56V188" fill="none" stroke="var(--ink)" strokeWidth="7" />
     </g>
   );
 }

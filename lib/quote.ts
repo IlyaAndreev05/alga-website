@@ -41,7 +41,6 @@ export type Input = {
   discount: number;
   bySize: boolean;
   size: number;
-  fboDiscount: boolean;
 };
 type Line = { label: string; detail: string; amount: number };
 const copies = {
@@ -59,7 +58,7 @@ const copies = {
   discountLabel: 'Скидка на работы',
 };
 export function quote(input: Input) {
-  const { qty, mode, volume, days, selection, discount, bySize, size, fboDiscount } = input;
+  const { qty, mode, volume, days, selection, discount, bySize, size } = input;
   const lines: Line[] = [];
   const fail = (error: string) => ({ lines: [] as Line[], total: 0, perItem: 0, error });
   if (!integer(qty)) return fail(copies.qty);
@@ -83,7 +82,6 @@ export function quote(input: Input) {
         q * liters * Number(days) * storageRate,
       );
   } else {
-    let subtotal = 0;
     const ids = mode === 'FBS' ? [size] : Object.keys(selection).map(Number);
     if (!ids.length) return fail(copies.empty);
     for (const id of ids) {
@@ -101,14 +99,12 @@ export function quote(input: Input) {
         return fail(copies.count + ' · ' + row.name);
       if (([81, 83, 87].includes(id) && count > 14) || (id === 85 && count > 8)) return fail(copies.shipping);
       const amount = round(row.price * k * count);
-      if (id < 67) subtotal += amount;
       add(
         row.name,
         raw + ' ' + row.unit + ' × ' + money(row.price) + (k === 1 ? '' : ' × ' + k.toLocaleString('ru-RU')),
         amount,
       );
     }
-    if (mode === 'FBO' && fboDiscount && subtotal > 0) add(copies.discountLabel, '5%', -subtotal * 0.05);
   }
   const total = round(lines.reduce((sum, l) => sum + l.amount, 0));
   return { lines, total, perItem: round(total / q), error: '' };
@@ -146,6 +142,18 @@ function requestedWork(text: string) {
     .replace(/\p{L}+\s+нет(?!\p{L})/giu, ' ');
 }
 
+// The FBS band uses packaged volume. Only infer it when all three sides
+// and their common unit are explicit, with no second set of dimensions.
+function volumeFromDimensions(text: string) {
+  const matches = [...text.matchAll(
+    /(?:^|[\s:(])(\d+(?:[.,]\d+)?)\s*[xх×*]\s*(\d+(?:[.,]\d+)?)\s*[xх×*]\s*(\d+(?:[.,]\d+)?)\s*(см|мм)(?!\p{L})/giu,
+  )];
+  if (matches.length !== 1) return '';
+  const [, a, b, c, unit] = matches[0];
+  const liters = valueOf(a) * valueOf(b) * valueOf(c) / (unit.toLowerCase() === 'мм' ? 1000000 : 1000);
+  return liters > 0 ? String(Math.ceil(Number((liters * 10000).toPrecision(12))) / 10000) : '';
+}
+
 export function parseTask(text: string) {
   const mode = /fbs|фбс/i.test(text) ? ('FBS' as const) : ('FBO' as const);
   const qty = taskQuantity(text);
@@ -153,11 +161,13 @@ export function parseTask(text: string) {
     ...text.matchAll(/(?:^|[\s:(])(\d+(?:[.,]\d+)?)\s*(мл|миллилитр\p{L}*|л(?:итр\p{L}*)?)(?!\p{L})/giu),
   ];
   const measure = measures.length === 1 ? measures[0] : null;
-  const volume = !measure ? '' : /^м/i.test(measure[2]) ? String(valueOf(measure[1]) / 1000) : measure[1];
+  const volume = measure
+    ? /^м/i.test(measure[2]) ? String(valueOf(measure[1]) / 1000) : measure[1]
+    : measures.length === 0 ? volumeFromDimensions(text) : '';
   const work = requestedWork(text);
   const days = work.match(/(?:^|[\s:(])(\d+)\s*(?:сут|дн|ден)/i)?.[1] ?? '';
   const selection: Selection = {};
-  if (/при[её]м|размещ/i.test(work)) selection[15] = {};
+  if (/при[её]м|принять|размещ/i.test(work)) selection[15] = {};
   if (/маркир|этикет|стикер|штрих/i.test(work)) selection[16] = {};
   if (/провер|осмотр|брак|контроль качества|(?:^|\s)отк(?![а-я])/i.test(work)) selection[18] = {};
   if (/сортир/i.test(work)) selection[29] = {};

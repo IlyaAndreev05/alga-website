@@ -7,14 +7,12 @@ import styles from './S31.module.css';
 
 const copy = {
   title: 'Вот где нас найти',
-  body: 'Наш склад в Казани. Перед выездом уточните адрес и номер ворот, чтобы водитель сразу подъехал к месту разгрузки.',
   cta: 'Контакты склада',
   sign: 'КАЗАНЬ',
   open: 'Показать Казань на OpenStreetMap',
   close: 'Закрыть карту',
   map: 'Обзорная карта Казани без отметки склада',
   credits: '© Участники OpenStreetMap',
-  note: 'Перед поездкой запросите координаты ворот.',
 };
 
 export default function S31() {
@@ -25,7 +23,6 @@ export default function S31() {
       <div className={`wrap ${styles.grid}`}>
         <div className={styles.copy}>
           <h2 id="s31-title">{copy.title}</h2>
-          <p>{copy.body}</p>
           <Link className="btn" href="/contacts">
             {copy.cta}
             <ArrowRight aria-hidden size={20} />
@@ -86,9 +83,11 @@ export default function S31() {
               />
             )}
           </div>
-          <figcaption className="small">
-            {copy.note} {visible && <a href="https://www.openstreetmap.org/copyright">{copy.credits}</a>}
-          </figcaption>
+          {visible && (
+            <figcaption className="small">
+              <a href="https://www.openstreetmap.org/copyright">{copy.credits}</a>
+            </figcaption>
+          )}
         </figure>
       </div>
     </section>

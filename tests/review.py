@@ -9,6 +9,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     page = b.new_page(viewport={"width": 1440, "height": 960})
     page.set_default_timeout(3700)
+    page.set_default_navigation_timeout(15000)
     errors = []
     external = []
     posts = []
@@ -27,6 +28,7 @@ with sync_playwright() as p:
         "",
         "fbo",
         "fbs",
+        "storage",
         "packing",
         "prices",
         "documents",
@@ -73,7 +75,11 @@ with sync_playwright() as p:
     page.goto(base)
     page.wait_for_timeout(410)
     l = page.locator
-    assert l("main>section").count() == 32
+    assert l("main>section").count() == 28
+    assert l("#s02 a h3").all_text_contents() == ["FBO", "FBS", "Хранение", "Упаковка"]
+    assert l("#s03 s").count() == l("#s03 li svg").count() == 6
+    assert l("#s04 details, #s24 input, #s24 button[aria-pressed]").count() == 0
+    assert l("#s24 ol li").count() == 4
     assert l(".mast .tools .light").get_attribute("href") == "https://app.mpfit.ru/"
     assert l(".mast .tools .hot").get_attribute("href") == "/calculator"
     l("#s01 form").hover()
@@ -93,7 +99,7 @@ with sync_playwright() as p:
         assert value not in page.url
         page.keyboard.press("Escape")
         l(field).fill("")
-    for n in ("04", "11", "27", "32"):
+    for n in ("04", "11", "12", "20", "25", "32"):
         l("#s" + n + " button.btn").first.click()
         print(n, l("dialog[open]").inner_text()[:70])
         page.keyboard.press("Escape")
@@ -104,7 +110,7 @@ with sync_playwright() as p:
     page.keyboard.press("Escape")
     page.locator("#s08").get_by_text("Описать словами").click()
     l("#s08 textarea").fill("Упаковать 300 футболок для Ozon и наклеить этикетки")
-    page.get_by_text("Заполнить параметры", exact=True).click()
+    page.get_by_text("Рассчитать по описанию", exact=True).click()
     page.wait_for_timeout(360)
     assert "5100" in "".join(l("#s08").inner_text().split())
     print("calc", l("#s08").inner_text()[-250:])

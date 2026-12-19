@@ -1,22 +1,24 @@
 'use client';
 
-import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import s from './S20.module.css';
 
 const words = {
   title: 'У вас целый контейнер? Нам есть что обсудить',
-  copy: 'Покажите обычный месяц и самый загруженный. Сверим объёмы, даты и состав работ, чтобы обсудить условия именно под ваш сезон.',
-  button: 'Получить персональные условия',
-  fields: ['Обычный месяц, шт.', 'Пиковый месяц, шт.', 'Артикулов', 'Отгрузок в месяц'],
-  sample: 'Объём поставок',
-  difference: 'Разница в пике',
-  invalid: 'Пиковый объём должен быть не меньше обычного.',
-  unit: 'шт.',
-  question: 'Какие смены доступны в сезон и сколько будет стоить обработка партии?',
+  copy: 'Чем больше товаров мы обрабатываем для вас за месяц, тем выгоднее может быть ставка за штуку. Скидку согласуем по объёму и составу работ.',
+  button: 'Обсудить скидку',
+  volume: 'Товаров в месяц',
+  sample: 'Если снизить ставку на',
+  perItem: '₽ за штуку',
+  savings: 'Экономия за месяц',
+  currency: '₽',
+  note: 'Условный расчёт. Точную скидку подтвердит менеджер.',
+  question: 'Хочу обсудить скидку на складские работы. Сколько будет стоить обработка единицы при моём объёме?',
   brand: 'АЛГА',
 };
 const format = new Intl.NumberFormat('ru-RU');
+const monthlyVolumes = [1000, 5000, 10000];
+const savingPerItem = 2;
 
 function Container() {
   return (
@@ -42,18 +44,6 @@ function Container() {
 }
 
 export default function S20() {
-  const [values, setValues] = useState(['10000', '25000', '80', '8']);
-  const delta = Number(values[1]) - Number(values[0]);
-  const valid = values.every((v) => Number.isInteger(+v) && +v > 0 && +v <= 999999999);
-  const difference = `${words.difference} +${format.format(delta)} ${words.unit}`;
-  function request() {
-    const detail = [
-      ...words.fields.map((name, i) => `${name} — ${format.format(+values[i])}`),
-      difference,
-      words.question,
-    ].join('. ');
-    window.dispatchEvent(new CustomEvent('alga:request', { detail }));
-  }
   return (
     <section id="s20" className={`section ${s.band}`}>
       <div className={`wrap ${s.grid}`}>
@@ -62,45 +52,31 @@ export default function S20() {
           <p className={s.copy}>{words.copy}</p>
           <Container />
         </div>
-        <form
-          className={s.sheet}
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (valid && delta >= 0) request();
-          }}
-        >
-          <div className={s.top}>
-            <span className="kicker">{words.sample}</span>
-            <i aria-hidden="true" />
+        <div className={s.sheet}>
+          <h3>{words.sample} {savingPerItem} {words.perItem}</h3>
+          <div className={s.labels}>
+            <span>{words.volume}</span>
+            <span>{words.savings}</span>
           </div>
-          {words.fields.map((name, i) => (
-            <label key={name}>
-              {name}
-              <input
-                required
-                type="number"
-                inputMode="numeric"
-                min={i === 1 ? Math.max(1, Number(values[0])) : 1}
-                max={999999999}
-                value={values[i]}
-                onChange={(event) => setValues(values.map((v, j) => (i === j ? event.target.value : v)))}
-              />
-            </label>
-          ))}
-          <div className={s.bars} aria-hidden="true">
-            {values.slice(0, 2).map((v, i) => (
-              <span
-                key={i}
-                style={{ width: valid ? (100 * +v) / Math.max(+values[0], +values[1]) + '%' : 0 }}
-              />
+          <ul className={s.bars}>
+            {monthlyVolumes.map(volume => (
+              <li key={volume}>
+                <span>{format.format(volume)}</span>
+                <strong>{format.format(volume * savingPerItem)} {words.currency}</strong>
+                <i aria-hidden style={{ width: `${100 * volume / Math.max(...monthlyVolumes)}%` }} />
+              </li>
             ))}
-          </div>
-          <output>{valid ? (delta < 0 ? words.invalid : difference) : null}</output>
-          <button className="btn">
+          </ul>
+          <p className="small">{words.note}</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => window.dispatchEvent(new CustomEvent('alga:request', { detail: words.question }))}
+          >
             {words.button}
             <ArrowUpRight aria-hidden="true" size={20} />
           </button>
-        </form>
+        </div>
       </div>
     </section>
   );

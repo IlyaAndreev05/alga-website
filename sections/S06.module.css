@@ -141,3 +141,8 @@
     }
   }
 }
+
+@supports (appearance: base-select) {
+  .mobile select { appearance: base-select; }
+  .mobile select::picker-icon { display: none; }
+}

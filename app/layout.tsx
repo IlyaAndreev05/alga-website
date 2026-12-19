@@ -1,4 +1,5 @@
 import './globals.css';
+import DialogBackdrop from '@/components/DialogBackdrop';
 import { Header, Footer } from '@/components/Shell';
 export const metadata = {
   metadataBase: new URL(process.env.SITE_URL || 'http://localhost:3000'),
@@ -10,6 +11,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru">
       <body>
+        <DialogBackdrop />
         <Header />
         <main>{children}</main>
         <Footer />

@@ -6,7 +6,23 @@
   font-size: var(--title);
 }
 .intro {
-  margin: var(--s2) 0 var(--s6);
+  margin: var(--s2) 0;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  margin-bottom: var(--s4);
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: var(--small);
+  font-weight: 600;
+  min-height: 36px;
 }
 .grid {
   display: grid;
@@ -64,9 +80,6 @@
 .section {
   padding-block: var(--s6) var(--s8);
 }
-.intro {
-  margin-bottom: var(--s4);
-}
 .entry button,
 .receipt button {
   cursor: pointer;
@@ -119,7 +132,6 @@
 .modes,
 .row,
 .tools,
-.check,
 .option > label,
 .line,
 .save,
@@ -130,11 +142,10 @@
 }
 .modes {
   align-self: flex-start;
-  border-radius: 28px;
-  background: var(--milk);
-  gap: 0;
+  gap: var(--s2);
 }
 .modes button {
+  background: var(--milk);
   padding: 10px var(--s2);
   font-weight: 600;
   border-radius: 28px;
@@ -168,8 +179,12 @@
   flex-direction: column;
   justify-content: space-between;
 }
-.prompt .btn {
+.prompt :global(.btn) {
   align-self: flex-start;
+}
+.prompt button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 .entry textarea {
   resize: vertical;
@@ -216,6 +231,12 @@
   min-height: 46px;
   padding-block: 6px;
   line-height: 1.2;
+}
+.option > label b,
+.line b,
+.bands strong,
+.compact b {
+  font-weight: 600;
 }
 .option > label b {
   margin-left: auto;
@@ -334,7 +355,7 @@
     display: flex;
     align-items: stretch;
   }
-  .receipt .btn {
+  .receipt :global(.btn) {
     padding-inline: var(--s1);
   }
   .grid {
@@ -385,6 +406,7 @@
     padding: 12px;
   }
   .modes {
+    gap: var(--s1);
     align-self: stretch;
   }
   .modes button {
@@ -421,7 +443,7 @@
   .bands {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .prompt .btn {
+  .prompt :global(.btn) {
     width: 100%;
     padding-inline: 8px;
     font-size: var(--small);

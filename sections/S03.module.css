@@ -1,4 +1,6 @@
 .section {
+  --done: #167846;
+  --strike: #cb3434;
   background: var(--paper);
   color: var(--ink);
 }
@@ -26,7 +28,7 @@
 }
 .board > div {
   padding: var(--s3);
-  min-height: calc(6 * var(--s8) + var(--s6));
+  min-width: 0;
 }
 .board h3 {
   margin-bottom: var(--s3);
@@ -35,69 +37,31 @@
   background: var(--milk);
   border-left: 2px dashed var(--line);
 }
-.row,
-.keep {
+.board ul {
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.board li {
   display: flex;
   gap: var(--s1);
   align-items: center;
-  width: 100%;
-  min-height: 56px;
-  padding: var(--s1) 0;
-  background: none;
-  border: none;
+  min-height: 52px;
+  padding-block: var(--s1);
   border-top: 1px solid var(--line);
-  color: inherit;
-  font: inherit;
-  text-align: left;
 }
-.row {
-  cursor: pointer;
+.board strong {
+  font-size: var(--sub);
+  letter-spacing: -0.035em;
 }
-.keep {
+.seller s {
   color: var(--muted);
+  text-decoration-color: var(--strike);
+  text-decoration-thickness: 2px;
 }
-.row svg,
-.keep svg {
-  box-sizing: content-box;
+.team svg {
+  color: var(--done);
   flex: none;
-  padding: 4px;
-  border-radius: 50%;
-}
-.row svg {
-  background: var(--orange);
-}
-.team .row svg {
-  background: var(--ink);
-  color: var(--paper);
-}
-.row:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.row:focus-visible {
-  outline: 2px solid var(--ink);
-}
-.cta button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Появление со стороны прежнего списка показывает смену исполнителя. */
-  .row[data-moved='true'] {
-    animation: shift 0.24s ease-out;
-  }
-  .team {
-    --shift: -18px;
-  }
-  .seller {
-    --shift: 18px;
-  }
-  @keyframes shift {
-    from {
-      transform: translateX(var(--shift));
-      opacity: 0.5;
-    }
-  }
 }
 @media (max-width: 1100px) {
   .layout {
@@ -114,7 +78,6 @@
 @media (max-width: 640px) {
   .board > div {
     padding: var(--s2) var(--s1);
-    min-height: 400px;
   }
   .board {
     font-size: var(--small);
@@ -123,15 +86,13 @@
     margin-bottom: var(--s2);
     font-size: var(--body);
   }
-  .row,
-  .keep {
+  .board li {
     overflow-wrap: anywhere;
     min-height: 56px;
     gap: 5px;
   }
-  .row svg,
-  .keep svg {
-    padding: 2px;
+  .team svg {
+    width: 14px;
   }
   .cta > * {
     width: 100%;

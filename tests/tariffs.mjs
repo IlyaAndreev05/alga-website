@@ -9,11 +9,10 @@ const input = {
   discount: 0,
   bySize: false,
   size: 40,
-  fboDiscount: false,
 };
 const run = (args) => quote({ ...input, ...args });
 assert.equal(run({}).total, 5100);
-assert.equal(run({ selection: { 44: {}, 16: {}, 82: { count: '2' } }, fboDiscount: true }).total, 6445);
+assert.equal(run({ selection: { 44: {}, 16: {}, 82: { count: '2' } } }).total, 6700);
 assert.equal(run({ selection: { 15: { factor: 0.7 }, 16: {}, 79: { count: '3' } } }).total, 6000);
 assert.equal(run({ selection: { 5: { count: '1,5' } } }).total, 90);
 assert.equal(rates.length, 75);
@@ -58,4 +57,10 @@ assert.equal(run({ ...parseTask('Упаковать 300 носков без ма
 assert.equal(run({ ...parseTask('FBS 500 шт 700 мл 10 суток') }).total, 15210);
 assert.equal(parseTask('FBS 10 л на 5 дней').qty, '');
 assert.equal(parseTask('FBS 100 штук на 5 дней').volume, '');
+assert.equal(parseTask('Принять контейнеры, 200 шт.').selection[15] !== undefined, true);
+assert.equal(parseTask('FBS 50 шт. 20×10×5 см').volume, '1');
+assert.equal(parseTask('FBS 50 шт. 200 x 100 x 50 мм').volume, '1');
+assert.equal(parseTask('FBS 50 шт. 20×10×5').volume, '');
+assert.equal(parseTask('FBS 50 шт. 20×10×5 см и 22×10×5 см').volume, '');
+assert.equal(run({ ...parseTask('FBS 50 шт. 20×10×5 см на 5 дней') }).total, 1515);
 console.log('75 позиций, 6 диапазонов FBS, логистика, хранение и скидки проверены');
