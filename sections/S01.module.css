@@ -471,42 +471,51 @@
   .waves {
     mask-image: linear-gradient(var(--ink) 57%, transparent 76%);
   }
-  .main .up {
-    mask-image: linear-gradient(var(--ink) 80%, transparent);
-  }
-  .main .base,
-  .main .smile {
-    mask-image: url(../public/images/duo-silhouette.svg), linear-gradient(var(--ink) 80%, transparent);
-    mask-composite: intersect;
-  }
-
   .main .frame::before {
     width: 146%;
     left: -23%;
     height: 76%;
   }
   .main.hero {
-    padding-bottom: max(0px, calc(292px - 34vw));
+    padding-bottom: 0;
   }
   .main .stage {
     width: 137%;
     left: -17.5%;
+    /* Keep a fixed form area below the front edge of the lid. */
+    margin-bottom: calc(264px - 41.1vw);
   }
+  .main .stage::before,
   .main .stage::after {
     content: '';
     position: absolute;
-    top: 76%;
-    left: 25.85%;
-    right: 27.35%;
-    height: 356px;
+    left: 49.25%;
+    transform: translateX(-50%);
+    width: 96vw;
     background: url(../public/images/duo.webp) center bottom / 330% 900px;
-    mask-image: linear-gradient(transparent, var(--ink) 12%);
+  }
+  .main .stage::before {
+    top: 47.5%;
+    z-index: 1;
+    height: 7.6%;
+    clip-path: polygon(10% 0, 24% 0, 16.6% 100%, 84% 100%, 81% 48%, 78% 0, 90% 0, 100% 100%, 0 100%);
+    filter: brightness(1.19);
+  }
+  .main .stage::after {
+    top: 55%;
+    height: 265px;
+    box-shadow: inset 0 2px 3px rgb(68 34 12 / 32%);
   }
   .contact {
-    top: 59%;
+    top: calc(55% + 12px);
+    width: min(76vw, 390px);
     transform: translateX(-50%);
-    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+  .main .motion {
+    top: calc(var(--nav-height) + 35vw);
+    bottom: auto;
+    left: var(--s1);
   }
   .contact strong {
     font-size: clamp(16px, 5vw, 22px);
