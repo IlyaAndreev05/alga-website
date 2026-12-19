@@ -1,0 +1,86 @@
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: var(--s4) var(--s8);
+  align-content: center;
+  grid-template-rows: auto 1fr;
+}
+.intro {
+  max-width: 42ch;
+  margin-top: var(--s3);
+}
+.route {
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: start;
+  background: var(--milk);
+  border-radius: var(--radius);
+  padding: var(--s4);
+}
+.route svg {
+  display: block;
+  width: 100%;
+}
+.box {
+  transition: transform 0.38s ease-in-out;
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: var(--s1) 0 var(--s4);
+}
+.controls button {
+  min-height: 44px;
+  border-radius: var(--radius);
+  font-size: var(--small);
+  font-weight: 650;
+}
+.controls button:hover {
+  text-decoration: underline;
+}
+.controls button[aria-pressed='true'] {
+  background: var(--orange);
+  color: var(--ink);
+}
+.route p,
+.contract li {
+  margin-top: var(--s1);
+}
+.contract summary {
+  list-style: none;
+}
+.contract summary::-webkit-details-marker {
+  display: none;
+}
+.contract summary:focus-visible {
+  outline-color: var(--orange);
+}
+.contract[open] svg {
+  transform: rotate(180deg);
+}
+.contract p {
+  margin-top: var(--s3);
+  font-weight: 650;
+}
+.contract ul {
+  padding-left: var(--s3);
+  margin-bottom: 0;
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: var(--s3);
+  }
+  .route {
+    grid-area: auto;
+    padding: var(--s2);
+  }
+  .controls {
+    margin-bottom: var(--s3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transition: none;
+  }
+}

@@ -1,0 +1,163 @@
+.hero {
+  overflow: clip;
+  background: var(--milk);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.13fr 1fr;
+  gap: clamp(var(--s4), 6vw, 96px);
+  align-items: center;
+}
+.grid > * {
+  min-width: 0;
+}
+.text {
+  display: grid;
+  justify-items: start;
+  gap: var(--s4);
+}
+.text h1 {
+  font-size: clamp(42px, 5.5vw, 84px);
+  overflow-wrap: anywhere;
+  letter-spacing: -0.04em;
+}
+.text p {
+  max-width: 48ch;
+}
+.path,
+.links,
+.links a {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.path a {
+  color: var(--muted);
+}
+.path a:hover,
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.art {
+  position: relative;
+  aspect-ratio: 1.15;
+  background: var(--orange);
+  border-radius: var(--radius);
+}
+.art img {
+  object-fit: cover;
+  border-radius: inherit;
+}
+.carry img {
+  object-position: center 12%;
+}
+.packing img {
+  object-position: 72% center;
+}
+.tower img,
+.open-box img {
+  object-fit: contain;
+  transform: scale(1.13);
+}
+.open-box img {
+  transform: scale(0.94);
+}
+.label {
+  position: absolute;
+  left: -4%;
+  bottom: 8%;
+  display: grid;
+  gap: var(--s1);
+  background: var(--paper);
+  padding: var(--s2) var(--s3);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 18%, transparent);
+  transform: rotate(-6deg);
+}
+.label strong {
+  font-weight: 750;
+}
+.label::after {
+  content: '';
+  height: 24px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 6px,
+    var(--ink) 6px 7px,
+    transparent 7px 9px,
+    var(--ink) 9px 14px,
+    transparent 14px 17px
+  );
+}
+.guide .grid {
+  align-items: start;
+  grid-template-columns: 0.87fr 1.13fr;
+}
+.guide details {
+  border-top: 1px solid var(--line);
+}
+.guide details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.guide summary {
+  list-style: none;
+  padding-block: var(--s3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 650;
+  gap: var(--s2);
+}
+.guide summary::-webkit-details-marker {
+  display: none;
+}
+.guide summary svg {
+  flex: none;
+  transition: transform 0.2s;
+}
+.guide details[open] svg {
+  transform: rotate(45deg);
+  color: var(--orange);
+}
+.guide p {
+  color: var(--muted);
+  max-width: 60ch;
+  padding-bottom: var(--s3);
+}
+.links {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: var(--s4);
+  font-weight: 620;
+}
+.links a {
+  min-height: 44px;
+  gap: var(--s1);
+}
+@media (max-width: 800px) {
+  .grid,
+  .guide .grid {
+    grid-template-columns: 1fr;
+  }
+  .text {
+    gap: var(--s3);
+  }
+  .art {
+    aspect-ratio: 1.5;
+    margin-top: var(--s1);
+  }
+  .label {
+    left: 4%;
+    bottom: 5%;
+    padding: var(--s2);
+    gap: 4px;
+  }
+  .label::after {
+    height: 16px;
+  }
+  .links {
+    display: grid;
+    gap: var(--s1);
+  }
+}

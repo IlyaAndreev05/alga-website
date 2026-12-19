@@ -1,0 +1,114 @@
+.band {
+  background: var(--orange);
+  color: var(--ink);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: var(--s8);
+  align-items: center;
+}
+.copy {
+  max-width: 48ch;
+  margin-top: var(--s3);
+}
+.cargo {
+  display: block;
+  width: 85%;
+  margin-top: var(--s4);
+}
+.sheet {
+  background: var(--milk);
+  padding: var(--s6);
+  border-radius: var(--radius);
+  display: grid;
+  min-width: 0;
+}
+.sheet label,
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  padding-block: var(--s2);
+  border-bottom: 1px solid var(--line);
+}
+.top {
+  padding-top: 0;
+  border-bottom: 2px solid currentColor;
+}
+.top i {
+  width: 24%;
+  height: 34px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 6px,
+    currentColor 6px 7px,
+    transparent 7px 9px,
+    currentColor 9px 14px,
+    transparent 14px 17px
+  );
+}
+.sheet input {
+  width: 45%;
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  border-radius: var(--s1);
+  text-align: right;
+  padding: var(--s1);
+  font-weight: 650;
+  min-height: 44px;
+  appearance: textfield;
+}
+.sheet input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.bars {
+  display: grid;
+  gap: var(--s1);
+  margin-block: var(--s3) var(--s2);
+}
+.bars span {
+  height: var(--s1);
+  background: var(--ink);
+  transition: width 0.35s ease;
+}
+.bars span:last-child {
+  background: var(--orange);
+}
+.sheet output {
+  font-weight: 650;
+  min-height: 1.5em;
+  margin-bottom: var(--s3);
+}
+.sheet button:focus-visible {
+  outline-color: var(--ink);
+}
+@media (max-width: 1100px) {
+  .grid {
+    gap: var(--s4);
+    grid-template-columns: 1fr 1fr;
+  }
+  .sheet {
+    padding: var(--s3);
+  }
+}
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: 100%;
+  }
+  .cargo {
+    max-width: 420px;
+    margin-top: var(--s2);
+  }
+  .sheet {
+    padding: var(--s3) var(--s2);
+  }
+  .sheet button {
+    padding-inline: var(--s1);
+  }
+  .sheet label {
+    padding-block: var(--s1);
+  }
+}

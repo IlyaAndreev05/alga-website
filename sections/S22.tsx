@@ -1,0 +1,121 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
+import s from './S22.module.css';
+
+const words = ['Давайте', 'знакомиться'];
+const labels = {
+  founders: 'Алмаз и Ильнар, основатели АЛГА',
+  intro: 'Мы Алмаз и Ильнар, основатели АЛГА. Покажем, как наша команда готовит поставку в Казани.',
+  watch: 'Смотреть слайд-шоу',
+  pause: 'Пауза',
+  resume: 'Продолжить',
+  previous: 'Предыдущий кадр',
+  next: 'Следующий кадр',
+  close: 'Закрыть',
+  count: ' из ',
+};
+const frames = [
+  [
+    'duo',
+    'Мы открыли склад АЛГА в Казани, чтобы готовить товары продавцов к отправке на Wildberries и Ozon.',
+  ],
+  [
+    'flow-warehouse',
+    'Когда партия приезжает на склад, команда пересчитывает товар и сверяет его с вашей заявкой.',
+  ],
+  ['packing', 'Для каждого товара подбираем упаковку. Например, у коробки с хрупкой посудой защищаем углы.'],
+  ['bench', 'Наклеиваем этикетки и проверяем, что штрихкоды читаются.'],
+  ['dock', 'Собираем коробки в одну поставку и отправляем на склад маркетплейса.'],
+];
+
+export default function S22() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (index === frames.length - 1) setPlaying(false);
+      else setIndex(index + 1);
+    }, 5500);
+    return () => window.clearTimeout(timer);
+  }, [index, playing]);
+
+  function step(direction: number) {
+    setPlaying(false);
+    setIndex((current) => (current + direction + frames.length) % frames.length);
+  }
+
+  return (
+    <section id="s22" className={`section ${s.section}`}>
+      <div className={`wrap ${s.stage}`}>
+        <h2>
+          <span>{words[0]}</span> <span>{words[1]}</span>
+        </h2>
+        <div className={s.photo}>
+          <Image unoptimized width={1536} height={1024} src="/images/duo.webp" alt={labels.founders} />
+          <button
+            ref={trigger}
+            className={s.play}
+            aria-label={labels.watch}
+            aria-haspopup="dialog"
+            onClick={() => {
+              setIndex(0);
+              dialog.current?.showModal();
+              setPlaying(true);
+            }}
+          >
+            <Play fill="currentColor" aria-hidden />
+          </button>
+          <p>{labels.intro}</p>
+        </div>
+      </div>
+      <dialog
+        className={s.dialog}
+        ref={dialog}
+        aria-label={labels.founders}
+        onClose={() => {
+          setPlaying(false);
+          trigger.current?.focus({ preventScroll: true });
+        }}
+      >
+        <button className={s.close} aria-label={labels.close} onClick={() => dialog.current?.close()}>
+          <X />
+        </button>
+        <figure>
+          <div className={s.frame}>
+            <Image unoptimized fill key={index} src={`/images/${frames[index][0]}.webp`} alt="" />
+          </div>
+          <figcaption aria-live={playing ? 'off' : 'polite'}>{frames[index][1]}</figcaption>
+        </figure>
+        <div className={s.controls}>
+          <span>
+            {index + 1}
+            {labels.count}
+            {frames.length}
+          </span>
+          <button aria-label={labels.previous} onClick={() => step(-1)}>
+            <ChevronLeft />
+          </button>
+          <button
+            aria-label={playing ? labels.pause : labels.resume}
+            onClick={() => {
+              if (!playing && index === frames.length - 1) setIndex(0);
+              setPlaying(!playing);
+            }}
+          >
+            {playing ? <Pause /> : <Play />}
+          </button>
+          <button aria-label={labels.next} onClick={() => step(1)}>
+            <ChevronRight />
+          </button>
+        </div>
+      </dialog>
+    </section>
+  );
+}

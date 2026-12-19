@@ -1,0 +1,140 @@
+.tour {
+  background: var(--ink);
+  color: var(--milk);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(var(--s4), 7vw, 124px);
+  align-items: center;
+}
+.intro,
+.pass,
+.questions {
+  display: grid;
+  gap: var(--s3);
+}
+.intro p {
+  max-width: 48ch;
+}
+.photo {
+  position: relative;
+  aspect-ratio: 2.55;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.photo img {
+  object-fit: cover;
+}
+.pass {
+  background: var(--orange);
+  color: var(--ink);
+  padding: clamp(var(--s3), 4vw, var(--s8));
+  border-radius: var(--radius);
+  position: relative;
+}
+.pass::before,
+.pass::after {
+  content: '';
+  position: absolute;
+  top: 61%;
+  width: var(--s4);
+  height: var(--s4);
+  border-radius: 50%;
+  background: var(--ink);
+  left: calc(-1 * var(--s2));
+}
+.pass::after {
+  left: auto;
+  right: calc(-1 * var(--s2));
+}
+.stop {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 58px;
+  font-weight: 600;
+  width: 100%;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  text-align: left;
+}
+.stop span {
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+  flex: 0 0 var(--s4);
+  height: var(--s4);
+}
+.stop[aria-pressed='true'] span {
+  background: var(--ink);
+  color: var(--milk);
+}
+.stop:hover span {
+  transform: scale(1.12);
+}
+.date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  flex-wrap: wrap;
+}
+.date input {
+  padding: var(--s1);
+  background: var(--milk);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--s1);
+  min-height: 46px;
+  max-width: 100%;
+}
+.pass button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.tour button:focus-visible {
+  outline-color: var(--ink);
+}
+.questions {
+  margin: 0;
+  padding-left: var(--s3);
+  gap: var(--s2);
+}
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .pass {
+    gap: var(--s2);
+  }
+  .date input {
+    flex: 1;
+  }
+  .photo {
+    aspect-ratio: 2;
+  }
+}
+@media (max-width: 420px) {
+  .pass::before,
+  .pass::after {
+    width: var(--s3);
+    height: var(--s3);
+  }
+  .pass::before {
+    left: -12px;
+  }
+  .pass::after {
+    right: -12px;
+  }
+  .pass {
+    min-width: 0;
+    padding: var(--s2);
+  }
+  .date input {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,107 @@
+'use client';
+import { Lights, Preview } from './Season';
+import { useEffect, useRef, useState } from 'react';
+import { Calculator, UserRound, Menu, X } from 'lucide-react';
+const nav = [
+  ['Услуги', '/#s02'],
+  ['Кейсы', '/#s09'],
+  ['О нас', '/#s22'],
+  ['Блог', '/blog'],
+  ['Контакты', '/contacts'],
+];
+const copy = {
+  brand: 'АЛГА',
+  calc: 'Калькулятор',
+  lk: 'Личный кабинет',
+  menu: 'Меню',
+  close: 'Закрыть',
+  title: 'Обсудить поставку',
+  demo: 'Демонстрация. Заявка не отправлена, данные не сохранены.',
+  done: 'Готово',
+  foot: [
+    ['Данные в демо', '/privacy'],
+    ['Тарифы', '/prices'],
+    ['Документы', '/documents'],
+    ['Вопросы', '/#s30'],
+    ['Контакты', '/contacts'],
+  ],
+};
+function Logo() {
+  return (
+    <a className="logo" href="/">
+      <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden>
+        <path fill="var(--orange)" d="M20 1 39 11V33L20 43 1 33V11Z" />
+        <path stroke="var(--ink)" strokeWidth="2" fill="none" d="m1 11 19 10 19-10M20 21v22" />
+        <path fill="var(--ink)" d="m8 7 19 10v8l5-3v-8L13 4Z" />
+      </svg>
+      {copy.brand}
+    </a>
+  );
+}
+export function Header() {
+  const [open, set] = useState(false);
+  return (
+    <header className="shell">
+      <div className="mast wrap">
+        <Logo />
+        <nav className={open ? 'open' : ''}>
+          {nav.map(([t, h]) => (
+            <a key={h} href={h} onClick={() => set(false)}>
+              {t}
+            </a>
+          ))}
+        </nav>
+        <div className="tools">
+          <a className="btn hot" href="/calculator">
+            <Calculator size={19} />
+            {copy.calc}
+          </a>
+          <a href="https://app.mpfit.ru/" className="btn light" aria-label={copy.lk}>
+            <UserRound size={19} />
+            <span>{copy.lk}</span>
+          </a>
+          <button aria-expanded={open} aria-label={copy.menu} className="menu" onClick={() => set(!open)}>
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+        <Lights />
+      </div>
+    </header>
+  );
+}
+export function Footer() {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [task, set] = useState('');
+  useEffect(() => {
+    const show = (ev: Event) => {
+      set(String((ev as CustomEvent).detail));
+      ref.current?.showModal();
+    };
+    window.addEventListener('alga:request', show);
+    return () => window.removeEventListener('alga:request', show);
+  }, []);
+  return (
+    <>
+      <footer className="wrap foot">
+        <Logo />
+        {copy.foot.map(([t, h]) => (
+          <a key={h} href={h}>
+            {t}
+          </a>
+        ))}
+      </footer>
+      <Preview />
+      <dialog ref={ref} onClose={() => set('')}>
+        <form method="dialog">
+          <button aria-label={copy.close}>
+            <X />
+          </button>
+          <h3>{copy.title}</h3>
+          <p>{task}</p>
+          <p>{copy.demo}</p>
+          <button className="btn">{copy.done}</button>
+        </form>
+      </dialog>
+    </>
+  );
+}

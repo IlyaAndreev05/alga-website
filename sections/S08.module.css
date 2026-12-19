@@ -1,0 +1,239 @@
+.section {
+  background: var(--orange);
+}
+.title {
+  max-width: 22ch;
+  font-size: var(--title);
+}
+.intro {
+  margin: var(--s2) 0 var(--s6);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: start;
+}
+.entry,
+.receipt,
+.fields,
+.print {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.entry,
+.receipt {
+  background: var(--paper);
+  padding: clamp(var(--s3), 3vw, var(--s6));
+}
+.entry {
+  border-radius: var(--radius);
+}
+.receipt {
+  background: var(--milk);
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  padding-inline: clamp(var(--s2), 2vw, var(--s4));
+}
+.receipt::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 9px;
+  background:
+    linear-gradient(135deg, var(--milk) 50%, transparent 51%) left top/18px 18px repeat-x,
+    linear-gradient(-135deg, var(--milk) 50%, transparent 51%) left top/18px 18px repeat-x;
+}
+.row,
+.actions,
+.modes,
+.jobs label {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.modes {
+  align-self: flex-start;
+  border-radius: 100px;
+  border: 1px solid var(--ink);
+  padding: 4px;
+  margin-bottom: var(--s1);
+}
+.modes button {
+  border-radius: inherit;
+  padding: var(--s1) var(--s3);
+  min-height: 44px;
+  font-weight: 600;
+}
+.modes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.modes button:hover,
+.example:hover {
+  text-decoration: underline;
+}
+.section button:focus-visible {
+  outline-color: var(--ink);
+}
+.entry textarea,
+.fields > input {
+  display: block;
+  border: 1px solid var(--muted);
+  border-radius: var(--s2);
+  width: 100%;
+  padding: var(--s2);
+  resize: vertical;
+  background: var(--paper);
+  min-height: 54px;
+}
+.entry textarea::placeholder {
+  color: var(--muted);
+}
+.entry > label,
+.fields > label,
+.fields legend {
+  font-weight: 600;
+}
+.note,
+.row small {
+  color: var(--muted);
+}
+.actions {
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.example {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.fields {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s2);
+}
+.fields fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.fields legend {
+  padding: 0 0 var(--s1);
+}
+.jobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.jobs label {
+  cursor: pointer;
+  min-height: 44px;
+}
+.jobs input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
+  margin: 0;
+}
+.fields button,
+.stamp {
+  align-self: flex-start;
+}
+.stamp {
+  font-size: var(--small);
+  padding: 4px var(--s1);
+  border: 2px solid currentColor;
+  transform: rotate(-2deg);
+  text-transform: uppercase;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.row small {
+  display: block;
+  font-size: var(--small);
+}
+.row strong {
+  white-space: nowrap;
+}
+.print {
+  font-size: var(--small);
+}
+.print .row {
+  border-bottom: 1px dashed var(--muted);
+  padding-bottom: var(--s2);
+}
+.print button {
+  font-size: var(--body);
+  padding-inline: var(--s1);
+}
+.sum {
+  font-size: var(--sub);
+  line-height: 1;
+  font-weight: 800;
+  margin-top: calc(-1 * var(--s1));
+}
+.code {
+  height: 42px;
+  width: 75%;
+  margin: var(--s3) auto 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 6px,
+    var(--ink) 6px 7px,
+    transparent 7px 9px,
+    var(--ink) 9px 14px,
+    transparent 14px 16px,
+    var(--ink) 16px 19px,
+    transparent 19px 24px
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fields,
+  .print > * {
+    animation: reveal 0.32s ease-out backwards;
+  }
+  .print > *:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .print > *:nth-child(n + 3) {
+    animation-delay: 0.12s;
+  }
+  .print > *:nth-child(n + 5) {
+    animation-delay: 0.19s;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro {
+    margin-bottom: var(--s3);
+  }
+  .actions {
+    flex-direction: column;
+    gap: var(--s1);
+  }
+  .actions button,
+  .fields button {
+    width: 100%;
+    padding-inline: var(--s1);
+  }
+  .entry,
+  .receipt {
+    padding: var(--s3) var(--s2);
+  }
+  .modes button {
+    padding-inline: var(--s2);
+  }
+}

@@ -1,0 +1,65 @@
+.grid {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: var(--s8);
+  align-items: center;
+}
+.copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+  max-width: 46ch;
+}
+.scene {
+  position: relative;
+  background: var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-height: 260px;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+.scene > svg,
+.scene iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.toggle {
+  position: absolute;
+  z-index: 1;
+  bottom: var(--s2);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 94%;
+  border: 1px solid var(--ink);
+  padding-inline: var(--s2);
+}
+.toggle[aria-expanded='true'] {
+  bottom: auto;
+  top: var(--s2);
+}
+.grid figcaption {
+  margin-top: var(--s1);
+  color: var(--muted);
+}
+.grid figcaption a {
+  text-decoration: underline;
+}
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--s4);
+  }
+}
+.grid > * {
+  min-width: 0;
+}
+.scene {
+  aspect-ratio: auto;
+  height: clamp(245px, 32vw, 420px);
+}

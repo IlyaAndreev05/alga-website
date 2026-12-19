@@ -1,0 +1,108 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import sys
+
+D = Path(sys.argv[2])
+D.mkdir(parents=True, exist_ok=True)
+base = "http://127.0.0.1:" + sys.argv[1]
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    page = b.new_page(viewport={"width": 1440, "height": 960})
+    page.set_default_timeout(3700)
+    errors = []
+    external = []
+    posts = []
+    page.on("pageerror", lambda e: errors.append(str(e)[:160]))
+    page.on(
+        "request",
+        lambda r: (
+            external.append(r.url[:100])
+            if not r.url.startswith((base, "data:", "blob:"))
+            else posts.append(r.url)
+            if r.method == "POST"
+            else None
+        ),
+    )
+    for route in [
+        "",
+        "fbo",
+        "fbs",
+        "packing",
+        "prices",
+        "documents",
+        "contacts",
+        "calculator",
+        "blog",
+        "blog/ozon",
+        "blog/wb",
+        "blog/alga",
+        "blog/packing",
+        "privacy",
+    ]:
+        res = page.goto(base + "/" + (route + "/" if route else ""))
+        assert res.status == 200
+        page.evaluate("document.fonts.ready")
+        page.wait_for_timeout(170)
+        assert page.locator("h1").count() == 1
+        print(route or "main", page.locator("h1").count(), flush=True)
+        for w, h in [(1440, 960), (1024, 770), (768, 1024), (320, 725), (390, 844)]:
+            page.set_viewport_size(dict(width=w, height=h))
+            page.wait_for_timeout(55)
+            extra = page.evaluate("document.body.scrollWidth-innerWidth")
+            if extra > 0:
+                print(
+                    "OVER",
+                    route,
+                    w,
+                    extra,
+                    page.evaluate(
+                        'Array.from(document.querySelectorAll("main>*,.mast,.foot")).filter(e=>e.scrollWidth>innerWidth).map(e=>[e.id,e.className,e.scrollWidth])'
+                    ),
+                )
+            assert extra == 0
+            if w in [390, 1440]:
+                page.screenshot(
+                    path=str(
+                        D
+                        / ((route.replace("/", "-") or "cover") + "-" + str(w) + ".png")
+                    )
+                )
+    page.set_viewport_size(dict(width=1440, height=960))
+    page.goto(base)
+    page.wait_for_timeout(410)
+    l = page.locator
+    assert l("main>section").count() == 32
+    assert l(".mast .light").get_attribute("href") == "https://app.mpfit.ru/"
+    assert l(".mast .hot").get_attribute("href") == "/calculator"
+    l("#s01 form").hover()
+    page.wait_for_timeout(350)
+    page.screenshot(path=str(D / "smile.png"))
+    l("#hero-product").fill("Футболки")
+    l("#hero-amount").fill("320")
+    page.wait_for_timeout(320)
+    assert l("#s01 [data-ready=true]").count()
+    page.screenshot(path=str(D / "thumb.png"))
+    l("#s01 button").click()
+    assert "320" in l("dialog[open]").inner_text()
+    page.keyboard.press("Escape")
+    for n in ("04", "11", "27", "32"):
+        l("#s" + n + " button.btn").first.click()
+        print(n, l("dialog[open]").inner_text()[:70])
+        page.keyboard.press("Escape")
+    l("#s09 button").first.click()
+    assert "task=" in l("#s09 a.btn").first.get_attribute("href")
+    l("#s22 button").first.click()
+    assert l("#s22 dialog[open]").count()
+    page.keyboard.press("Escape")
+    l("#s08 textarea").fill("Упаковать 300 футболок для Ozon и наклеить этикетки")
+    page.get_by_text("Разобрать описание", exact=True).click()
+    page.locator("#s08").get_by_text("Рассчитать стоимость", exact=True).click()
+    assert "10500" in "".join(l("#s08").inner_text().split())
+    print("calc", l("#s08").inner_text()[-250:])
+    print("final", l("#s32").inner_text()[:350])
+    assert "300" in l("#s32").inner_text()
+    page.locator("#s08").get_by_text("Обычный", exact=True).click()
+    assert l("#s08-qty").input_value() == "300"
+    print("errors", errors, "external", external, "POST", posts)
+    assert not errors and not posts and not external
+    b.close()

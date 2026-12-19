@@ -1,0 +1,98 @@
+.section {
+  background: var(--milk);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  align-items: center;
+  gap: var(--s8);
+}
+.intro,
+.bubble {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+}
+.intro p {
+  max-width: 44ch;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.tabs button {
+  min-height: 46px;
+  font-weight: 650;
+  border-bottom: 4px solid transparent;
+  transition: border-color 0.2s;
+}
+.tabs button:hover {
+  border-color: var(--line);
+}
+.tabs button[aria-pressed='true'] {
+  border-color: var(--orange);
+}
+.bubble {
+  position: relative;
+  border-radius: calc(2 * var(--radius));
+  background: var(--orange);
+  padding: var(--s6);
+  margin-bottom: var(--s3);
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  right: 14%;
+  width: var(--s8);
+  height: var(--s4);
+  background: inherit;
+  clip-path: polygon(0 0, 85% 0, 100% 100%);
+}
+.question {
+  font-weight: 650;
+  min-height: 3.54em;
+  animation: answer 0.26s ease-out;
+}
+.bubble a {
+  display: block;
+  text-decoration: underline;
+  padding-block: var(--s1);
+}
+.bubble blockquote {
+  margin: var(--s2) 0;
+  animation: answer 0.26s ease-out;
+}
+.bubble summary {
+  font-weight: 650;
+  padding-block: var(--s1);
+}
+.bubble button:focus-visible {
+  outline-color: var(--ink);
+}
+@keyframes answer {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: var(--s3);
+  }
+  .bubble {
+    padding: var(--s4) var(--s3);
+    border-radius: var(--radius);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .question,
+  .bubble blockquote {
+    animation: none;
+  }
+  .tabs button {
+    transition: none;
+  }
+}
