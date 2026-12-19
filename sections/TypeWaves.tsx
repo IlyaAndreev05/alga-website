@@ -31,7 +31,7 @@ export function TypeWaves({ paused, text }: { paused: boolean; text: string }) {
     if (!paths.length) paths.push(...tracks.map(sample));
     const css = getComputedStyle(canvas);
     const orange = css.getPropertyValue('--stage');
-    const ink = css.getPropertyValue('--milk');
+    const ink = css.getPropertyValue('--paper');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false, disposed = false, frame = 0, last = 0;
     let size = 0, scaleX = 0, scaleY = 0;

@@ -39,7 +39,7 @@
 }
 
 .variant[data-scene='trial'] [data-intro] h1 span:last-child {
-  color: var(--milk);
+  color: var(--paper);
 }
 
 .variant[data-scene='trial'] [data-intro] p {

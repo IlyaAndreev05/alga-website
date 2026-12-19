@@ -1,7 +1,7 @@
 .section {
   --desk: #dce8e1;
   --sheet: #fffdf7;
-  --file: #ff622b;
+  --file: var(--orange);
   --peach: #ffb978;
   --tape: #f9dfa4;
   --text: #192929;

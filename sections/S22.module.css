@@ -52,7 +52,7 @@
   /* Match the condensed font’s 711-unit capitals and center their ink. */
   width: 100%;
   transform: translateY(0.014em);
-  color: var(--milk);
+  color: var(--paper);
   font: 700 var(--row-size)/0.711 AlgaCondensed, sans-serif;
   letter-spacing: -0.045em;
   text-transform: uppercase;

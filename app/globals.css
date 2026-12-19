@@ -5,11 +5,12 @@
   font-display: swap;
 }
 :root {
-  --ink: #191916;
+  --ink: #292929;
   --paper: #fff;
-  --milk: #fff6ea;
-  --orange: #ff6200;
-  --muted: #62615e;
+  --page: #f2f2f2;
+  --milk: var(--page);
+  --orange: #ff7512;
+  --muted: #595959;
   --line: #dbd8cf;
   --cardboard: #d9ae7d;
   --s1: 8px;
@@ -42,7 +43,7 @@ body {
     Arial,
     sans-serif;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--page);
 }
 button,
 input,
@@ -260,7 +261,7 @@ dialog form > button:first-child {
   }
 }
 :root {
-  --stage: #fe5000;
+  --stage: var(--orange);
   --nav-height: 92px;
 }
 html {
@@ -286,7 +287,6 @@ html {
   min-height: 70px;
   pointer-events: auto;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--paper) 26%, transparent),
     0 10px 24px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 .mast-brand {

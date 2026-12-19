@@ -36,7 +36,7 @@
   display: block;
 }
 .intro h1 span:first-child {
-  color: var(--milk);
+  color: var(--paper);
 }
 .intro p {
   margin: 1.4cqw auto 0;
@@ -305,7 +305,7 @@
 }
 .hero[data-scene='night'] .intro,
 .hero[data-scene='night'] .intro h1 {
-  color: var(--milk);
+  color: var(--paper);
 }
 .hero[data-scene='night'] .intro h1 span:first-child {
   color: var(--orange);
@@ -366,7 +366,7 @@
   display: grid;
   place-items: center;
   background: var(--ink);
-  color: var(--milk);
+  color: var(--paper);
 }
 .motion svg {
   width: 18px;
