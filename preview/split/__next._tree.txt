@@ -1,8 +1,8 @@
 :HL["/alga-website/_next/static/chunks/1uo6prqys5iv4.css","style"]
 :HC["/",""]
-:HL["/alga-website/_next/static/chunks/03x35-uw4sk1t.css","style"]
+:HL["/alga-website/_next/static/chunks/2z35-ignf2o2n.css","style"]
 :HL["/alga-website/_next/static/chunks/3nwebvarli1_7.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"split","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"preview","h":96,"c":"$Q2"}]]
-0:{"b":"PFxpeWeOsVxwCG4cMo1jR","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"w4UvDO-w7uoFXScR2lGEu","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
