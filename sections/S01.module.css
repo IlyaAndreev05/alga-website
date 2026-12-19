@@ -345,6 +345,7 @@
   isolation: isolate;
 }
 .waves {
+  opacity: 0.1;
   position: absolute;
   inset: var(--nav-height) 0 0;
   width: 100%;
