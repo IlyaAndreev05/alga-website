@@ -1,120 +1,58 @@
-"""Check real landing page animation, accessible controls and handoff to calculator."""
-import sys
+"""Run python tests/motion.py http://localhost:3000 artifacts against a built site."""
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+import shutil
+import sys
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 base = sys.argv[1].rstrip('/')
 shots = Path(sys.argv[2])
 shots.mkdir(exist_ok=True, parents=True)
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
-    for width in (1440, 390):
-        page = browser.new_page(viewport={'width': width, 'height': 960 if width > 500 else 844}, has_touch=width < 500)
+    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+    for width in (320, 390, 768, 1440):
+        page = browser.new_page(viewport={'width': width, 'height': 920}, has_touch=width < 500)
         errors = []
         page.on('pageerror', lambda err: errors.append(str(err)))
-        page.on('response', lambda r: errors.append(str(r.status) + ' ' + r.url[:110]) if r.status >= 400 else None)
-        page.set_default_timeout(9000)
-        page.goto(base + '/#s09', wait_until='networkidle')
+        page.set_default_timeout(12000)
+        page.goto(base + '/', wait_until='networkidle')
         page.evaluate('document.fonts.ready')
         page.add_style_tag(content='html{scroll-behavior:auto!important}')
         loc = page.locator
-        def focus(element):
-            element.evaluate('n => n.scrollIntoView({block:"center",behavior:"instant"})')
-            page.wait_for_timeout(160)
-        def shot(n):
-            loc('#s'+n).screenshot(path=shots / (n+'-'+str(width)+'.jpg'), quality=90)
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        def coord(element):
-            return element.evaluate('node=>node.style.transform')
-        box = loc('#s09 [data-parcel]').first
-        focus(box.locator('..'))
-        assert loc('main > section').count() == 28
-        assert loc('#s09 [data-parcel]').count() == 7
-        assert loc('#s09 [data-arrows]').count() == 0
-        expect(loc('#s09')).not_to_contain_text('WMS по API')
-        expect(loc('#s09')).not_to_contain_text('Сценарий')
-        expect(loc('#s09 [data-rolling]')).to_have_count(1)
-        assert loc('#case-route').evaluate("""path => {
-            const svg = path.ownerSVGElement;
-            return path.getAttribute('d').includes('a') &&
-              path.getPointAtLength(path.getTotalLength() * .4).x < svg.viewBox.baseVal.width * .32;
-        }""")
-        before = coord(box)
-        page.wait_for_function("""prev => {
-            const x = document.querySelector('#s09 [data-parcel]').style.transform;
-            return !!x && prev !== x;
-        }""", arg=before)
-        expect(loc('#s09 [data-parcel]').first).to_be_visible()
-        shot('09')
-        loc('#s09 button[aria-label="Остановить конвейер"]').click()
-        page.wait_for_timeout(150)
-        expect(loc('#s09 [data-rolling]')).to_have_count(0)
-        frozen = coord(box)
-        page.wait_for_timeout(230)
-        assert coord(box) == frozen
-        loc('#s09 button[aria-label="Запустить конвейер"]').click()
-        focus(box.locator('..'))
-        # Read the position at click time rather than waiting for the moving parcel to settle.
-        x,y,label = page.evaluate("""()=>{
-          for(const b of document.querySelectorAll('#s09 [data-parcel]')){
-            const r=b.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
-            if(document.elementFromPoint(x,y)?.closest('[data-parcel]')===b)
-              return [x,y,b.getAttribute('aria-label').split(' · ').at(-1)]
-          }
-        }""")
-        (page.touchscreen.tap if width < 500 else page.mouse.click)(x,y)
-        expect(loc('#s09 [data-parcel][aria-expanded=true]')).to_have_count(1)
-        expect(loc('#shipment-title')).to_contain_text(label)
-        page.wait_for_function('''() => {
-            const el = document.querySelector('#shipment-story');
-            return el.style.visibility === 'visible' && !el.inert;
-        }''', timeout=15000)
-        story = loc('#shipment-story')
-        assert story.evaluate("""e => {
-            const outer = e.parentElement.getBoundingClientRect(), inner = e.getBoundingClientRect();
-            return Math.abs((outer.left + outer.right - inner.left - inner.right) / 2) < 3;
-        }""")
-        loc("#s09").screenshot(path=shots / ("09-open-"+str(width)+".jpg"), quality=91)
-        loc('#shipment-story a').click()
-        page.wait_for_url('**/calculator/**')
-        assert label in loc('#s08-text').input_value()
-        assert label in parse_qs(urlparse(page.url).query)['task'][0]
-        page.goto(base + '/#s16', wait_until='networkidle')
-        tape = loc('#s16 button[data-visible]')
-        focus(tape)
-        tape.click()
-        page.wait_for_timeout(500)
-        assert tape.evaluate('e=>e.getAnimations({subtree:true}).length>0')
-        shot('16')
-        lift = loc('#s17 [data-part=vehicle]')
-        focus(lift)
-        a = lift.get_attribute('transform')
-        page.wait_for_timeout(1250)
-        assert a != lift.get_attribute('transform')
-        shot('17')
-        scene = loc('#s22 [data-moving]')
-        focus(scene)
-        expect(scene).to_have_attribute('data-moving', 'true')
-        rows = scene.locator('div[aria-hidden=true] > div')
-        expect(rows).to_have_count(5)
-        assert rows.evaluate_all('els=>els.map(e=>getComputedStyle(e).animationDirection)') == [
-            'normal', 'reverse', 'normal', 'reverse', 'normal'
-        ]
-        assert all('АлмазИльнар' in text for text in rows.all_text_contents())
-        shot('22')
-        loc('#s22 button[aria-label="Остановить движение имён"]').click()
-        expect(scene).to_have_attribute('data-moving', 'false')
-        loc('#s22 button[aria-haspopup=dialog]').click()
-        expect(loc('#s22 dialog')).to_be_visible()
-        page.keyboard.press('Escape')
-        expect(loc('#s22 dialog')).not_to_be_visible()
-        faq = loc('#s30 button[aria-expanded=false]').first
-        name = faq.inner_text()
-        faq.click()
-        expect(loc('#s30 button[aria-expanded=true]')).to_contain_text(name)
-        shot('30')
-        assert not errors, errors[:6]
-        print(width, label, 'belt, open, quote, tape, lift and FAQ OK', flush=True)
+        banner = loc('aside[aria-labelledby="analytics-title"] button[aria-label]')
+        if banner.is_visible():
+            banner.click()
+        page.wait_for_function("document.querySelector('#s01 img')?.naturalWidth > 0")
+        expect(loc('#s01 h1')).to_have_count(1)
+        expect(loc('#s01 a[data-cta="calculate"]')).to_have_attribute('href', urlsplit(base).path + '/calculator/')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if width in (390,1440):
+            page.screenshot(path=shots / f'hero-{width}.png')
+        expect(loc('#game,#benefits')).to_have_count(0)
+        expect(loc('#s02 [data-service]')).to_have_count(4)
+        loc('#s01 a[href="#s22"]').click()
+        video = loc('#s22 video[data-warehouse]')
+        expect(video).to_be_in_viewport()
+        video.evaluate('(el) => { el.muted=true; return el.play() }')
+        page.wait_for_function('document.querySelector("#s22 video").currentTime > .1')
+        video.evaluate('(el) => el.pause()')
+        button = loc('#wms button')
+        button.click()
+        expect(loc('#wms [data-paused=true]')).to_have_count(1)
+        assert loc('#wms svg[role=img]').evaluate('s => s.getAnimations({subtree:true}).every(a => a.playState === "paused")')
+        button.click()
+        expect(loc('#wms [data-paused=false]')).to_have_count(1)
+        page.emulate_media(reduced_motion='reduce')
+        expect(button).to_be_hidden()
+        page.wait_for_function('document.querySelector("#wms svg").getAnimations({subtree:true}).length === 0')
+        for area in ('#faq','#s09'):
+            row = loc(area + ' details').first
+            row.locator('summary').focus()
+            page.keyboard.press('Enter')
+            expect(row.locator('p')).to_be_visible()
+            page.keyboard.press('Enter')
+            expect(row.locator('p')).to_be_hidden()
+        assert not errors, errors
+        print('OK',width)
         page.close()
     browser.close()

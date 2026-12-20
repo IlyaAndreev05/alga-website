@@ -1,161 +1,146 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { publicPath } from '@/lib/paths';
-import { metrikaId } from '@/lib/siteInfo';
+import { consent as copy } from '@/config/analytics';
+import { clearAnalytics, configured, read, save, stop, visit } from './AnalyticsSession';
 import s from './AnalyticsChoice.module.css';
 
-const id = metrikaId;
-const configured = Number.isSafeInteger(id) && id > 0;
-const key = 'alga:metrics-v1';
-const duration = 180 * 86400000;
-const copy = {
-  settings: 'Настройки cookie',
-  title: 'Аналитика сайта',
-  disabled: 'Яндекс Метрика сейчас отключена. Настройка гирлянды хранится только до закрытия вкладки.',
-  explain: 'Разрешите использовать Яндекс Метрику, чтобы мы видели, какие страницы полезны. Сервис обрабатывает онлайн-идентификаторы, IP-адрес, сведения об устройстве и просмотрах. Вебвизор записывает действия на странице, включая клики, прокрутку и переходы по ссылкам. Выбор сохраняется до 180 дней. Отказ не ограничит работу сайта.',
-  consent: 'Условия согласия',
-  cookies: 'Подробнее о cookie',
-  allow: 'Разрешить аналитику',
-  refuse: 'Отказаться',
-  withdraw: 'Отозвать согласие',
-  close: 'Закрыть',
-  blocked: 'Не удалось сохранить выбор. Аналитика отключена.',
-};
-
-type Choice = { allowed: boolean; at: number; counter: number };
-function read(): Choice | null {
-  try {
-    const choice = JSON.parse(localStorage.getItem(key) || 'null');
-    if (choice?.counter === id && typeof choice.allowed === 'boolean' &&
-        Number.isFinite(choice.at) && choice.at <= Date.now() && Date.now() - choice.at < duration)
-      return choice;
-    localStorage.removeItem(key);
-  } catch { /* Storage may be disabled. */ }
-  return null;
-}
-
-type MetricsWindow = Window & { ym?: (id: number, method: string, ...args: unknown[]) => void };
-function stop() {
-  (window as MetricsWindow).ym?.(id, 'destruct');
-  window.location.reload();
-}
-
 export default function AnalyticsChoice() {
-  const panel = useRef<HTMLDialogElement>(null);
-  const [choice, setChoice] = useState<Choice | null>(null);
-  const [blocked, setBlocked] = useState(false);
   const path = usePathname();
-  const currentPath = useRef(path);
-  const started = useRef(false);
-
+  const current = useRef(path);
+  const [open, setOpen] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [granted, setGranted] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (!configured) return;
-    function sync() {
-      const current = read();
-      if (started.current && !current?.allowed) return stop();
-      setChoice(current);
-      const legalPage = /^\/(cookies|consent|privacy)\/?$/.test(currentPath.current);
-      if (!current && !legalPage && !panel.current?.open) panel.current?.showModal();
-      if (current && panel.current?.open) panel.current.close();
-    }
-    function changed(event: StorageEvent) {
-      if (event.key === key || event.key === null) sync();
-    }
-    sync();
-    window.addEventListener('storage', changed);
-    window.addEventListener('pageshow', sync);
+    if (!open || manual) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries)
+        if (e.isIntersecting) visible.add(e.target);
+        else visible.delete(e.target);
+      setBusy(visible.size > 0);
+    });
+    const detect = () =>
+      document
+        .querySelectorAll('main [data-form],main #s07,main #s08,main .ym-hide-content')
+        .forEach((el) => observer.observe(el));
+    const updates = new MutationObserver(detect);
+    updates.observe(document.body, { subtree: true, childList: true });
+    detect();
     return () => {
-      window.removeEventListener('storage', changed);
-      window.removeEventListener('pageshow', sync);
+      observer.disconnect();
+      updates.disconnect();
     };
-  }, []);
+  }, [open, manual, path]);
+  const dismissed = useRef(false);
 
   useEffect(() => {
-    currentPath.current = path;
-    if (started.current && read()?.allowed)
-      (window as MetricsWindow).ym?.(id, 'hit', publicPath(path), { referer: '' });
+    current.current = path;
+    visit(path);
   }, [path]);
 
   useEffect(() => {
-    if (!configured || !choice) return;
-    const expiry = window.setInterval(() => {
-      if (!read()) {
-        if (started.current) stop();
-        else setChoice(null);
+    let timer: number;
+    function sync(event?: PageTransitionEvent | StorageEvent) {
+      if (event && 'key' in event && event.key && event.key !== copy.key) return;
+      clearTimeout(timer);
+      const d = read();
+      setGranted(!!d?.allowed);
+      setManual(false);
+      if (d) {
+        timer = window.setTimeout(
+          sync,
+          Math.min(2_000_000_000, Math.max(1, d.at + copy.days * 86400000 - Date.now())),
+        );
+        dismissed.current = false;
       }
-    }, 60000);
-    if (!choice.allowed || started.current) return () => clearInterval(expiry);
-    const host = window as MetricsWindow;
-    // The Yandex tag consumes the command queue created by its bootstrap.
-    if (!host.ym) {
-      const queue = Object.assign(function () {
-        queue.a.push(arguments);
-      }, { a: [] as IArguments[], l: Date.now() });
-      host.ym = queue;
+      setOpen(!d && !dismissed.current);
+      if (d?.allowed) visit(current.current, !!event && 'persisted' in event && event.persisted);
+      else {
+        const restart = stop();
+        clearAnalytics();
+        if (restart) location.reload();
+      }
     }
-    const script = document.createElement('script');
-    script.src = `https://mc.yandex.ru/metrika/tag.js?id=${id}`;
-    script.async = true;
-    script.referrerPolicy = 'no-referrer';
-    script.onload = () => {
-      const ym = (window as MetricsWindow).ym;
-      if (!ym || !read()?.allowed || started.current) return;
-      started.current = true;
-      ym(id, 'init', { defer: true, ssr: true, webvisor: true, clickmap: true, ecommerce: "dataLayer",
-        trackLinks: true, accurateTrackBounce: true, sendTitle: false });
-      ym(id, 'hit', publicPath(currentPath.current), { referer: '' });
-    };
-    document.head.appendChild(script);
+    function check() {
+      if (!document.hidden && !read()) sync();
+    }
+    sync();
+    addEventListener('storage', sync);
+    addEventListener('pageshow', sync);
+    const changed = () => sync();
+    addEventListener('alga:choice', changed);
+    document.addEventListener('visibilitychange', check);
     return () => {
-      clearInterval(expiry);
-      script.onload = null;
-      script.remove();
+      clearTimeout(timer);
+      removeEventListener('storage', sync);
+      removeEventListener('pageshow', sync);
+      removeEventListener('alga:choice', changed);
+      document.removeEventListener('visibilitychange', check);
+      stop();
     };
-  }, [choice]);
+  }, []);
 
-  function choose(allowed: boolean) {
-    const next = { allowed, at: Date.now(), counter: id };
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      if (!allowed) {
-        try { localStorage.removeItem(key); } catch { /* Storage is inaccessible. */ }
-      }
-      if (!allowed && started.current) {
-        (window as MetricsWindow).ym?.(id, 'destruct');
-        started.current = false;
-      }
-      setBlocked(true);
-      setChoice(null);
-      return;
-    }
-    panel.current?.close();
-    if (!allowed && started.current) return stop();
-    setChoice(next);
+  function choose(value: boolean) {
+    dismissed.current = false;
+    const saved = save(value);
+    setBlocked(!saved);
+    window.dispatchEvent(new Event('alga:choice'));
   }
-
   return (
     <>
-      <button type="button" className={s.settings} aria-haspopup="dialog"
-        onClick={() => panel.current?.showModal()}>{copy.settings}</button>
-      <dialog ref={panel} aria-labelledby="analytics-title" className={s.panel}>
-        <h2 id="analytics-title">{copy.title}</h2>
-        <p>{blocked ? copy.blocked : configured ? copy.explain : copy.disabled}</p>
-        <div className={s.links}>
-          <a href={publicPath('/cookies')}>{copy.cookies}</a>
-          <a href={publicPath('/consent')}>{copy.consent}</a>
-        </div>
-        {configured && !blocked ? (
-          <div className={s.actions}>
-            <button type="button" className="btn" onClick={() => choose(false)}>
-              {choice?.allowed ? copy.withdraw : copy.refuse}
+      <button
+        className={s.settings}
+        type="button"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(true);
+          setManual(true);
+        }}
+      >
+        {copy.settings}
+      </button>
+      {open &&
+        createPortal(
+          <aside
+            aria-labelledby="analytics-title"
+            className={s.panel}
+            data-inline={!manual && (busy || /^\/(cookies|privacy|consent)\/?$/.test(path))}
+          >
+            <button
+              type="button"
+              className={s.close}
+              aria-label={copy.close}
+              onClick={() => {
+                dismissed.current = true;
+                setOpen(false);
+              }}
+            >
+              ×
             </button>
-            <button type="button" className="btn" onClick={() => choose(true)}>{copy.allow}</button>
-          </div>
-        ) : <button className="btn" type="button" onClick={() => panel.current?.close()}>{copy.close}</button>}
-      </dialog>
+            <h2 id="analytics-title">{copy.title}</h2>
+            <p>
+              {blocked ? copy.blocked : configured() ? copy.explain : copy.preview}{' '}
+              <a href={publicPath('/cookies/')}>{copy.cookies}</a>
+            </p>
+            {!blocked && (
+              <div className={s.actions}>
+                <button type="button" onClick={() => choose(true)}>
+                  {copy.allow}
+                </button>
+                <button type="button" onClick={() => choose(false)}>
+                  {granted ? copy.withdraw : copy.refuse}
+                </button>
+              </div>
+            )}
+          </aside>,
+          document.body,
+        )}
     </>
   );
 }

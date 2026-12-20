@@ -7,7 +7,7 @@ export const dynamic = 'force-static';
 export function GET() {
   const rows = [
     ['Раздел', 'Услуга', 'Единица', 'Базовая ставка, ₽', 'Коэффициент', 'Цена, ₽'],
-    ...rates.map(({ group, name, unit, price, factor }) => [
+    ...rates.filter(({id}) => id < 39 || id > 41).map(({ group, name, unit, price, factor }) => [
       group, name, unit, price, factor ?? 1, Math.round(price * (factor ?? 1) * 100) / 100,
     ]),
     ...tiers.map(({ id, max, price }) => [

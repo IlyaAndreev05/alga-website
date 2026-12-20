@@ -1,0 +1,6 @@
+.game { display:grid; grid-template-columns:1fr minmax(0,460px); gap:32px; align-items:center; }
+.game p { margin-block:20px; }
+.game svg[role] { display:block; width:100%; background:white; border-radius:20px; touch-action:none; }
+.controls { display:flex; gap:16px; margin-top:12px; }
+.game a { margin:8px; }
+@media(max-width:820px) { .game { grid-template-columns:1fr; } }

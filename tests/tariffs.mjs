@@ -1,66 +1,78 @@
 import assert from 'node:assert/strict';
-import { parseTask, quote, rates } from '../lib/quote.ts';
+import { quote, quoteErrors, rates, tiers, litersOf, storageRate, lookup } from '../lib/quote.ts';
+
 const input = {
   qty: '300',
   mode: 'FBO',
   selection: { 44: {}, 16: {} },
   volume: '1',
   days: '0',
-  discount: 0,
-  bySize: false,
-  size: 40,
+  stock: '300',
+  incoming: '1',
 };
 const run = (args) => quote({ ...input, ...args });
-assert.equal(run({}).total, 5100);
-assert.equal(run({ selection: { 44: {}, 16: {}, 82: { count: '2' } } }).total, 6700);
-assert.equal(run({ selection: { 15: { factor: 0.7 }, 16: {}, 79: { count: '3' } } }).total, 6000);
-assert.equal(run({ selection: { 5: { count: '1,5' } } }).total, 90);
+const fbs = (args) => run({ mode: 'FBS', ...args });
+const round = (n) => Math.round(n * 100) / 100;
+const packing = lookup(44).price * lookup(44).factor + lookup(16).price * lookup(16).factor;
+assert.equal(run({}).total, round(300 * packing));
+assert.equal(
+  run({ selection: { 44: {}, 16: {}, 82: { count: '2' } } }).total,
+  round(300 * packing + 2 * lookup(82).price),
+);
+assert.equal(
+  run({ selection: { 15: { factor: 0.7 }, 16: {}, 79: { count: '3' } } }).total,
+  round(300 * (lookup(15).price * 0.7 + lookup(16).price * lookup(16).factor) + 3 * lookup(79).price),
+);
+assert.equal(run({ selection: { 5: {} }, incoming: '1,5' }).total, round(1.5 * lookup(5).price));
 assert.equal(rates.length, 75);
+assert.equal(new Set(rates.map((r) => r.id)).size, 75);
 for (const r of rates) {
-  const fbs = r.id >= 39 && r.id <= 41;
-  const val = run({
-    qty: '1',
-    mode: fbs ? 'FBS' : 'FBO',
-    bySize: fbs,
-    size: r.id,
-    selection: { [r.id]: {} },
-  });
-  assert.equal(val.total, Number((r.price * (r.factor ?? 1)).toFixed(2)), r.name);
+  assert.ok(r.price > 0);
+  const val = run({ qty: '1', selection: { [r.id]: {} } });
+  if (r.id >= 39 && r.id <= 41) assert.ok(val.error, 'Старая ставка FBS не участвует в смете');
+  else assert.equal(val.total, round(r.price * (r.factor ?? 1)), r.name);
 }
-for (const [volume, expected] of [
-  ['0,5', 20],
-  ['0.5001', 30],
-  ['1', 30],
-  ['1.01', 40],
-  ['5', 40],
-  ['5,1', 50],
-  ['15', 50],
-  ['15.01', 100],
-  ['30', 100],
-  ['30.5', 250],
-  ['100', 250],
-]) {
-  const r = run({ mode: 'FBS', volume });
-  assert.equal(r.perItem, expected);
+assert.equal(tiers.length, 6);
+assert.ok(storageRate > 0);
+for (const [i, t] of tiers.entries()) {
+  assert.ok(t.price > 0 && t.max > (tiers[i - 1]?.max ?? 0));
+  for (const d of [-0.0001, 0, 0.0001]) {
+    const volume = (t.max + d).toFixed(4);
+    const r = fbs({ volume });
+    const expected = tiers[i + Number(d > 0)];
+    if (expected) assert.equal(r.perItem, expected.price, volume);
+    else assert.ok(r.error);
+  }
 }
-for (const volume of ['101', '0', '-1', '1e2', '0,00001', 'x', ''])
-  assert.ok(run({ mode: 'FBS', volume }).error);
-assert.equal(run({ mode: 'FBS', volume: '0,5', days: '10', discount: 5 }).total, 5790);
-assert.equal(run({ mode: 'FBS', volume: '0,5', qty: '10001' }).total, 200020);
-assert.equal(run({ mode: 'FBS', bySize: true, size: 39 }).perItem, 17.5);
+assert.equal(litersOf(['20', '10', '5']), 1);
+assert.equal(litersOf(['2,5', '20', '10']), 0.5);
+for (const dimension of ['', '0', '-1', '1e2', '1.2.3', '1abc']) {
+  assert.ok(fbs({ dimensions: ['20', '10', dimension] }).error);
+}
+assert.ok(fbs({ dimensions: ['101', '100', '10'] }).error);
+for (const volume of ['101', '0', '-1', '1e2', '0,00001', 'x', '']) assert.ok(fbs({ volume }).error);
+assert.equal(
+  fbs({ dimensions: ['10', '10', '5'], days: '10', stock: '120' }).total,
+  300 * tiers[0].price + round(120 * 0.5 * 10 * storageRate),
+);
+assert.ok(fbs({ days: '1', stock: '' }).error);
+assert.ok(fbs({ days: '-1' }).error);
+// До согласования ни одна из двух шкал не меняет цену за единицу.
+for (const threshold of [100, 500, 1000, 3001, 6001, 10001]) {
+  for (const d of [-1, 0, 1])
+    assert.equal(fbs({ qty: String(threshold + d), volume: '0,5' }).perItem, tiers[0].price);
+}
 for (const qty of ['', '-1', '1.2', '1000000', 'abc', '0']) assert.ok(run({ qty }).error);
 assert.ok(run({ selection: {} }).error);
-assert.ok(run({ selection: { 81: { count: '15' } } }).error);
-assert.equal(run({ ...parseTask('Упаковать 300 футболок для Ozon и наклеить этикетки') }).total, 5100);
-assert.equal(run({ ...parseTask('FBS 200 шт 0,5 л 10 суток') }).total, 4060);
-assert.equal(run({ ...parseTask('Упаковать 300 носков без маркировки') }).total, 3900);
-assert.equal(run({ ...parseTask('FBS 500 шт 700 мл 10 суток') }).total, 15210);
-assert.equal(parseTask('FBS 10 л на 5 дней').qty, '');
-assert.equal(parseTask('FBS 100 штук на 5 дней').volume, '');
-assert.equal(parseTask('Принять контейнеры, 200 шт.').selection[15] !== undefined, true);
-assert.equal(parseTask('FBS 50 шт. 20×10×5 см').volume, '1');
-assert.equal(parseTask('FBS 50 шт. 200 x 100 x 50 мм').volume, '1');
-assert.equal(parseTask('FBS 50 шт. 20×10×5').volume, '');
-assert.equal(parseTask('FBS 50 шт. 20×10×5 см и 22×10×5 см').volume, '');
-assert.equal(run({ ...parseTask('FBS 50 шт. 20×10×5 см на 5 дней') }).total, 1515);
-console.log('75 позиций, 6 диапазонов FBS, логистика, хранение и скидки проверены');
+for (const id of [81, 83, 85, 87]) {
+  const limit = id === 85 ? 8 : 14;
+  for (const d of [-1, 0, 1])
+    assert.equal(Boolean(run({ selection: { [id]: { count: String(limit + d) } } }).error), d > 0);
+}
+assert.deepEqual(
+  quoteErrors({ ...input, qty: '', incoming: '', selection: { 81: { count: '15' }, 82: { count: '' } } }).map(
+    (x) => x.id,
+  ),
+  ['qty', 'incoming', 'rate-81', 'rate-82'],
+);
+console.log('Проверено 75 строк прайса, 6 диапазонов FBS, соседние пороги, хранение и доставка');

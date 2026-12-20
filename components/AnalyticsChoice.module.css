@@ -1,36 +1,100 @@
-.settings {
+.settings,
+.panel a {
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
   justify-self: start;
 }
 .panel {
-  font-size: 16px;
-  font-weight: 400;
-  padding: clamp(18px, 4vw, 32px);
+  position: sticky;
+  z-index: 18;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(420px, calc(100% - 28px));
+  padding: 12px 16px;
+  margin: 16px auto 16px max(14px, env(safe-area-inset-left));
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 26px #0002;
+  overflow-wrap: anywhere;
+  max-height: 60dvh;
+  overflow: auto;
 }
 .panel h2 {
-  font-size: var(--sub);
-  margin-bottom: var(--s2);
+  font-size: 18px;
+  margin: 0 40px 4px 0;
+  letter-spacing: -0.02em;
 }
-.links, .actions {
+.actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2);
-}
-.links {
-  margin-block: var(--s3);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  gap: 8px;
+  margin-top: 8px;
 }
 .actions button {
-  flex: 1 1 190px;
-  padding-inline: var(--s1);
+  flex: 1 1 110px;
+  min-height: 44px;
+  background: var(--page);
+  border: 1px solid #999;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 6px;
+}
+.actions button:hover,
+.actions button:focus-visible {
+  border-color: var(--orange);
+}
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 23px;
+  width: 44px;
+  height: 44px;
+}
+.panel[data-inline='true'],
+body:has(main :is(input, textarea, select, button):focus, nav.open) .panel {
+  position: relative;
+  bottom: auto;
+  max-height: none;
+}
+@media (max-height: 430px) {
+  .panel {
+    max-height: 48dvh;
+  }
+}
+@media (max-width: 560px) {
+  .panel {
+    padding: 12px;
+  }
 }
 
-.links a {
-  color: var(--ink);
-  text-underline-offset: 4px;
+@media (min-width: 860px) and (max-height: 710px) {
+  .panel {
+    margin-left: auto;
+    margin-right: 74px;
+  }
 }
-.links a:is(:hover, :focus-visible) {
-  text-decoration: underline 2px var(--orange);
+@media (max-width: 560px) and (max-height: 680px) {
+  .panel {
+    padding: 10px;
+    line-height: 1.28;
+  }
+  .panel h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) and (max-height: 610px) {
+  .panel h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .panel p {
+    margin-right: 22px;
+  }
 }

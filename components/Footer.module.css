@@ -22,7 +22,7 @@
 .main h3 {
   font-size: var(--body);
   letter-spacing: -0.02em;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   margin-bottom: var(--s1);
 }
 .main p,
@@ -40,7 +40,7 @@
 }
 .phone {
   font-size: var(--sub);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.03em;
   line-height: 1.1;
   white-space: nowrap;
@@ -103,3 +103,18 @@
     grid-template-columns: 1fr;
   }
 }
+.top {
+  position: fixed;
+  inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto;
+  z-index: 15;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: white;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+.top:hover { background: var(--orange); color: var(--ink); }
+.top:focus-visible { outline-color: var(--orange); }

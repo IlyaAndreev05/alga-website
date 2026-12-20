@@ -11,7 +11,7 @@ function find(slug: string) {
 }
 export async function generateMetadata({ params }: Props) {
   const p = find((await params).slug);
-  return { title: p.title + ' | ' + copy.title, description: p.lead };
+  return { title: p.title + ' | ' + copy.title, description: p.lead, alternates:{canonical: '/blog/'+p.slug+'/'} };
 }
 export default async function Article({ params }: Props) {
   const p = find((await params).slug);
@@ -94,7 +94,7 @@ export default async function Article({ params }: Props) {
               ))}
             </section>
           )}
-          <Link href="/calculator" className="btn hot">
+          <Link href="/calculator" data-cta="calculate" className="btn hot">
             {copy.action}
           </Link>
         </div>

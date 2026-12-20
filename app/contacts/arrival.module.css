@@ -16,6 +16,7 @@
   position: relative;
   display: flex;
   align-items: flex-end;
+  gap: var(--s1);
   justify-content: center;
   height: clamp(320px, 32vw, 500px);
   border-radius: var(--radius);
@@ -38,7 +39,7 @@
   height: 100%;
   border: 0;
 }
-.map button {
+.map a {
   position: relative;
   margin-bottom: var(--s6);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 20%, transparent);
@@ -47,7 +48,7 @@
   color: var(--muted);
   margin-top: var(--s2);
 }
-.grid a {
+.grid a:not(:global(.btn)) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -71,7 +72,7 @@
   padding-inline: var(--s2);
   border-radius: 100px;
   font-size: var(--small);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 .options button:hover {
   background: var(--milk);
@@ -131,4 +132,9 @@
     transform: translateY(6px);
     opacity: 0.5;
   }
+}
+
+@media(max-width:500px){
+  .grid :global(.btn) {padding-inline: 14px; font-size: 15px}
+  .options button {padding-inline: 10px}
 }

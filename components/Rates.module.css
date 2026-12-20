@@ -11,7 +11,7 @@
 }
 .prices summary {
   font-size: var(--sub);
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.03em;
 }
 .prices summary::marker {
@@ -29,7 +29,7 @@
   background: var(--milk);
 }
 .prices b {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
   flex: none;
 }

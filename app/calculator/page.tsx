@@ -1,3 +1,4 @@
+import S07 from '@/sections/S07';
 import { Suspense } from 'react';
 import QueryCalculator from './QueryCalculator';
 import { Calculator } from '@/sections/S08';
@@ -11,8 +12,11 @@ export const metadata = {
 
 export default function CalculatorPage() {
   return (
-    <Suspense fallback={<Calculator standalone />}>
-      <QueryCalculator />
-    </Suspense>
+    <>
+      <Suspense fallback={<Calculator standalone />}>
+        <QueryCalculator />
+      </Suspense>
+      <S07 />
+    </>
   );
 }

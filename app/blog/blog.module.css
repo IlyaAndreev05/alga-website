@@ -150,3 +150,19 @@
     margin-block: var(--s4);
   }
 }
+.stories {margin-block: var(--s4)}
+.stories > div {display:flex; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s2)}
+.stories > div button {display:flex; align-items:center; gap:10px; font-size:var(--small)}
+.stories > div img {width:64px; height:64px; border-radius:50%; object-fit:cover; background:var(--orange); padding:3px}
+.stories > div button:hover img {background:var(--ink)}
+.stories dialog {width:min(420px,94vw);padding:0; max-height:92dvh}
+.stories dialog img {display:block; width:100%;height:34dvh;object-fit:cover;background:var(--orange)}
+.stories dialog div {padding:var(--s3);font-size:16px}
+.stories dialog h3 {margin-block:var(--s1) var(--s2)}
+.stories .close {position:absolute;right:var(--s2);top:var(--s2);background:white; border-radius:50%; display:grid;place-items:center; width:44px;height:44px}
+.stories dialog .pager {display:flex;justify-content:space-between;gap:8px;padding-top:0}
+.pager button {padding-inline:16px}
+@media(max-width:640px){
+ .stories > div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+ .stories > div button {flex-direction:column}
+}

@@ -21,7 +21,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
   font-size: var(--small);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   min-height: 36px;
 }
 .grid {
@@ -147,47 +147,37 @@
 .modes button {
   background: var(--milk);
   padding: 10px var(--s2);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   border-radius: 28px;
-  min-height: 44px;
+  min-height: 56px;
 }
 .entry input:not([type='checkbox']),
 .entry select,
 .entry textarea {
   width: 100%;
   min-width: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  min-height: 44px;
+  padding: 0 14px;
+  font-weight: var(--weight-regular);
+  border-radius: 10px;
+  min-height: 56px;
   font-size: 16px;
 }
 .entry input[type='checkbox'] {
   flex-shrink: 0;
-  accent-color: var(--ink);
+  accent-color: var(--orange);
   width: 19px;
   height: 19px;
   margin: 0;
 }
 .entry label {
-  font-weight: 560;
+  font-weight: var(--weight-semibold);
 }
 .columns label,
-.adjust label,
-.prompt {
+.adjust label {
   display: flex;
   gap: var(--s1);
   flex-direction: column;
   justify-content: space-between;
-}
-.prompt :global(.btn) {
-  align-self: flex-start;
-}
-.prompt button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-.entry textarea {
-  resize: vertical;
 }
 .tools,
 .row,
@@ -208,7 +198,7 @@
 }
 .filters svg {
   position: absolute;
-  top: 15px;
+  top: 20px;
   left: 12px;
   pointer-events: none;
 }
@@ -221,7 +211,7 @@
 }
 .option[data-active='true'] {
   background: var(--milk);
-  border-radius: 12px;
+  border-radius: 10px;
   padding-bottom: 12px;
   border: 0;
   margin-block: 4px;
@@ -236,7 +226,7 @@
 .line b,
 .bands strong,
 .compact b {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 .option > label b {
   margin-left: auto;
@@ -255,7 +245,7 @@
   font-size: var(--small);
 }
 .adjust input::placeholder {
-  color: var(--ink);
+  color: #737373;
   opacity: 1;
 }
 .bands {
@@ -310,7 +300,7 @@
 .save {
   justify-content: center;
   min-height: 36px;
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
 }
 .receipt .code {
   margin-block: 0;
@@ -441,3 +431,47 @@
     font-size: var(--sub);
   }
 }
+.entry em {
+  color: #b32014;
+  font-style: normal;
+}
+.entry .columns,
+.entry .adjust {
+  gap: 20px;
+}
+.entry .columns label,
+.entry .adjust label {
+  gap: 8px;
+  min-width: 0;
+}
+.entry .adjust label {
+  display: flex;
+  align-items: stretch;
+}
+.errors {
+  display: grid;
+  gap: 8px;
+  color: #a21c15;
+}
+.errors button {
+  text-decoration: underline;
+  text-align: left;
+  min-height: 32px;
+}
+.request {
+  margin-top: 32px;
+}
+@media (max-width: 540px) {
+  .entry .adjust {
+    gap: 8px;
+  }
+  .entry .adjust label {
+    min-width: 0;
+  }
+}
+
+.total strong,
+.compact b {
+  font-weight: var(--weight-bold);
+}
+
