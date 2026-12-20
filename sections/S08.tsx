@@ -22,7 +22,7 @@ import s from './S08.module.css';
 
 const t = {
   title: 'Калькулятор фулфилмента',
-  intro: 'Выберите работы из прайса или опишите поставку своими словами.',
+  intro: 'Выберите работы из прайса и укажите объём партии.',
   priceList: 'Полный прайс-лист',
   source: 'Скачать тарифы в CSV',
   mode: 'Схема отгрузки',
@@ -245,7 +245,7 @@ export function Calculator({
           </a>
         </div>
         <div className={s.grid}>
-          <div className={s.entry}>
+          <div className={s.entry} style={textMode ? { gridColumn: "1 / -1" } : undefined}>
             <div className={s.modes} role="group" aria-label={t.descMode}>
               {[false, true].map((m) => (
                 <button key={String(m)} aria-pressed={m === textMode} onClick={() => setTextMode(m)}>
@@ -255,22 +255,27 @@ export function Calculator({
             </div>
             {compared && !textMode && <p role="status">{t.comparison}</p>}
             {textMode && (
-              <div className={s.prompt}>
-                <label htmlFor="s08-text">{t.description}</label>
-                <textarea
-                  id="s08-text"
-                  rows={4}
-                  placeholder={t.prompt}
-                  value={draft}
-                  maxLength={500}
-                  onChange={(e) => setDraft(e.target.value)}
-                />
-                <button type="button" className="btn" disabled={!draft.trim()} onClick={analyze}>
-                  {t.parse}
-                  <ArrowDownRight aria-hidden size={18} />
-                </button>
-                {!error && <p role="status">{t.check}</p>}
-              </div>
+              <section className="development-preview">
+                <div inert>
+                  <div className={s.prompt}>
+                    <label htmlFor="s08-text">{t.description}</label>
+                    <textarea
+                      id="s08-text"
+                      rows={4}
+                      placeholder={t.prompt}
+                      value={draft}
+                      maxLength={500}
+                      onChange={(e) => setDraft(e.target.value)}
+                    />
+                    <button type="button" className="btn" disabled={!draft.trim()} onClick={analyze}>
+                      {t.parse}
+                      <ArrowDownRight aria-hidden size={18} />
+                    </button>
+                    {!error && <p role="status">{t.check}</p>}
+                  </div>
+                </div>
+                <strong role="status">В разработке</strong>
+              </section>
             )}
             {!textMode && (
               <>
@@ -481,67 +486,71 @@ export function Calculator({
               </>
             )}
           </div>
-          <button className={s.compact} onClick={() => receipt.current?.scrollIntoView({ block: 'start' })}>
-            {t.back} <b>{error ? (textMode ? '' : t.no) : money(result.total)}</b> ↓
-          </button>
-          <aside ref={receipt} className={s.receipt} aria-label={t.sum}>
-            <div className={s.row}>
-              <h3>
-                {t.sum}{!pending && ' · ' + mode}
-              </h3>
-              <ReceiptText size={30} aria-hidden />
-            </div>
-            {error ? (
-              <p role={pending ? 'status' : 'alert'}>{error}</p>
-            ) : (
-              <>
-                <div className={s.lines}>
-                  {result.lines.map((l, i) => (
-                    <div className={s.line} key={l.label + l.detail}>
-                      <span>
-                        {l.label}
-                        <small>{l.detail}</small>
-                      </span>
-                      <b>{money(l.amount)}</b>
-                      {!textMode && mode === 'FBO' && i < chosen.length && (
-                        <button aria-label={'Убрать ' + l.label} onClick={() => change(chosen[i])}>
-                          <X size={15} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
+          {!textMode && (
+            <>
+              <button className={s.compact} onClick={() => receipt.current?.scrollIntoView({ block: 'start' })}>
+                {t.back} <b>{error ? (textMode ? '' : t.no) : money(result.total)}</b> ↓
+              </button>
+              <aside ref={receipt} className={s.receipt} aria-label={t.sum}>
                 <div className={s.row}>
-                  <span>{t.unit}</span>
-                  <b>{money(result.perItem)}</b>
+                  <h3>
+                    {t.sum}{!pending && ' · ' + mode}
+                  </h3>
+                  <ReceiptText size={30} aria-hidden />
                 </div>
-                <div aria-live="polite" className={s.total}>
-                  {t.total}
-                  <strong>
-                    <Amount amount={result.total} />
-                  </strong>
-                </div>
-                {notes.map((note) => (
-                  <p className="small" key={note}>
-                    {note}
-                  </p>
-                ))}
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => window.dispatchEvent(new CustomEvent('alga:request', { detail: taskText }))}
-                >
-                  {t.copy}
-                </button>
-                <button type="button" className={s.save} onClick={download}>
-                  <Download aria-hidden size={18} />
-                  {t.save}
-                </button>
-                <small>{t.estimate}</small>
-              </>
-            )}
-            <div aria-hidden className={s.code} />
-          </aside>
+                {error ? (
+                  <p role={pending ? 'status' : 'alert'}>{error}</p>
+                ) : (
+                  <>
+                    <div className={s.lines}>
+                      {result.lines.map((l, i) => (
+                        <div className={s.line} key={l.label + l.detail}>
+                          <span>
+                            {l.label}
+                            <small>{l.detail}</small>
+                          </span>
+                          <b>{money(l.amount)}</b>
+                          {!textMode && mode === 'FBO' && i < chosen.length && (
+                            <button aria-label={'Убрать ' + l.label} onClick={() => change(chosen[i])}>
+                              <X size={15} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div className={s.row}>
+                      <span>{t.unit}</span>
+                      <b>{money(result.perItem)}</b>
+                    </div>
+                    <div aria-live="polite" className={s.total}>
+                      {t.total}
+                      <strong>
+                        <Amount amount={result.total} />
+                      </strong>
+                    </div>
+                    {notes.map((note) => (
+                      <p className="small" key={note}>
+                        {note}
+                      </p>
+                    ))}
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => window.dispatchEvent(new CustomEvent('alga:request', { detail: taskText }))}
+                    >
+                      {t.copy}
+                    </button>
+                    <button type="button" className={s.save} onClick={download}>
+                      <Download aria-hidden size={18} />
+                      {t.save}
+                    </button>
+                    <small>{t.estimate}</small>
+                  </>
+                )}
+                <div aria-hidden className={s.code} />
+              </aside>
+            </>
+          )}
         </div>
       </div>
     </section>

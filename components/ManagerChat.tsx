@@ -33,7 +33,6 @@ export function ManagerChat() {
   function open() {
     setStatus('');
     panel.current?.showModal();
-    if (matchMedia('(pointer: fine)').matches) field.current?.focus();
   }
 
   useEffect(() => {
@@ -87,39 +86,44 @@ export function ManagerChat() {
           <h3 id="manager-title">{copy.title}</h3>
           <button aria-label={copy.close} onClick={() => panel.current?.close()}><X aria-hidden /></button>
         </div>
-        <p className={styles.bubble} id="manager-greeting">{copy.greeting}</p>
-        <div className={styles.replies}>
-          {copy.replies.map(([label, message]) => (
-            <button
-              key={label}
-              onClick={() => {
-                setDraft((text) => text.trim() ? text + '\n' + message : message);
+        <section className="development-preview">
+          <div inert>
+            <p className={styles.bubble} id="manager-greeting">{copy.greeting}</p>
+            <div className={styles.replies}>
+              {copy.replies.map(([label, message]) => (
+                <button
+                  key={label}
+                  onClick={() => {
+                    setDraft((text) => text.trim() ? text + '\n' + message : message);
+                    setStatus('');
+                    field.current?.focus();
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <textarea
+              ref={field}
+              rows={3}
+              aria-label={copy.label}
+              aria-describedby="manager-greeting manager-hint"
+              placeholder={copy.example}
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value);
                 setStatus('');
-                field.current?.focus();
               }}
-            >
-              {label}
+            />
+            <button className="btn hot" disabled={!draft.trim()} onClick={copyDraft}>
+              <Copy size={18} aria-hidden />
+              {copy.action}
             </button>
-          ))}
-        </div>
-        <textarea
-          ref={field}
-          rows={3}
-          aria-label={copy.label}
-          aria-describedby="manager-greeting manager-hint"
-          placeholder={copy.example}
-          value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            setStatus('');
-          }}
-        />
-        <button className="btn hot" disabled={!draft.trim()} onClick={copyDraft}>
-          <Copy size={18} aria-hidden />
-          {copy.action}
-        </button>
-        <p id="manager-hint">{copy.hint}</p>
-        <p role="status">{status}</p>
+            <p id="manager-hint">{copy.hint}</p>
+            <p role="status">{status}</p>
+          </div>
+          <strong role="status">В разработке</strong>
+        </section>
       </dialog>
     </>
   );
