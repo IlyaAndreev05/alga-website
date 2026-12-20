@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "check": "tsc --noEmit",
-    "build:static": "node scripts/static.mjs"
+    "build:static": "node scripts/static.mjs",
+    "verify": "npm run check && node scripts/validate.mjs && node tests/tariffs.mjs && npm run build:static"
   },
   "dependencies": {
     "lucide-react": "1.94.0",
