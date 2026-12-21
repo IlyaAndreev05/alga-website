@@ -1,66 +1,55 @@
 import assert from 'node:assert/strict';
-import { parseTask, quote, rates } from '../lib/quote.ts';
-const input = {
-  qty: '300',
-  mode: 'FBO',
-  selection: { 44: {}, 16: {} },
-  volume: '1',
-  days: '0',
-  discount: 0,
-  bySize: false,
-  size: 40,
-};
-const run = (args) => quote({ ...input, ...args });
-assert.equal(run({}).total, 5100);
-assert.equal(run({ selection: { 44: {}, 16: {}, 82: { count: '2' } } }).total, 6700);
-assert.equal(run({ selection: { 15: { factor: 0.7 }, 16: {}, 79: { count: '3' } } }).total, 6000);
-assert.equal(run({ selection: { 5: { count: '1,5' } } }).total, 90);
-assert.equal(rates.length, 75);
-for (const r of rates) {
-  const fbs = r.id >= 39 && r.id <= 41;
-  const val = run({
-    qty: '1',
-    mode: fbs ? 'FBS' : 'FBO',
-    bySize: fbs,
-    size: r.id,
-    selection: { [r.id]: {} },
-  });
-  assert.equal(val.total, Number((r.price * (r.factor ?? 1)).toFixed(2)), r.name);
+import {site} from '../config/site.ts';
+import {tariffs} from '../config/tariffs.ts';
+import {eventIds} from '../config/events.ts';
+import {analytics} from '../config/analytics.ts';
+import {calculate,compareCosts,estimateText} from '../lib/calculation.ts';
+import {navigation} from '../config/navigation.ts';
+
+assert.equal(new Set(eventIds).size,23);
+assert.ok(eventIds.includes('lead_success'));
+assert.ok(!analytics.webvisor || analytics.enabled);
+assert.ok(!Object.values(site.actions).some(Boolean),'Не подключён обработчик или не согласованы условия');
+assert.match(site.phoneHref,/^tel:\+7\d{10}$/);
+assert.match(site.email,/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+assert.ok(site.offer.every(s=>s.trim()) && site.brand && site.address && site.hours);
+for (const url of [site.maps,site.twoGis,site.account]) assert.equal(new URL(url).protocol,'https:');
+for (const domain of site.domains) assert.equal(new URL('https://'+domain).hostname,domain);
+const expected = Array.from({length:32},(_,i)=>'S'+String(i+1).padStart(2,'0')).filter(id=>!['S26','S27','S28','S29'].includes(id));
+assert.deepEqual([...site.order].sort(),expected);
+assert.equal(site.order[0],'S01');
+for (const [label,path] of [...navigation.nav,...navigation.serviceLinks,...navigation.companyLinks]) {
+  assert.ok(label && /^\/(?:#s\d\d|[a-z-]+)$/.test(path),path);
+  if(path.includes('#'))assert.ok(site.order.includes(path.slice(2).toUpperCase()));
 }
-for (const [volume, expected] of [
-  ['0,5', 20],
-  ['0.5001', 30],
-  ['1', 30],
-  ['1.01', 40],
-  ['5', 40],
-  ['5,1', 50],
-  ['15', 50],
-  ['15.01', 100],
-  ['30', 100],
-  ['30.5', 250],
-  ['100', 250],
-]) {
-  const r = run({ mode: 'FBS', volume });
-  assert.equal(r.perItem, expected);
+assert.equal(new Set(tariffs.operations.map(r=>r.id)).size,75);
+assert.equal(tariffs.operations.length,75);
+const known = n => Number.isFinite(n) && n>0;
+for(const r of tariffs.operations)assert.ok(r.name && r.unit && r.description && r.group && /^PR9-XLSX-\d+$/.test(r.id) && (r.price===null||known(r.price)));
+if(tariffs.tiers.length){
+  assert.deepEqual(tariffs.tiers.map(t=>t.max),[.5,1,5,15,30,100]);
+  assert.ok(tariffs.tiers.every(t=>known(t.price)));
 }
-for (const volume of ['101', '0', '-1', '1e2', '0,00001', 'x', ''])
-  assert.ok(run({ mode: 'FBS', volume }).error);
-assert.equal(run({ mode: 'FBS', volume: '0,5', days: '10', discount: 5 }).total, 5790);
-assert.equal(run({ mode: 'FBS', volume: '0,5', qty: '10001' }).total, 200020);
-assert.equal(run({ mode: 'FBS', bySize: true, size: 39 }).perItem, 17.5);
-for (const qty of ['', '-1', '1.2', '1000000', 'abc', '0']) assert.ok(run({ qty }).error);
-assert.ok(run({ selection: {} }).error);
-assert.ok(run({ selection: { 81: { count: '15' } } }).error);
-assert.equal(run({ ...parseTask('Упаковать 300 футболок для Ozon и наклеить этикетки') }).total, 5100);
-assert.equal(run({ ...parseTask('FBS 200 шт 0,5 л 10 суток') }).total, 4060);
-assert.equal(run({ ...parseTask('Упаковать 300 носков без маркировки') }).total, 3900);
-assert.equal(run({ ...parseTask('FBS 500 шт 700 мл 10 суток') }).total, 15210);
-assert.equal(parseTask('FBS 10 л на 5 дней').qty, '');
-assert.equal(parseTask('FBS 100 штук на 5 дней').volume, '');
-assert.equal(parseTask('Принять контейнеры, 200 шт.').selection[15] !== undefined, true);
-assert.equal(parseTask('FBS 50 шт. 20×10×5 см').volume, '1');
-assert.equal(parseTask('FBS 50 шт. 200 x 100 x 50 мм').volume, '1');
-assert.equal(parseTask('FBS 50 шт. 20×10×5').volume, '');
-assert.equal(parseTask('FBS 50 шт. 20×10×5 см и 22×10×5 см').volume, '');
-assert.equal(run({ ...parseTask('FBS 50 шт. 20×10×5 см на 5 дней') }).total, 1515);
-console.log('75 позиций, 6 диапазонов FBS, логистика, хранение и скидки проверены');
+assert.ok(tariffs.storage===null||known(tariffs.storage));
+const input={scheme:'FBS',quantity:'100',weekly:'1000',length:'20',width:'10',height:'5',stock:'100',days:'2',operations:{},incoming:'1'};
+// Synthetic rates only. Never copied into the public calculation.
+const fake = {tiers:[.5,1,5,15,30,100].map((max,i)=>({max,id:String(i),price:i+1})),storage:0.1,operations:[]};
+for(const [i,tier] of fake.tiers.entries()){
+  for(const delta of [-.001,0,.001]){
+    const result=calculate({...input,length:'10',width:'100',height:String(tier.max+delta)},fake);
+    assert.equal(result.lines[0].rate,fake.tiers[i+Number(delta>0)]?.price??null);
+  }
+}
+for(const weekly of [99,100,101,499,500,501,999,1000,1001,2999,3000,3001,3002,5999,6000,6001,6002,9999,10000,10001,10002]){
+  assert.equal(calculate({...input,weekly:String(weekly)},fake).total,220);
+}
+for(const qty of ['', '-1','1e2','1.2','x','0'])assert.equal(calculate({...input,quantity:qty},fake).valid,false);
+for(const op of tariffs.operations){
+  const row=calculate({...input,scheme:'FBO',operations:{[op.id]:'2'}},tariffs);
+  assert.equal(row.total,op.price===null?null:op.price*2);
+  assert.ok(estimateText({...input,scheme:'FBO'},row).includes(op.name));
+}
+const costs={rent:'50000',payroll:'',equipment:'',materials:'',other:'',fulfillment:'42000',extra:''};
+assert.equal(compareCosts(costs).own-compareCosts(costs).outsource,8000);
+assert.equal(compareCosts({...costs,extra:'-1'}).outsource,null);
+console.log('Config, 75 operations, tier boundaries, weekly volumes, comparison OK');

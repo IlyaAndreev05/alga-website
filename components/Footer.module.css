@@ -18,16 +18,18 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--s1);
+  min-width: 0;
 }
 .main h3 {
   font-size: var(--body);
   letter-spacing: -0.02em;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   margin-bottom: var(--s1);
 }
 .main p,
 .main nav a,
-.legal {
+.legal,
+.domains {
   color: var(--caption);
 }
 .main nav a,
@@ -38,9 +40,12 @@
 .identity :global(.btn) {
   margin-top: var(--s2);
 }
+.contacts a {
+  overflow-wrap: anywhere;
+}
 .phone {
   font-size: var(--sub);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.03em;
   line-height: 1.1;
   white-space: nowrap;
@@ -54,6 +59,22 @@
 .account svg {
   color: var(--orange);
 }
+.domains,
+.domains ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+}
+.domains {
+  margin-top: var(--s4);
+  overflow-wrap: anywhere;
+}
+.domains ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
 .legal {
   display: flex;
   flex-wrap: wrap;
@@ -62,10 +83,34 @@
   margin-top: var(--s4);
   border-top: 1px solid color-mix(in srgb, var(--ink) 75%, var(--paper));
 }
-:is(.main a, .legal > a):where(:hover, :focus-visible):not(:global(.btn), :global(.logo)) {
+.main a:where(:hover, :focus-visible):not(:global(.btn), :global(.logo)),
+.legal > a:where(:hover, :focus-visible) {
   color: var(--paper);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.top {
+  position: fixed;
+  z-index: 15;
+  right: max(var(--s2), env(safe-area-inset-right));
+  bottom: calc(var(--s2) + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.top:hover {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.top:focus-visible {
+  outline-color: var(--orange);
 }
 @media (max-width: 1000px) {
   .main {
@@ -78,7 +123,7 @@
 }
 @media (max-width: 610px) {
   .footer .content {
-    padding-block: var(--s4);
+    padding-block: var(--s4) calc(var(--s8) + var(--s2) + env(safe-area-inset-bottom));
   }
   .main {
     gap: var(--s3) var(--s2);

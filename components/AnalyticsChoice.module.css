@@ -1,36 +1,123 @@
-.settings {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  justify-self: start;
-}
-.panel {
-  font-size: 16px;
-  font-weight: 400;
-  padding: clamp(18px, 4vw, 32px);
-}
-.panel h2 {
-  font-size: var(--sub);
-  margin-bottom: var(--s2);
-}
-.links, .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-}
-.links {
-  margin-block: var(--s3);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.actions button {
-  flex: 1 1 190px;
-  padding-inline: var(--s1);
+.root {
+  display: inline-block;
+  max-inline-size: 100%;
+  text-align: start;
+  font: inherit;
 }
 
-.links a {
-  color: var(--ink);
-  text-underline-offset: 4px;
+.settings, .close, .actions button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
 }
-.links a:is(:hover, :focus-visible) {
-  text-decoration: underline 2px var(--orange);
+
+.settings, .close, .details {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  text-decoration-thickness: 1px;
+}
+
+.root :is(a, button):focus-visible, .panel:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.panel {
+  --notice-gap: max(12px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 80;
+  inset-inline-start: var(--notice-gap);
+  inset-block-end: calc(max(12px, env(safe-area-inset-bottom)) + var(--notice-lift, 0px));
+  inline-size: min(420px, calc(100vw - var(--notice-gap) - max(12px, env(safe-area-inset-right))));
+  max-block-size: calc(100vh - 24px);
+  max-block-size: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line, #d2d7d4);
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 20px);
+  color: var(--ink, #17241f);
+  background: var(--paper, #fff);
+  box-shadow: 0 6px 32px rgb(0 0 0 / 14%);
+  font-size: 1rem;
+  font-weight: var(--weight-regular);
+  line-height: 1.45;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.panel .heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+
+.panel h2 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: var(--weight-semibold);
+}
+
+.panel p {
+  margin: 8px 0;
+  font: inherit;
+  color: inherit;
+}
+
+.panel .details, .panel .close {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  color: inherit;
+  font-size: .9375rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+
+.actions button {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+
+.actions button:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.manual {
+  z-index: 81;
+}
+
+@media (max-width: 760px) {
+  .automatic {
+    inset-block-end: calc(max(12px, env(safe-area-inset-bottom)) + var(--notice-lift, 0px) + var(--mobile-nav-height, 0px));
+    max-block-size: min(65dvh, calc(100dvh - 24px - var(--mobile-nav-height, 0px) - env(safe-area-inset-bottom)));
+  }
+}
+
+@media (max-height: 480px) {
+  .automatic {
+    max-block-size: 52dvh;
+  }
 }

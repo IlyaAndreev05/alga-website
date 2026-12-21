@@ -112,7 +112,7 @@
   );
 }
 .label label {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 .label input {
   display: block;
@@ -246,7 +246,7 @@
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   }
   .label strong {
-    font-weight: 740;
+    font-weight: var(--weight-bold);
   }
   .label strong::after {
     width: 16%;
@@ -413,7 +413,7 @@
   align-items: end;
   gap: var(--s1);
   font-size: var(--small);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   z-index: 1;
 }
 .contact strong,
@@ -439,7 +439,7 @@
   padding: var(--s1);
   min-height: 44px;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 .contact input::placeholder {
   color: color-mix(in srgb, var(--ink) 70%, transparent);
@@ -546,5 +546,9 @@
 .stage {
   --field-surface: var(--paper);
   --field-edge: rgb(41 41 41 / 38%);
-  --field-shadow: inset 0 2px 4px rgb(0 0 0 / 9%), 0 1px 3px rgb(0 0 0 / 10%);
+  --field-shadow: none;
 }
+
+.scope {position:relative;margin:0;padding:16px 5%;font-size:16px;color:var(--ink);background:var(--page);text-align:center}
+.contact :global(.direct-contact){color:var(--ink);background:white;border-radius:16px;padding:clamp(10px,1.3vw,20px);text-align:center;justify-items:center;gap:6px}
+.contact :global(.direct-contact .btn){width:100%;padding-inline:6px;min-height:44px;font-size:clamp(15px,1.3vw,20px)}

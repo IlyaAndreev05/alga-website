@@ -1,41 +1,9 @@
 'use client';
+import { copy, stops } from '@/config/content/S10';
 
-import { publicPath } from '@/lib/paths';
 import Image from 'next/image';
 import { useState } from 'react';
 import styles from './S10.module.css';
-
-const copy = {
-  title: 'Что происходит после того, как вы доверили нам товар?',
-  subject: 'Путь одной коробки',
-  intro:
-    'Она уже у ворот. Дальше её примут, сверят товар, упакуют и подготовят к отгрузке. На каком шаге хотите задержаться?',
-  action: 'Изучить нужный этап',
-};
-
-const stops = [
-  {
-    label: 'Приёмка',
-    detail:
-      'Кладовщик пересчитывает товар и сверяет артикулы с вашей заявкой. Если в коробке чего-то не хватает, вы узнаете об этом до упаковки.',
-    photo: publicPath('/images/carry.webp'),
-    position: '50% 43%',
-  },
-  {
-    label: 'Упаковка',
-    detail:
-      'Упаковщик сверяет артикул на товаре с этикеткой, подбирает защиту и закрывает коробку. Штрихкод остаётся снаружи, чтобы его можно было считать.',
-    photo: publicPath('/images/packing.webp'),
-    position: '80% 50%',
-  },
-  {
-    label: 'Отгрузка',
-    detail:
-      'Кладовщик сверяет адрес склада и количество коробок с заявкой на поставку. После проверки партию передают водителю.',
-    photo: publicPath('/images/dock.webp'),
-    position: '80% 50%',
-  },
-];
 
 export default function S10() {
   const [index, select] = useState(0);

@@ -1,46 +1,7 @@
-.prices {
-  max-width: 980px;
-}
-.prices p {
-  margin-block: var(--s3);
-  max-width: 64ch;
-}
-.prices details {
-  border-top: 1px solid var(--line);
-  padding-block: var(--s2);
-}
-.prices summary {
-  font-size: var(--sub);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-.prices summary::marker {
-  color: var(--orange);
-}
-.prices details div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--s3);
-  padding: var(--s2);
-  font-size: var(--body);
-}
-.prices details div:nth-child(even) {
-  background: var(--milk);
-}
-.prices b {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  flex: none;
-}
-.prices a {
-  margin-top: var(--s3);
-}
-@media (max-width: 500px) {
-  .prices details div {
-    flex-wrap: wrap;
-    font-size: var(--small);
-    gap: var(--s1);
-    padding: var(--s1);
-  }
-}
+.prices {padding-block:48px;overflow-wrap:anywhere}
+.prices p {max-width:65ch;margin:18px 0}
+.prices h3 {margin:36px 0 12px}
+.line {display:grid;grid-template-columns: minmax(0,1fr) 18% 24%;align-items:center;gap:12px;padding:16px;border-top:1px solid var(--line);scroll-margin-top:110px}
+.line a {text-decoration:underline;text-underline-offset:4px}
+.line:target {outline:2px solid var(--orange);outline-offset:-2px}
+@media(max-width:600px){.line{grid-template-columns:1fr 1fr}.line div{grid-column:1/-1}.line b{text-align:right}}

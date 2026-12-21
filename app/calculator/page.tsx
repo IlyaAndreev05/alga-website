@@ -1,13 +1,7 @@
+import { metadata } from '@/config/content/page';
 import { Suspense } from 'react';
 import QueryCalculator from './QueryCalculator';
 import { Calculator } from '@/sections/S08';
-
-export const metadata = {
-  title: 'Калькулятор фулфилмента в Казани',
-  description:
-    'Рассчитайте стоимость фулфилмента в Казани по тарифам FBO и FBS. Выберите объём, упаковку и доставку.',
-  alternates: { canonical: '/calculator' },
-};
 
 export default function CalculatorPage() {
   return (
@@ -16,3 +10,5 @@ export default function CalculatorPage() {
     </Suspense>
   );
 }
+
+export { metadata };

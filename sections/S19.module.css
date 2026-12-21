@@ -26,7 +26,7 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--s2);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 .row input,
 .row b {
@@ -89,7 +89,7 @@
   flex-wrap: wrap;
   gap: var(--s2);
   font-size: var(--small);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 .totals span:before {
   content: '';

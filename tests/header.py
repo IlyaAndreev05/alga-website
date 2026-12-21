@@ -4,11 +4,11 @@ import sys
 
 out = Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
-base = 'http://127.0.0.1:' + sys.argv[1]
+base = sys.argv[1].rstrip('/')
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(executable_path=__import__('shutil').which('google-chrome'))
     page = browser.new_page()
-    page.goto(base + '/preview/trial/', wait_until='networkidle')
+    page.goto(base + '/', wait_until='networkidle')
     page.evaluate('document.fonts.ready')
     tree = page.locator('.mast button[aria-pressed]')
     bulbs = page.locator('.festoon[data-lit=true] i')

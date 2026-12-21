@@ -31,7 +31,7 @@
 .ticket p {
   border-top: 2px dashed var(--line);
   padding-top: var(--s3);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-wrap: balance;
 }
 .top {
@@ -39,7 +39,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s2);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   text-transform: uppercase;
   font-size: var(--small);
 }
@@ -55,7 +55,7 @@
   align-items: center;
   text-align: center;
   margin-block: var(--s4);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .route span {
   display: grid;

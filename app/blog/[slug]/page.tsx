@@ -77,7 +77,7 @@ export default async function Article({ params }: Props) {
               <h2 className="lead">{copy.checklist}</h2>
               {p.checks.map((item) => (
                 <label key={item}>
-                  <input type="checkbox" />
+                  <input className="ym-disable-keys" type="checkbox" />
                   {item}
                 </label>
               ))}

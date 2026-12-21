@@ -1,14 +1,8 @@
+import { tariffs } from '@/config/tariffs';
+import { title, services, catalogLabel } from '@/config/content/S02';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import s from './S02.module.css';
-
-const title = 'Что мы можем взять на себя?';
-const services = [
-  { href: '/fbo', name: 'FBO', task: 'Подготовить партию для склада маркетплейса', art: Pallet },
-  { href: '/fbs', name: 'FBS', task: 'Собрать отдельные заказы', art: Parcel },
-  { href: '/storage', name: 'Хранение', task: 'Разместить товар на складе и вести учёт остатков', art: Rack },
-  { href: '/packing', name: 'Упаковка', task: 'Только упаковать товар', art: Film },
-];
 
 function Box() {
   return (
@@ -125,14 +119,16 @@ function Film() {
   );
 }
 
+const artwork = {Pallet, Parcel, Rack, Film};
+
 export default function S02() {
   return (
     <section id="s02" className={`section ${s.services}`} aria-labelledby="services-title">
       <div className="wrap">
         <h2 id="services-title">{title}</h2>
         <div className={s.options}>
-          {services.map(({ href, name, task, art: Art }) => (
-            <Link className={s.option} href={href} key={href}>
+          {services.map(({ href, name, task, art }) => (
+            <Link className={s.option} data-goal="service_select" data-service={href.slice(1)} href={href} key={href}>
               <svg className={s.art} viewBox="0 0 300 230" aria-hidden="true">
                 <ellipse
                   cx="150"
@@ -144,7 +140,7 @@ export default function S02() {
                   style={{ filter: 'blur(6px)' }}
                 />
                 <g className={s.item}>
-                  <Art />
+                  {artwork[art]()}
                 </g>
               </svg>
               <div className={s.caption}>
@@ -157,6 +153,13 @@ export default function S02() {
             </Link>
           ))}
         </div>
+        <details className={s.directory}>
+          <summary>{catalogLabel}</summary>
+          {Array.from(new Set(tariffs.operations.map(row => row.group))).map(group => {
+            const first = tariffs.operations.find(row => row.group === group)!;
+            return <Link key={group} href={'/prices#group-'+first.id.toLowerCase()}>{group}</Link>;
+          })}
+        </details>
       </div>
     </section>
   );

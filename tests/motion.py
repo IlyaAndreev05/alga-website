@@ -8,7 +8,7 @@ base = sys.argv[1].rstrip('/')
 shots = Path(sys.argv[2])
 shots.mkdir(exist_ok=True, parents=True)
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(executable_path=__import__('shutil').which('google-chrome'))
     for width in (1440, 390):
         page = browser.new_page(viewport={'width': width, 'height': 960 if width > 500 else 844}, has_touch=width < 500)
         errors = []
@@ -78,8 +78,9 @@ with sync_playwright() as pw:
         loc("#s09").screenshot(path=shots / ("09-open-"+str(width)+".jpg"), quality=91)
         loc('#shipment-story a').click()
         page.wait_for_url('**/calculator/**')
-        assert label in loc('#s08-text').input_value()
-        assert label in parse_qs(urlparse(page.url).query)['task'][0]
+        assert 'task' not in parse_qs(urlparse(page.url).query)
+        assert loc('#s08 textarea, #s08-text').count() == 0
+        expect(loc('#s08 input[value=FBO]')).to_be_checked()
         page.goto(base + '/#s16', wait_until='networkidle')
         tape = loc('#s16 button[data-visible]')
         focus(tape)

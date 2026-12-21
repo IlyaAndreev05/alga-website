@@ -1,21 +1,11 @@
 'use client';
+import { words } from '@/config/content/S20';
+
+import { site } from '@/config/site';
 
 import { ArrowUpRight } from 'lucide-react';
 import s from './S20.module.css';
 
-const words = {
-  title: 'У вас целый контейнер? Нам есть что обсудить',
-  copy: 'Чем больше товаров мы обрабатываем для вас за месяц, тем выгоднее может быть ставка за штуку. Скидку согласуем по объёму и составу работ.',
-  button: 'Обсудить скидку',
-  volume: 'Товаров в месяц',
-  sample: 'Если снизить ставку на',
-  perItem: '₽ за штуку',
-  savings: 'Экономия за месяц',
-  currency: '₽',
-  note: 'Условный расчёт. Точную скидку подтвердит менеджер.',
-  question: 'Хочу обсудить скидку на складские работы. Сколько будет стоить обработка единицы при моём объёме?',
-  brand: 'АЛГА',
-};
 const format = new Intl.NumberFormat('ru-RU');
 const monthlyVolumes = [1000, 5000, 10000];
 const savingPerItem = 2;
@@ -31,7 +21,7 @@ function Container() {
         {Array.from({ length: 31 }, (_, i) => (
           <path key={i} d={`M${9 + i * 12.3} 5v81`} stroke="var(--muted)" strokeWidth="5" opacity=".52" />
         ))}
-        <text x="21" y="71" fontSize="var(--title)" fontWeight="900" fill="var(--milk)">
+        <text x="21" y="71" fontSize="var(--title)" fontWeight="700" fill="var(--milk)">
           {words.brand}
         </text>
         <rect x="345" y="12" width="32" height="18" fill="var(--orange)" />
@@ -68,14 +58,9 @@ export default function S20() {
             ))}
           </ul>
           <p className="small">{words.note}</p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => window.dispatchEvent(new CustomEvent('alga:request', { detail: words.question }))}
-          >
-            {words.button}
-            <ArrowUpRight aria-hidden="true" size={20} />
-          </button>
+          <a className="btn" href={site.phoneHref}>
+              {site.call} · {site.contact}
+            </a>
         </div>
       </div>
     </section>

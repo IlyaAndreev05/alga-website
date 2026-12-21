@@ -1,21 +1,11 @@
 'use client';
+import { words, tasks } from '@/config/content/S05';
+
+import { site } from '@/config/site';
 
 import styles from './S05.module.css';
 
-const words = {
-  lead: 'Вы пришли на маркетплейсы зарабатывать.',
-  question: 'Когда вы успели стать начальником склада?',
-  body: 'С утра ищете грузчика. Днём сверяете остатки. Вечером решаете, кто завтра выйдет на сортировку. А ещё сегодня платить за аренду.',
-  title: 'Что поручить АЛГА?',
-  discuss: 'Обсудить задачи склада',
-  draft: 'Хочу обсудить, какие складские задачи можно передать АЛГА.',
-};
-const tasks = ['Разгрузку товара', 'Хранение', 'Сверку остатков', 'Сортировку'];
-
 export default function S05() {
-  function discuss() {
-    window.dispatchEvent(new CustomEvent('alga:request', { detail: words.draft }));
-  }
 
   return (
     <section id="s05" className={`section ${styles.dark}`} aria-labelledby="s05-title">
@@ -33,9 +23,9 @@ export default function S05() {
               <li key={task}>{task}</li>
             ))}
           </ul>
-          <button type="button" className="btn hot" onClick={discuss}>
-            {words.discuss}
-          </button>
+          <a className="btn hot" href={site.phoneHref}>
+              {site.call} · {site.contact}
+            </a>
         </div>
       </div>
     </section>

@@ -58,7 +58,7 @@
   border-top: 3px dashed var(--muted);
   padding: var(--s2) 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--muted);
 }
 .steps button:hover {
@@ -67,7 +67,7 @@
 .steps button[aria-pressed='true'] {
   border-top: 3px solid var(--orange);
   color: var(--ink);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 .detail {
   min-height: 5lh;

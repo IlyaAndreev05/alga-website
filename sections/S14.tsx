@@ -1,36 +1,10 @@
 'use client';
+import { copy, examples } from '@/config/content/S14';
+
+import { site } from '@/config/site';
 
 import { useState } from 'react';
 import styles from './S14.module.css';
-
-const copy = {
-  title: 'Как упакуем ваш товар?',
-  select: 'Выберите, что отправляете.',
-  button: 'Выбрать упаковку',
-  draft: 'Черновик задания на образец',
-  materials: 'Материалы',
-};
-
-const examples = [
-  {
-    name: 'Кружка',
-    goal: 'Защитим ручку',
-    method: 'Обернём ручку отдельно и заполним пустоты, чтобы кружка не ударялась о стенки коробки.',
-    materials: 'Пузырчатая плёнка, бумажный наполнитель и коробка.',
-  },
-  {
-    name: 'Футболка',
-    goal: 'Сохраним форму',
-    method: 'Расправим ворот и сложим футболку по вкладышу, чтобы ткань не сбилась в пакете.',
-    materials: 'Картонный вкладыш и пакет с клеевым клапаном.',
-  },
-  {
-    name: 'Шампунь',
-    goal: 'Зафиксируем крышку',
-    method: 'Проверим, плотно ли закрыт флакон. Закрепим крышку и запечатаем флакон в отдельный пакет.',
-    materials: 'Скотч и герметичный пакет.',
-  },
-];
 
 function Sample({ index }: { index: number }) {
   return (
@@ -100,10 +74,6 @@ function Sample({ index }: { index: number }) {
 export default function S14() {
   const [index, setIndex] = useState(0);
   const item = examples[index];
-  function choose() {
-    const detail = `${copy.draft} · ${item.name}. ${item.method} ${copy.materials} — ${item.materials}`;
-    window.dispatchEvent(new CustomEvent('alga:request', { detail }));
-  }
   return (
     <section id="s14" className={`section ${styles.section}`}>
       <div className={`wrap ${styles.grid}`}>
@@ -127,9 +97,9 @@ export default function S14() {
               <strong>{copy.materials}</strong> — {item.materials}
             </p>
           </div>
-          <button type="button" className="btn" onClick={choose}>
-            {copy.button}
-          </button>
+          <a className="btn" href={site.phoneHref}>
+              {site.call} · {site.contact}
+            </a>
         </div>
       </div>
     </section>
