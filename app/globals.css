@@ -493,6 +493,10 @@ html {
   .mast-phone {
     font-size: 13px;
   }
+  .mast-phone small {
+    max-width: 13ch;
+    white-space: normal;
+  }
   .mast .tools {
     gap: 4px;
   }

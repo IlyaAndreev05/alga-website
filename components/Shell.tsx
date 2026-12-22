@@ -27,7 +27,6 @@ const copy = {
   copied: 'Скопировано',
   fallback: 'Выделите текст, чтобы скопировать его',
   city: 'Фулфилмент в Казани',
-  cityTime: 'по Москве',
   legal: 'Персональные данные',
   company: 'О компании',
   services: 'Услуги',
@@ -163,7 +162,8 @@ export function Footer() {
             </nav>
             <div className={styles.contacts}>
               <a className={styles.phone} href={copy.phoneHref}>{copy.phone}</a>
-              <p>{copy.hours} {copy.cityTime}</p>
+              <p>{copy.hours}</p>
+              <a href={`mailto:${copy.email}`}>{copy.email}</a>
               <a className={styles.account} href={copy.account}>
                 {copy.lk} <ArrowUpRight size={18} aria-hidden />
               </a>

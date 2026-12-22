@@ -1,9 +1,14 @@
+const phone = '+7 905 372-54-65';
+
 export const site = {
   brand: 'АЛГА',
   descriptor: 'ФУЛФИЛМЕНТ',
-  phone: '8 800 555 35 35',
-  phoneHref: 'tel:+78005553535',
-  hours: 'Пн–Сб 8:00–20:00',
+  phone,
+  phoneHref: `tel:${phone.replace(/[^\d+]/g, '')}`,
+  email: 'afc-kzn@yandex.ru',
+  address: 'Казань, Горьковское шоссе, 28',
+  hours: '09:00–20:00, без выходных',
+  website: 'https://alga-fulfillment.ru/',
   account: 'https://app.mpfit.ru/',
 };
 

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowUpRight, Car, Map, MessageCircle, Truck } from 'lucide-react';
+import { site } from '@/lib/siteInfo';
 import styles from './arrival.module.css';
 
 const copy = {
@@ -58,6 +59,10 @@ export default function Arrival() {
           <div className={styles.intro}>
             <div className="kicker">{copy.label}</div>
             <h1>{copy.title}</h1>
+            <p>{site.address}<br />{site.hours}</p>
+            <a href={site.phoneHref}>{site.phone}</a>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={site.website}>alga-fulfillment.ru</a>
             <p>{copy.intro}</p>
             <button className="btn hot" onClick={request}>
               {copy.action}
