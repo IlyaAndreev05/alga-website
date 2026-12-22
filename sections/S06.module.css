@@ -38,7 +38,7 @@
   color: var(--ink);
 }
 .options button[aria-pressed='true'] {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .options button:hover svg,
 .options button[aria-pressed='true'] svg {
@@ -105,8 +105,8 @@
   .mobile > select[aria-label] {
     appearance: none;
     width: 100%;
-    text-overflow: ellipsis;
     padding-inline-end: calc(var(--field-padding) + 32px);
+    text-overflow: ellipsis;
   }
   .mobile svg {
     position: absolute;

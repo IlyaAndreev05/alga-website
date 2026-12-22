@@ -1,30 +1,9 @@
 'use client';
+import { topic, title, example, label, steps } from '@/config/content/S13';
 
 import { useState } from 'react';
 import { ArrowRight, RotateCcw, Barcode, Shirt } from 'lucide-react';
 import styles from './S13.module.css';
-
-const topic = 'Приёмка';
-const title = 'Что приехало, в каком количестве и состоянии?';
-const example = 'Приёмка по описи';
-const label = 'Футболки · 100 шт.';
-const steps = [
-  {
-    count: '1 короб из 1',
-    copy: 'Число коробов совпало с описью. А что внутри? Давайте откроем короб и сверим количество, цвет и размер футболок.',
-    button: 'Открыть короб',
-  },
-  {
-    count: '98 футболок из 100',
-    copy: 'При пересчёте не хватило двух футболок. Теперь проверим каждую по артикулу и осмотрим ткань и швы.',
-    button: 'Проверить поштучно',
-  },
-  {
-    count: 'Недостача и пересорт',
-    copy: 'Из 98 футболок одна оказалась оранжевой вместо белой. Размеры совпали, повреждений нет. Отметим в акте недостачу двух штук и пересорт по цвету.',
-    button: 'Проверить заново',
-  },
-];
 
 const slots = Array.from({ length: 100 }, (_, i) => i);
 

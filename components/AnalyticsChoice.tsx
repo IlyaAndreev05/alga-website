@@ -1,161 +1,133 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { analytics } from '@/config/analytics';
 import { publicPath } from '@/lib/paths';
-import { metrikaId } from '@/lib/siteInfo';
+import { bindMetrics, recordPage, saveChoice, type AnalyticsState } from '@/lib/metrics';
 import s from './AnalyticsChoice.module.css';
 
-const id = metrikaId;
-const configured = Number.isSafeInteger(id) && id > 0;
-const key = 'alga:metrics-v1';
-const duration = 180 * 86400000;
-const copy = {
-  settings: 'Настройки cookie',
-  title: 'Аналитика сайта',
-  disabled: 'Яндекс Метрика сейчас отключена. Настройка гирлянды хранится только до закрытия вкладки.',
-  explain: 'Разрешите использовать Яндекс Метрику, чтобы мы видели, какие страницы полезны. Сервис обрабатывает онлайн-идентификаторы, IP-адрес, сведения об устройстве и просмотрах. Вебвизор записывает действия на странице, включая клики, прокрутку и переходы по ссылкам. Выбор сохраняется до 180 дней. Отказ не ограничит работу сайта.',
-  consent: 'Условия согласия',
-  cookies: 'Подробнее о cookie',
-  allow: 'Разрешить аналитику',
-  refuse: 'Отказаться',
-  withdraw: 'Отозвать согласие',
-  close: 'Закрыть',
-  blocked: 'Не удалось сохранить выбор. Аналитика отключена.',
-};
-
-type Choice = { allowed: boolean; at: number; counter: number };
-function read(): Choice | null {
-  try {
-    const choice = JSON.parse(localStorage.getItem(key) || 'null');
-    if (choice?.counter === id && typeof choice.allowed === 'boolean' &&
-        Number.isFinite(choice.at) && choice.at <= Date.now() && Date.now() - choice.at < duration)
-      return choice;
-    localStorage.removeItem(key);
-  } catch { /* Storage may be disabled. */ }
-  return null;
-}
-
-type MetricsWindow = Window & { ym?: (id: number, method: string, ...args: unknown[]) => void };
-function stop() {
-  (window as MetricsWindow).ym?.(id, 'destruct');
-  window.location.reload();
-}
+const text = analytics.text;
 
 export default function AnalyticsChoice() {
-  const panel = useRef<HTMLDialogElement>(null);
-  const [choice, setChoice] = useState<Choice | null>(null);
-  const [blocked, setBlocked] = useState(false);
   const path = usePathname();
-  const currentPath = useRef(path);
-  const started = useRef(false);
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const [state, setState] = useState<AnalyticsState>('disabled');
+  const [manual, setManual] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const legal = /^\/(?:cookies|privacy|consent)\/?$/.test(path);
+  const automatic = state === 'undecided' && !dismissed && !legal;
+  const open = manual || automatic;
 
   useEffect(() => {
-    if (!configured) return;
-    function sync() {
-      const current = read();
-      if (started.current && !current?.allowed) return stop();
-      setChoice(current);
-      const legalPage = /^\/(cookies|consent|privacy)\/?$/.test(currentPath.current);
-      if (!current && !legalPage && !panel.current?.open) panel.current?.showModal();
-      if (current && panel.current?.open) panel.current.close();
-    }
-    function changed(event: StorageEvent) {
-      if (event.key === key || event.key === null) sync();
-    }
-    sync();
-    window.addEventListener('storage', changed);
-    window.addEventListener('pageshow', sync);
-    return () => {
-      window.removeEventListener('storage', changed);
-      window.removeEventListener('pageshow', sync);
-    };
+    if (!analytics.enabled) return;
+    return bindMetrics((next) => {
+      setState(next);
+      if (next === 'undecided') setDismissed(false);
+    });
   }, []);
 
   useEffect(() => {
-    currentPath.current = path;
-    if (started.current && read()?.allowed)
-      (window as MetricsWindow).ym?.(id, 'hit', publicPath(path), { referer: '' });
+    if (analytics.enabled) recordPage(path);
   }, [path]);
 
   useEffect(() => {
-    if (!configured || !choice) return;
-    const expiry = window.setInterval(() => {
-      if (!read()) {
-        if (started.current) stop();
-        else setChoice(null);
-      }
-    }, 60000);
-    if (!choice.allowed || started.current) return () => clearInterval(expiry);
-    const host = window as MetricsWindow;
-    // The Yandex tag consumes the command queue created by its bootstrap.
-    if (!host.ym) {
-      const queue = Object.assign(function () {
-        queue.a.push(arguments);
-      }, { a: [] as IArguments[], l: Date.now() });
-      host.ym = queue;
-    }
-    const script = document.createElement('script');
-    script.src = `https://mc.yandex.ru/metrika/tag.js?id=${id}`;
-    script.async = true;
-    script.referrerPolicy = 'no-referrer';
-    script.onload = () => {
-      const ym = (window as MetricsWindow).ym;
-      if (!ym || !read()?.allowed || started.current) return;
-      started.current = true;
-      ym(id, 'init', { defer: true, ssr: true, webvisor: true, clickmap: true, ecommerce: "dataLayer",
-        trackLinks: true, accurateTrackBounce: true, sendTitle: false });
-      ym(id, 'hit', publicPath(currentPath.current), { referer: '' });
-    };
-    document.head.appendChild(script);
-    return () => {
-      clearInterval(expiry);
-      script.onload = null;
-      script.remove();
-    };
-  }, [choice]);
+    if (manual) panel.current?.focus({ preventScroll: true });
+  }, [manual]);
 
-  function choose(allowed: boolean) {
-    const next = { allowed, at: Date.now(), counter: id };
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      if (!allowed) {
-        try { localStorage.removeItem(key); } catch { /* Storage is inaccessible. */ }
+  useEffect(() => {
+    const node = panel.current;
+    if (!node || !automatic || manual) return;
+    // Keep an automatic notice out of the way of fixed controls and focused elements.
+    let frame = 0;
+    function position() {
+      if (!node) return;
+      node.style.removeProperty('--notice-lift');
+      const rect = node.getBoundingClientRect();
+      let lift = 0;
+      const controls = document.querySelectorAll<HTMLElement>(
+        'nav, [role="navigation"], [data-analytics-obstacle], form button, output, [role="status"], :focus, button, a[href]',
+      );
+      for (const control of controls) {
+        if (node.contains(control) || control.contains(node)) continue;
+        const box = control.getBoundingClientRect();
+        if (!box.width || !box.height || box.right <= rect.left || box.left >= rect.right || box.top >= rect.bottom || box.bottom <= rect.top - lift) continue;
+        let pinned = false;
+        for (let parent: HTMLElement | null = control; parent && parent !== document.body; parent = parent.parentElement) {
+          const mode = getComputedStyle(parent).position;
+          if (mode === 'fixed' || mode === 'sticky') { pinned = true; break; }
+        }
+        if (pinned || control.matches(':focus, form button, output, [role="status"], [data-analytics-obstacle]')) {
+          lift = Math.max(lift, rect.bottom - box.top + 12);
+        }
       }
-      if (!allowed && started.current) {
-        (window as MetricsWindow).ym?.(id, 'destruct');
-        started.current = false;
-      }
-      setBlocked(true);
-      setChoice(null);
-      return;
+      node.style.setProperty('--notice-lift', `${Math.max(0, Math.min(lift, rect.top - 12))}px`);
     }
-    panel.current?.close();
-    if (!allowed && started.current) return stop();
-    setChoice(next);
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(position);
+    }
+    const observer = new ResizeObserver(schedule);
+    observer.observe(node);
+    observer.observe(document.body);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    document.addEventListener('focusin', schedule);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule);
+      document.removeEventListener('focusin', schedule);
+      node.style.removeProperty('--notice-lift');
+    };
+  }, [automatic, manual, path]);
+
+  function close() {
+    if (manual) trigger.current?.focus({ preventScroll: true });
+    setManual(false);
+    setDismissed(true);
   }
 
+  function choose(allowed: boolean) {
+    const next = saveChoice(allowed);
+    setState(next);
+    if (next === 'blocked') {
+      setManual(true);
+      return;
+    }
+    close();
+  }
+
+  const available = state !== 'disabled' && state !== 'blocked';
   return (
-    <>
-      <button type="button" className={s.settings} aria-haspopup="dialog"
-        onClick={() => panel.current?.showModal()}>{copy.settings}</button>
-      <dialog ref={panel} aria-labelledby="analytics-title" className={s.panel}>
-        <h2 id="analytics-title">{copy.title}</h2>
-        <p>{blocked ? copy.blocked : configured ? copy.explain : copy.disabled}</p>
-        <div className={s.links}>
-          <a href={publicPath('/cookies')}>{copy.cookies}</a>
-          <a href={publicPath('/consent')}>{copy.consent}</a>
-        </div>
-        {configured && !blocked ? (
-          <div className={s.actions}>
-            <button type="button" className="btn" onClick={() => choose(false)}>
-              {choice?.allowed ? copy.withdraw : copy.refuse}
-            </button>
-            <button type="button" className="btn" onClick={() => choose(true)}>{copy.allow}</button>
+    <div className={s.root} data-analytics-ignore="" >
+      <button ref={trigger} type="button" className={s.settings} aria-expanded={open}
+        aria-controls={open ? id : undefined} onClick={() => manual ? close() : setManual(true)}>
+        {text.settings}
+      </button>
+      {open && (
+        <section id={id} ref={panel} tabIndex={-1} aria-labelledby={`${id}-title`}
+          className={`${s.panel} ${manual ? s.manual : s.automatic}`}
+          onKeyDown={(event) => { if (event.key === 'Escape') close(); }}>
+          <div className={s.heading}>
+            <h2 id={`${id}-title`}>{text.title}</h2>
+            <button type="button" className={s.close} onClick={close}>{text.close}</button>
           </div>
-        ) : <button className="btn" type="button" onClick={() => panel.current?.close()}>{copy.close}</button>}
-      </dialog>
-    </>
+          <p role="status">{text[state]}</p>
+          {available && analytics.webvisor && <p>{text.recording}</p>}
+          <a className={s.details} href={publicPath('/cookies')} rel="noreferrer">{text.more}</a>
+          {available && (
+            <div className={s.actions}>
+              {state !== 'allowed' && <button type="button" onClick={() => choose(true)}>{text.accept}</button>}
+              {state !== 'denied' && <button type="button" onClick={() => choose(false)}>{state === 'allowed' ? text.withdraw : text.reject}</button>}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
   );
 }

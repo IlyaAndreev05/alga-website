@@ -5,6 +5,10 @@
   font-display: swap;
 }
 :root {
+  --weight-regular:400;
+  --weight-medium:500;
+  --weight-semibold:600;
+  --weight-bold:700;
   --ink: #292929;
   --paper: #fff;
   --page: #f2f2f2;
@@ -17,14 +21,10 @@
   --field-disabled-edge: #c5c5c5;
   --field-error: #b42318;
   --field-error-surface: #ffebea;
-  --field-submit-hover: #ff822e;
-  --field-label-text: 600 15px / 1.35 Golos, Arial, sans-serif;
-  --field-submit-text: 600 16px / 1.3 Golos, Arial, sans-serif;
   --field-radius: 10px;
   --field-height: 56px;
   --field-padding: 14px;
   --field-choice-size: 22px;
-  --field-text: 400 16px / 1.3 Golos, Arial, sans-serif;
   --cardboard: #d9ae7d;
   --s1: 8px;
   --s2: 16px;
@@ -90,7 +90,7 @@ h3,
   line-height: 1.04;
   letter-spacing: -0.05em;
   text-wrap: balance;
-  font-weight: 770;
+  font-weight: var(--weight-bold);
 }
 h1,
 .display {
@@ -112,7 +112,7 @@ h3,
 .kicker {
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .wrap {
   width: min(1320px, 92%);
@@ -124,7 +124,7 @@ h3,
 .btn {
   background: var(--ink);
   color: var(--paper);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -154,19 +154,21 @@ h3,
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
-/* MK9-A: one field surface across the homepage, calculators and previews. */
+/* MK9-A field surface. Choice controls and sliders remain native. */
 :is(input:not(:where([type='checkbox'], [type='range'], [type='radio'], [type='submit'], [type='button'], [type='hidden'])), textarea, select) {
   min-width: 0;
   min-height: var(--field-height);
-  padding: 0 var(--field-padding);
+  padding-inline: var(--field-padding);
   background-color: var(--paper);
   color: var(--ink);
   border: 2px solid var(--field-edge);
   border-radius: var(--field-radius);
   box-shadow: none;
-  font: var(--field-text);
-  transition: border-color 180ms, background-color 180ms;
+  font: var(--weight-regular) 16px / 1.3 Golos, Arial, sans-serif;
 
+  @media (prefers-reduced-motion: no-preference) {
+    transition: border-color 180ms, background-color 180ms;
+  }
   &:focus {
     border-color: var(--orange);
   }
@@ -189,12 +191,10 @@ h3,
 :is(input, textarea)[readonly]:not(:disabled) {
   background-color: var(--page);
 }
-:is(textarea, select[multiple]) {
-  min-height: 120px;
-  padding: var(--field-padding);
+:is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
-textarea { resize: vertical; }
-input[type='file'] { padding: var(--field-padding); }
 input:is([type='checkbox'], [type='radio'], [type='range']) { accent-color: var(--orange); }
 input:is([type='checkbox'], [type='radio']) {
   inline-size: var(--field-choice-size);
@@ -203,21 +203,6 @@ input:is([type='checkbox'], [type='radio']) {
   cursor: pointer;
 }
 input:is([type='checkbox'], [type='radio'], [type='range']):disabled { cursor: not-allowed; }
-form:not([method='dialog']) label { font: var(--field-label-text); }
-
-form:not([method='dialog']) button.btn:not([type='button'], [type='reset']) {
-  width: 100%;
-  min-height: 52px;
-  border-radius: var(--field-radius);
-  background: var(--orange);
-  color: var(--ink);
-  font: var(--field-submit-text);
-  &:hover:not(:disabled) { background: var(--field-submit-hover); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :is(input, textarea, select) { transition: none; }
-}
 .mast,
 .mast nav,
 .logo,
@@ -229,7 +214,7 @@ form:not([method='dialog']) button.btn:not([type='button'], [type='reset']) {
 .mast {
   justify-content: space-between;
   font-size: var(--small);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 .mast {
   min-height: 80px;
@@ -384,7 +369,7 @@ html {
 }
 .mast-phone small {
   font-size: 0.8em;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   color: var(--milk);
 }
 .mast-phone:hover span {
@@ -492,10 +477,6 @@ html {
 @media (max-width: 360px) {
   .mast-phone {
     font-size: 13px;
-  }
-  .mast-phone small {
-    max-width: 13ch;
-    white-space: normal;
   }
   .mast .tools {
     gap: 4px;
@@ -644,7 +625,19 @@ select option {
   select option:is(:hover, :focus-visible) { background: var(--page); }
   select option:checked {
     background: color-mix(in srgb, var(--orange) 16%, var(--paper));
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
   select option::checkmark { color: var(--ink); }
 }
+
+.direct-contact {display:grid;justify-items:start;gap:12px;overflow-wrap:anywhere;font-weight:var(--weight-medium)}
+.direct-contact a:not(.btn) {text-decoration:underline;text-underline-offset:4px}
+.contact-panel .wrap {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:36px}
+.contact-panel p,.comparison-intro h2 {margin-block:24px}
+.contact-panel img {width:100%;height:auto;border-radius:20px}
+#s32 {background:var(--orange)}
+#s32 .direct-contact {background:white;color:var(--ink);border-radius:16px;padding:24px;width:fit-content}
+@media (max-width:760px){.contact-panel .wrap{grid-template-columns:1fr}}
+
+@media (max-width:375px){.mast-phone small{display:none}.mast-phone{white-space:normal;overflow-wrap:anywhere;line-height:1.2}.mast .tools{min-width:0}.mast .menu{flex-shrink:0}}
+.mast nav a:not(.btn) {font-weight:var(--weight-medium)}

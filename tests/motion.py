@@ -1,4 +1,4 @@
-"""Check real landing page animation, accessible controls and handoff to calculator."""
+"""Check landing animation, accessible controls and links to calculator and contacts."""
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -8,7 +8,7 @@ base = sys.argv[1].rstrip('/')
 shots = Path(sys.argv[2])
 shots.mkdir(exist_ok=True, parents=True)
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(executable_path=__import__('shutil').which('google-chrome'))
     for width in (1440, 390):
         page = browser.new_page(viewport={'width': width, 'height': 960 if width > 500 else 844}, has_touch=width < 500)
         errors = []
@@ -29,7 +29,7 @@ with sync_playwright() as pw:
             return element.evaluate('node=>node.style.transform')
         box = loc('#s09 [data-parcel]').first
         focus(box.locator('..'))
-        assert loc('main > section').count() == 28
+        assert loc('main > section').count() == 24
         assert loc('#s09 [data-parcel]').count() == 7
         assert loc('#s09 [data-arrows]').count() == 0
         expect(loc('#s09')).not_to_contain_text('WMS по API')
@@ -78,8 +78,9 @@ with sync_playwright() as pw:
         loc("#s09").screenshot(path=shots / ("09-open-"+str(width)+".jpg"), quality=91)
         loc('#shipment-story a').click()
         page.wait_for_url('**/calculator/**')
-        assert label in loc('#s08-text').input_value()
-        assert label in parse_qs(urlparse(page.url).query)['task'][0]
+        assert 'task' not in parse_qs(urlparse(page.url).query)
+        assert loc('#s08 textarea, #s08-text').count() == 0
+        expect(loc('#s08 input[value=FBO]')).to_be_checked()
         page.goto(base + '/#s16', wait_until='networkidle')
         tape = loc('#s16 button[data-visible]')
         focus(tape)
@@ -87,12 +88,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
         assert tape.evaluate('e=>e.getAnimations({subtree:true}).length>0')
         shot('16')
-        lift = loc('#s17 [data-part=vehicle]')
-        focus(lift)
-        a = lift.get_attribute('transform')
-        page.wait_for_timeout(1250)
-        assert a != lift.get_attribute('transform')
-        shot('17')
+        expect(loc('#s17, [data-s17-graph]')).to_have_count(0)
         scene = loc('#s22 [data-moving]')
         focus(scene)
         expect(scene).to_have_attribute('data-moving', 'true')
@@ -101,7 +97,7 @@ with sync_playwright() as pw:
         assert rows.evaluate_all('els=>els.map(e=>getComputedStyle(e).animationDirection)') == [
             'normal', 'reverse', 'normal', 'reverse', 'normal'
         ]
-        assert all('АлмазИльнур' in text for text in rows.all_text_contents())
+        assert all('АлмазИльнар' in text for text in rows.all_text_contents())
         shot('22')
         loc('#s22 button[aria-label="Остановить движение имён"]').click()
         expect(scene).to_have_attribute('data-moving', 'false')
@@ -114,7 +110,10 @@ with sync_playwright() as pw:
         faq.click()
         expect(loc('#s30 button[aria-expanded=true]')).to_contain_text(name)
         shot('30')
+        loc('#s31').get_by_role('link', name='Контакты склада').click()
+        page.wait_for_url(base + '/contacts/')
+        expect(loc('main a[href^="tel:"]').first).to_be_visible()
         assert not errors, errors[:6]
-        print(width, label, 'belt, open, quote, tape, lift and FAQ OK', flush=True)
+        print(width, label, 'belt, open, quote, tape, contacts and FAQ OK; deferred graph absent', flush=True)
         page.close()
     browser.close()

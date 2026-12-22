@@ -1,31 +1,10 @@
 'use client';
+import { t, routes } from '@/config/content/S17';
 
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import ShipmentLift from './ShipmentLift';
 import s from './S17.module.css';
-
-const t = {
-  title: 'Одна поставка. Несколько направлений',
-  copy: 'Распределите партию по складам маркетплейса. В конце сверим, все ли короба учли.',
-  button: 'Выбрать направления отгрузки',
-  hide: 'Свернуть настройки',
-  caption: 'Распределение партии',
-  note: 'Направления и даты рейсов нужно подтвердить.',
-  origin: 'Казань',
-  total: 'Коробов в партии',
-  left: 'Осталось распределить',
-  over: 'Лишних коробов',
-  done: 'Все короба учтены',
-  empty: 'Укажите размер партии',
-  add: 'Добавить короб',
-  remove: 'Убрать короб',
-};
-const routes = [
-  { name: 'Коледино', x: 90, d: 'M300 104 C300 52 90 78 90 12' },
-  { name: 'Екатеринбург', x: 300, d: 'M300 104 V12' },
-  { name: 'Краснодар', x: 510, d: 'M300 104 C300 52 510 78 510 12' },
-];
 
 export default function S17() {
   const [open, setOpen] = useState(false);
@@ -42,7 +21,7 @@ export default function S17() {
     if (/^\d{0,5}$/.test(value)) setCounts((old) => old.map((n, k) => (i === k ? value : n)));
   }
   return (
-    <section id="s17" className="section">
+    <section id="s17" className="section ym-hide-content">
       <div className={`wrap ${s.grid}`}>
         <div className={s.intro}>
           <h2>{t.title}</h2>
@@ -66,7 +45,7 @@ export default function S17() {
                 >
                   <Minus size={18} />
                 </button>
-                <input
+                <input className="ym-disable-keys"
                   id={`box-${i}`}
                   inputMode="numeric"
                   value={counts[i]}

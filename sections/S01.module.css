@@ -112,13 +112,7 @@
   );
 }
 .label label {
-  font-weight: 500;
-}
-.label input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  margin-top: calc(var(--s1) / 2);
+  font-weight: var(--weight-medium);
 }
 .label button {
   padding-inline: var(--s1);
@@ -237,7 +231,7 @@
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   }
   .label strong {
-    font-weight: 740;
+    font-weight: var(--weight-bold);
   }
   .label strong::after {
     width: 16%;
@@ -385,12 +379,22 @@
 .main .intro h1 {
   font-size: 4.4cqw;
 }
-.main .base,
-.main .smile {
+.main .base {
   mask: url(../public/images/duo-silhouette.svg) center / 100% 100% no-repeat;
 }
+.main .smile {
+  clip-path: none;
+  mask-image: url(../public/images/duo-silhouette.svg), linear-gradient(#000 32%, transparent 40%);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
 .main .up {
-  mask: none;
+  /* Cover the cutout in the resting pose, then blend over intact fabric. */
+  clip-path: none;
+  mask-image: linear-gradient(to right, #000 27%, transparent 31%),
+    linear-gradient(transparent 31%, #000 38%);
+  mask-composite: intersect;
   filter: url(#studio-key);
 }
 .contact {
@@ -403,39 +407,16 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: var(--s1);
-  padding: 8px;
-  background-color: rgb(255 255 255 / 50%);
-  border-radius: var(--field-radius);
   font-size: var(--small);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   z-index: 1;
 }
-.contact strong,
-.contact button,
-.contact small {
+.contact strong {
   grid-column: 1/-1;
   text-align: center;
-}
-.contact strong {
   font-size: var(--sub);
   letter-spacing: -0.04em;
   line-height: 1.05;
-}
-.contact label:nth-of-type(2) {
-  text-transform: lowercase;
-}
-.contact input {
-  text-transform: none;
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-}
-.contact button {
-  font-size: var(--body);
-}
-.contact small {
-  font-size: 14px;
-  color: var(--field-error);
 }
 @media (max-width: 940px) {
   .main .intro h1 {
@@ -467,14 +448,11 @@
   .main.hero {
     padding-bottom: 0;
   }
-  .main.hero:has(.contact [role='alert']) {
-    --contact-error-space: 48px;
-  }
   .main .stage {
     width: 137%;
     left: -17.5%;
-    /* Keep a fixed form area below the front edge of the lid. */
-    margin-bottom: calc(264px - 41.1vw + var(--contact-error-space, 0px));
+    /* Keep room for the direct contacts below the front edge of the lid. */
+    margin-bottom: calc(264px - 41.1vw);
   }
   .main .stage::before,
   .main .stage::after {
@@ -494,16 +472,15 @@
   }
   .main .stage::after {
     top: 55%;
-    height: calc(265px + var(--contact-error-space, 0px));
+    height: 265px;
     mask-image: none;
     box-shadow: inset 0 2px 3px rgb(68 34 12 / 32%);
   }
   .contact {
-    top: calc(55% + 8px);
+    top: calc(55% + 12px);
     width: min(76vw, 390px);
     transform: translateX(-50%);
-    gap: 3px;
-    padding-block: 6px;
+    gap: 4px;
   }
   .main .motion {
     top: calc(var(--nav-height) + 35vw);
@@ -512,10 +489,6 @@
   }
   .contact strong {
     font-size: clamp(16px, 5vw, 22px);
-  }
-  .contact button {
-    padding: var(--s1) 4px;
-    min-height: 46px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -529,3 +502,11 @@
     --box-asset: var(--box-small);
   }
 }
+
+.main .intro .offerCaption {
+  width: 100%;
+  color: var(--paper);
+  font-weight: var(--weight-semibold);
+}
+.contact :global(.direct-contact){color:var(--ink);background:white;border-radius:16px;padding:clamp(10px,1.3vw,20px);text-align:center;justify-items:center;gap:6px}
+.contact :global(.direct-contact .btn){width:100%;padding-inline:6px;min-height:44px;font-size:clamp(15px,1.3vw,20px)}

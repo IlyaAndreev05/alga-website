@@ -38,6 +38,7 @@
 .row input {
   text-align: center;
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 .map {
   background: var(--milk);
@@ -53,7 +54,7 @@
   display: grid;
   grid-template-columns: 30% 40% 30%;
   font-size: var(--small);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   margin: var(--s3) 0 var(--s1);
 }
 .destinations b {
@@ -63,7 +64,7 @@
   font-variant-numeric: tabular-nums;
 }
 .origin {
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   font-size: var(--body);
 }
 .lift {

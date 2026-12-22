@@ -93,3 +93,5 @@
     gap: 0;
   }
 }
+
+.directory{margin-top:24px;padding:20px 0;border-top:1px solid var(--line)}.directory summary{cursor:pointer;font-weight:var(--weight-semibold)}.directory a{display:inline-block;margin:16px 24px 0 0;text-decoration:underline;text-underline-offset:4px}

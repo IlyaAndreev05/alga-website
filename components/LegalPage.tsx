@@ -1,3 +1,4 @@
+import { labels } from '@/config/content/LegalPage';
 import { ArrowLeft } from 'lucide-react';
 import { publicPath } from '@/lib/paths';
 import { legalLinks, operator } from '@/lib/siteInfo';
@@ -8,14 +9,6 @@ type Page = {
   summary: string;
   sections: { title: string; paragraphs: string[] }[];
   sources: { href: string; text: string }[];
-};
-
-const labels = {
-  home: 'На главную',
-  operator: 'Оператор персональных данных',
-  pending: 'Реквизиты оператора уточняются. Вы можете отказаться от аналитики и пользоваться сайтом без ограничений.',
-  nav: 'Документы сайта',
-  source: 'Подробнее',
 };
 
 export default function LegalPage({ path, page }: {

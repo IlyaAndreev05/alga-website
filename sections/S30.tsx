@@ -1,34 +1,11 @@
 'use client';
+import { title, ask, general, topics } from '@/config/content/S30';
+
+import { site } from '@/config/site';
 
 import { memo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import styles from './S30.module.css';
-
-const title = 'Возможно, вы хотели спросить';
-const ask = 'Задать свой вопрос';
-const general = 'Вопрос о поставке';
-const topics = [
-  [
-    'Можно ли привезти товар прямо от поставщика?',
-    'Сначала согласуйте со складом дату и время приёмки. Пришлите список артикулов, количество товара и число коробок. После подтверждения передайте поставщику адрес и схему въезда.',
-  ],
-  [
-    'Что делать, если количество не сойдётся?',
-    'Сравните опись поставщика с результатом приёмки по каждому артикулу. Если есть расхождение, запросите акт и фотографии для сверки с поставщиком.',
-  ],
-  [
-    'Какую партию можно привезти на пробу?',
-    'Укажите, сколько у вас артикулов и штук каждого товара. Уточним, какой объём сможем принять и сколько будет стоить обработка пробной партии.',
-  ],
-  [
-    'Успеете к моей дате отгрузки?',
-    'Сообщите, когда товар приедет к нам и на какое время назначена отгрузка. Чтобы подтвердить срок, нужно сверить объём работ с загрузкой склада.',
-  ],
-  [
-    'За что может понадобиться доплата?',
-    'Проверьте, входят ли в смету упаковочные материалы, повторная маркировка и хранение. Если при приёмке понадобится заменить повреждённую упаковку, уточните стоимость материалов и работы отдельно.',
-  ],
-];
 
 // Keep the grain anchored to the top while the board reveals more of its face.
 const Grain = memo(function Grain({ index }: { index: number }) {
@@ -60,10 +37,6 @@ const Grain = memo(function Grain({ index }: { index: number }) {
 
 export default function S30() {
   const [active, setActive] = useState<number | null>(null);
-  function request() {
-    const detail = active === null ? general : topics[active][0];
-    window.dispatchEvent(new CustomEvent('alga:request', { detail }));
-  }
   return (
     <section id="s30" className="section" aria-labelledby="faq-title">
       <div className={`wrap ${styles.layout}`}>
@@ -77,7 +50,7 @@ export default function S30() {
                 <h3>
                   <button
                     type="button"
-                    aria-expanded={open}
+                    data-goal={open ? undefined : 'faq_open'} aria-expanded={open}
                     aria-controls={`faq-${i}`}
                     onClick={() => setActive(open ? null : i)}
                   >
@@ -94,9 +67,9 @@ export default function S30() {
             );
           })}
         </div>
-        <button type="button" className="btn" onClick={request}>
-          {ask}
-        </button>
+        <a className="btn" href={site.phoneHref}>
+              {site.call}
+            </a>
       </div>
     </section>
   );

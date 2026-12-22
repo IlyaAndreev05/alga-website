@@ -31,7 +31,7 @@
   text-wrap: pretty;
 }
 .reason strong {
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
 }
 .stub {
   position: relative;
