@@ -1,8 +1,8 @@
-:HL["/alga-website/_next/static/chunks/05fzwjul523il.css","style"]
+:HL["/alga-website/_next/static/chunks/2bxe9egstioc2.css","style"]
 :HC["/",""]
-:HL["/alga-website/_next/static/chunks/0vedssvtmg0pe.css","style"]
+:HL["/alga-website/_next/static/chunks/44e7o0sg6vtrx.css","style"]
 :HL["/alga-website/images/dock.webp","image"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"ozon","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"blog","h":96,"c":"$Q2"}]]
-0:{"b":"gJBb6_EJGgmXTHvn8WW_3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"oeavbQBh4_ZECABsCpmTH","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
