@@ -1,4 +1,5 @@
-"""Check real landing page animation, accessible controls and handoff to calculator."""
+"""Check landing animation, accessible controls and links to calculator and contacts."""
+import re
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -88,11 +89,27 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
         assert tape.evaluate('e=>e.getAnimations({subtree:true}).length>0')
         shot('16')
-        lift = loc('#s17 [data-part=vehicle]')
-        focus(lift)
-        a = lift.get_attribute('transform')
-        page.wait_for_timeout(1250)
-        assert a != lift.get_attribute('transform')
+        graph = loc('#s17 [data-s17-graph]')
+        focus(graph.locator('svg').first)
+        expect(graph).to_have_attribute('data-run', '')
+        box = graph.locator('[data-box="0"]')
+        before = box.get_attribute('transform')
+        page.wait_for_function(
+            """before => document.querySelector('#s17 [data-box="0"]').getAttribute('transform') !== before""",
+            arg=before,
+        )
+        expect(graph).to_have_attribute('data-phase', re.compile('^(receive|stock|approach|load|dispatch)$'))
+        pause = graph.get_by_role('button', name='Приостановить движение')
+        pause.press('Enter')
+        pause = graph.get_by_role('button', name='Продолжить движение')
+        expect(pause).to_be_visible()
+        assert pause.evaluate("button => button.matches(':focus-visible')")
+        pause.press('Enter')
+        expect(graph.get_by_role('button', name='Приостановить движение')).to_be_visible()
+        start = loc('#s17').get_by_role('link', name='Начать поставки на разные склады')
+        if width < 500:
+            gap = start.evaluate("(link) => document.querySelector('#s17 [data-s17-graph]').getBoundingClientRect().top - link.getBoundingClientRect().bottom")
+            assert 12 <= gap <= 40, gap
         shot('17')
         scene = loc('#s22 [data-moving]')
         focus(scene)
@@ -115,7 +132,10 @@ with sync_playwright() as pw:
         faq.click()
         expect(loc('#s30 button[aria-expanded=true]')).to_contain_text(name)
         shot('30')
+        start.click()
+        page.wait_for_url(base + '/contacts/')
+        expect(loc('main a[href^="tel:"]').first).to_be_visible()
         assert not errors, errors[:6]
-        print(width, label, 'belt, open, quote, tape, lift and FAQ OK', flush=True)
+        print(width, label, 'belt, open, quote, tape, logistics graph and FAQ OK', flush=True)
         page.close()
     browser.close()

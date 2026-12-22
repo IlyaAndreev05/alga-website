@@ -14,7 +14,7 @@ import S13 from '@/sections/S13';
 import S14 from '@/sections/S14';
 import S15 from '@/sections/S15';
 import S16 from '@/sections/S16';
-import S17 from '@/sections/S17';
+import S17 from '@/sections/S17Home';
 import S18 from '@/sections/S18';
 import S19 from '@/sections/S19';
 import S20 from '@/sections/S20';

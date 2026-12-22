@@ -1,3 +1,5 @@
+export const contactPath = '/contacts';
+
 export const navigation = {
   main: 'Основная навигация',
   nav: [
@@ -5,7 +7,7 @@ export const navigation = {
     ['Кейсы', '/#s09'],
     ['О нас', '/#s22'],
     ['Блог', '/blog'],
-    ['Контакты', '/contacts'],
+    ['Контакты', contactPath],
   ],
   calc: 'Калькулятор',
   lk: 'Личный кабинет',
@@ -31,7 +33,7 @@ export const navigation = {
     ['Кейсы и отзывы', '/#s09'],
     ['Блог', '/blog'],
     ['Документы', '/documents'],
-    ['Контакты', '/contacts'],
+    ['Контакты', contactPath],
   ],
 } as const;
 
