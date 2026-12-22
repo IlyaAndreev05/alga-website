@@ -54,7 +54,7 @@
 }
 .zones button {
   font-size: var(--small);
-  font-weight: var(--weight-semibold);
+  font-weight: 600;
   min-height: 48px;
   flex: 1;
   border-bottom: 3px solid var(--line);

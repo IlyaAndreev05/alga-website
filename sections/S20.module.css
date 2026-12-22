@@ -60,7 +60,7 @@
 }
 .bars strong {
   font-size: var(--sub);
-  font-weight: var(--weight-semibold);
+  font-weight: 650;
 }
 .bars i,
 .bars li::before {

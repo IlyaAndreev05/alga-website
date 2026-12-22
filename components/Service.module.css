@@ -75,7 +75,7 @@
   transform: rotate(-6deg);
 }
 .label strong {
-  font-weight: var(--weight-bold);
+  font-weight: 750;
 }
 .label::after {
   content: '';
@@ -106,7 +106,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-weight: var(--weight-semibold);
+  font-weight: 650;
   gap: var(--s2);
 }
 .guide summary::-webkit-details-marker {
@@ -129,7 +129,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   padding-block: var(--s4);
-  font-weight: var(--weight-semibold);
+  font-weight: 620;
 }
 .links a {
   min-height: 44px;

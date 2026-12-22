@@ -13,7 +13,7 @@
   margin-block: var(--s3) var(--s6);
   font-size: clamp(24px, 5vw, 72px);
   letter-spacing: -0.035em;
-  font-weight: var(--weight-bold);
+  font-weight: 700;
 }
 .grid {
   display: grid;
@@ -32,7 +32,7 @@
 .grid nav [aria-current] {
   background: var(--paper);
   border-color: var(--orange);
-  font-weight: var(--weight-semibold);
+  font-weight: 600;
 }
 .body {
   display: grid;
@@ -45,10 +45,10 @@
   font-size: var(--sub);
   letter-spacing: -0.025em;
   line-height: 1.24;
-  font-weight: var(--weight-semibold);
+  font-weight: 650;
 }
 .summary {
-  font-weight: var(--weight-medium);
+  font-weight: 500;
 }
 .body h2,
 .body p + p {

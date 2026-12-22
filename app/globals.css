@@ -5,10 +5,6 @@
   font-display: swap;
 }
 :root {
-  --weight-regular:400;
-  --weight-medium:500;
-  --weight-semibold:600;
-  --weight-bold:700;
   --ink: #292929;
   --paper: #fff;
   --page: #f2f2f2;
@@ -16,9 +12,9 @@
   --orange: #ff6c09;
   --muted: #595959;
   --line: #dbd8cf;
-  --field-edge: #a3a3a3;
-  --field-surface: white;
-  --field-shadow: none;
+  --field-edge: #b7b7b7;
+  --field-surface: var(--page);
+  --field-shadow: inset 0 2px 4px rgb(0 0 0 / 6%);
   --cardboard: #d9ae7d;
   --s1: 8px;
   --s2: 16px;
@@ -84,7 +80,7 @@ h3,
   line-height: 1.04;
   letter-spacing: -0.05em;
   text-wrap: balance;
-  font-weight: var(--weight-bold);
+  font-weight: 770;
 }
 h1,
 .display {
@@ -106,7 +102,7 @@ h3,
 .kicker {
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  font-weight: var(--weight-bold);
+  font-weight: 700;
 }
 .wrap {
   width: min(1320px, 92%);
@@ -118,7 +114,7 @@ h3,
 .btn {
   background: var(--ink);
   color: var(--paper);
-  font-weight: var(--weight-semibold);
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -172,7 +168,7 @@ h3,
 .mast {
   justify-content: space-between;
   font-size: var(--small);
-  font-weight: var(--weight-semibold);
+  font-weight: 600;
 }
 .mast {
   min-height: 80px;
@@ -327,7 +323,7 @@ html {
 }
 .mast-phone small {
   font-size: 0.8em;
-  font-weight: var(--weight-regular);
+  font-weight: 400;
   color: var(--milk);
 }
 .mast-phone:hover span {
@@ -587,29 +583,7 @@ select option {
   select option:is(:hover, :focus-visible) { background: var(--page); }
   select option:checked {
     background: color-mix(in srgb, var(--orange) 16%, var(--paper));
-    font-weight: var(--weight-semibold);
+    font-weight: 600;
   }
   select option::checkmark { color: var(--ink); }
 }
-
-.direct-contact {display:grid;justify-items:start;gap:12px;overflow-wrap:anywhere;font-weight:var(--weight-medium)}
-.direct-contact a:not(.btn) {text-decoration:underline;text-underline-offset:4px}
-.contact-panel .wrap {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:36px}
-.contact-panel p,.comparison-intro h2 {margin-block:24px}
-.contact-panel img {width:100%;height:auto;border-radius:20px}
-#s32 {background:var(--orange)}
-#s32 .direct-contact {background:white;color:var(--ink);border-radius:16px;padding:24px;width:fit-content}
-@media (max-width:760px){.contact-panel .wrap{grid-template-columns:1fr}}
-body :is(input:not([type=checkbox],[type=range],[type=radio],[type=submit],[type=button]),textarea,select){
-  min-width:0;box-sizing:border-box;border:2px solid #a3a3a3;border-radius:10px;padding-inline:14px;
-  background:#fff;color:var(--ink);font:var(--weight-regular) 16px/1.35 Golos,sans-serif;box-shadow:none;
-  transition:border-color 150ms ease,outline-color 150ms ease;
-}
-body :is(input[type=text],input[inputmode],select){height:56px}
-body input::placeholder,body textarea::placeholder{color:#737373;opacity:1}
-body :is(input,textarea,select):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-body input[aria-invalid=true]{border-color:#b52f20}
-@media(prefers-reduced-motion:reduce){body :is(input,textarea,select){transition:none}}
-
-@media (max-width:375px){.mast-phone small{display:none}.mast-phone{white-space:normal;overflow-wrap:anywhere;line-height:1.2}.mast .tools{min-width:0}.mast .menu{flex-shrink:0}}
-.mast nav a:not(.btn) {font-weight:var(--weight-medium)}

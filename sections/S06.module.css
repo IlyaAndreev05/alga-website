@@ -38,7 +38,7 @@
   color: var(--ink);
 }
 .options button[aria-pressed='true'] {
-  font-weight: var(--weight-bold);
+  font-weight: 700;
 }
 .options button:hover svg,
 .options button[aria-pressed='true'] svg {

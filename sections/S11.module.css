@@ -22,7 +22,7 @@
   padding: var(--s1) var(--s2);
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  font-weight: var(--weight-semibold);
+  font-weight: 550;
 }
 .options svg {
   color: transparent;

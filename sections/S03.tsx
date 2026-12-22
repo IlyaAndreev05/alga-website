@@ -1,7 +1,17 @@
-import { copy, tasks } from '@/config/content/S03';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import styles from './S03.module.css';
+
+const copy = {
+  title: 'Вам остаётся заниматься продажами',
+  intro: 'Вы решаете, что продавать и как растить выручку. Мы берём на себя всё, что происходит с товаром на складе.',
+  seller: 'У вас',
+  team: 'У АЛГА',
+  keep: 'Продажи',
+  handoff: 'Склад',
+  action: 'Рассчитать стоимость',
+};
+const tasks = ['Проверка поставки', 'Хранение', 'Упаковка', 'Маркировка', 'Сборка коробов', 'Отгрузка'];
 
 export default function S03() {
   return (

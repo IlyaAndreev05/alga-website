@@ -1,6 +1,6 @@
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: 5fr 6fr;
   gap: var(--s8);
   align-items: center;
 }
@@ -9,42 +9,14 @@
   justify-items: start;
   gap: var(--s3);
 }
-.intro h1,
-.intro h2 {
-  font-weight: var(--weight-bold);
-}
 .intro p {
   max-width: 42ch;
 }
-.contacts,
-.caption {
-  display: grid;
-  justify-items: start;
-  gap: var(--s1);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.contacts :global(.btn) {
-  margin-top: var(--s1);
-  color: var(--ink);
-}
-.contacts :global(.btn):is(:hover, :focus-visible) {
-  background-color: var(--paper);
-}
-.email {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s1);
-  min-height: 44px;
-  max-width: 100%;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.email svg {
-  flex-shrink: 0;
-}
 .map {
   position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   height: clamp(320px, 32vw, 500px);
   border-radius: var(--radius);
   overflow: hidden;
@@ -59,20 +31,23 @@
   padding: var(--s1) var(--s2);
   border-radius: var(--radius);
 }
-.caption {
-  margin-top: var(--s3);
+.map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1);
-  margin-top: var(--s1);
+.map button {
+  position: relative;
+  margin-bottom: var(--s6);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 20%, transparent);
 }
-.links a {
-  padding-inline: var(--s2);
-  font-size: var(--small);
+.grid figcaption {
+  color: var(--muted);
+  margin-top: var(--s2);
 }
-.links a:is(:hover, :focus-visible) {
+.grid a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -84,7 +59,6 @@
 }
 .options {
   display: flex;
-  flex-wrap: wrap;
   background: var(--paper);
   padding: 4px;
   border-radius: 100px;
@@ -97,7 +71,7 @@
   padding-inline: var(--s2);
   border-radius: 100px;
   font-size: var(--small);
-  font-weight: var(--weight-semibold);
+  font-weight: 600;
 }
 .options button:hover {
   background: var(--milk);

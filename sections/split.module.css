@@ -1,0 +1,101 @@
+.variant[data-scene='split']::before,
+.variant[data-scene='split']::after {
+  display: none;
+}
+
+.variant[data-scene='split'] [data-frame] {
+  display: grid;
+  grid-template-columns: 41% 59%;
+  align-items: end;
+  max-width: 1680px;
+}
+
+.variant[data-scene='split'] [data-intro] {
+  position: static;
+  transform: none;
+  align-self: center;
+  width: 100%;
+  margin: 0;
+  padding: 3.5cqw 0 3.5cqw 4cqw;
+  text-align: left;
+}
+
+.variant[data-scene='split'] [data-intro] h1 {
+  font-size: 6.6cqw;
+  line-height: .96;
+  letter-spacing: -.04em;
+}
+
+.variant[data-scene='split'] [data-intro] h1 span {
+  display: block;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.variant[data-scene='split'] [data-intro] h1 span:nth-child(2) {
+  color: var(--milk);
+}
+
+.variant[data-scene='split'] [data-intro] p {
+  margin: 1.8cqw 0 0;
+  max-width: 34ch;
+  width: 96%;
+  font-size: clamp(16px, 1.55cqw, 26px);
+  text-wrap: pretty;
+}
+
+.variant[data-scene='split'] [data-stage] {
+  width: 104%;
+  left: -3%;
+  margin: 0;
+}
+
+@media (min-width: 941px) {
+  .variant[data-scene='split'] [data-stage] form {
+    width: 44%;
+    padding: var(--s1);
+    top: 76%;
+    gap: var(--s1);
+  }
+  .variant[data-scene='split'] [data-stage] form button {
+    padding-inline: var(--s1);
+  }
+}
+
+@media (max-width: 940px) {
+  .variant[data-scene='split'] [data-frame] {
+    display: block;
+  }
+  .variant[data-scene='split'] [data-intro] {
+    padding: var(--s4) 4cqw 0;
+  }
+  .variant[data-scene='split'] [data-intro] h1 {
+    font-size: 9.2cqw;
+  }
+  .variant[data-scene='split'] [data-intro] p {
+    margin-top: var(--s2);
+    font-size: var(--body);
+    max-width: 45ch;
+  }
+  .variant[data-scene='split'] [data-stage] {
+    width: 115%;
+    left: -7.5%;
+  }
+}
+
+@media (min-width: 571px) and (max-width: 940px) {
+  .variant[data-scene='split'] [data-intro] {
+    display: grid;
+    grid-template-columns: 55% 45%;
+    align-items: end;
+  }
+  .variant[data-scene='split'] [data-intro] p {
+    margin-bottom: var(--s1);
+  }
+}
+
+@media (max-width: 570px) {
+  .variant[data-scene='split'] [data-intro] h1 {
+    font-size: 15.8cqw;
+  }
+}

@@ -1,14 +1,28 @@
 'use client';
-import { tour } from '@/config/content/S24';
-
-import { site } from '@/config/site';
 
 import { publicPath } from '@/lib/paths';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import s from './S24.module.css';
 
+const tour = {
+  title: 'Приезжайте. Всё покажем сами',
+  route: 'Маршрут экскурсии',
+  photo: 'Ворота склада',
+  stops: [
+    ['Приёмка', 'Как сверяем количество и отмечаем брак.'],
+    ['Хранение', 'Как находим нужный артикул среди тысяч коробок.'],
+    ['Упаковка', 'Как выбираем защиту для вашего товара.'],
+    ['Отгрузка', 'Как проверяем и передаём заказы маркетплейсу.'],
+  ],
+  action: 'Записаться на экскурсию',
+  request: 'Хочу приехать на склад АЛГА в Казани. Когда можно записаться на экскурсию?',
+};
+
 export default function S24() {
+  function requestVisit() {
+    window.dispatchEvent(new CustomEvent('alga:request', { detail: tour.request }));
+  }
   return (
     <section id="s24" className={`section ${s.tour}`} aria-labelledby="tour-title">
       <div className={`wrap ${s.layout}`}>
@@ -31,9 +45,10 @@ export default function S24() {
               </li>
             ))}
           </ol>
-          <a className="btn" href={site.phoneHref}>
-              {site.call} · {site.contact}
-            </a>
+          <button type="button" className="btn" onClick={requestVisit}>
+            {tour.action}
+            <ArrowUpRight size={20} aria-hidden />
+          </button>
         </div>
       </div>
     </section>

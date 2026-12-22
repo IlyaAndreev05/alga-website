@@ -78,7 +78,7 @@ export function Carton({ name, icon: Icon }: { name: string; icon: LucideIcon })
       />
       <path d="M-89-6h24m4 0h11m83 0h22" stroke="var(--side-dark)" strokeWidth="2" />
       <Icon x="-83" y="-68" width="31" height="31" strokeWidth="1.7" />
-      <text x="5" y="-54" textAnchor="middle" fontSize="18" fontWeight="600" fill="var(--ink)">
+      <text x="5" y="-54" textAnchor="middle" fontSize="18" fontWeight="650" fill="var(--ink)">
         {name}
       </text>
       <g fill="var(--ink)" transform="translate(-37 -45) scale(.78 .85)">

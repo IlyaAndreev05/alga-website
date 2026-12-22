@@ -1,10 +1,13 @@
 'use client';
-import { labels } from '@/config/content/Season';
-
 import { useEffect, useState, type CSSProperties } from 'react';
 import styles from './Tree.module.css';
 
 const storageKey = 'alga:garland';
+const labels = {
+  garland: 'Гирлянда',
+  enable: 'Включить гирлянду',
+  disable: 'Выключить гирлянду',
+};
 
 export function Lights() {
   const [active, setActive] = useState(false);

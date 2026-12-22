@@ -1,10 +1,22 @@
 'use client';
-import { copy } from '@/config/content/S19';
 
 import { useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import styles from './S19.module.css';
 
+const copy = {
+  title: 'Продажи растут. А склад успевает?',
+  intro:
+    'Сколько заказов вы собираете за смену? А сколько приходит в пик? Проверьте, что останется к вечеру.',
+  capacity: 'Собираете за смену',
+  peak: 'Заказов в пик',
+  button: 'Смоделировать рост объёмов',
+  scenario: 'Кнопка увеличит поток заказов на 50%.',
+  packed: 'Соберёте',
+  pending: 'Останется к вечеру',
+  note: 'Сверьте нагрузку со своей сменой. Резерв на сезон согласуем заранее.',
+  error: 'Введите целое число от 1 до 99999.',
+};
 const cells = Array.from({ length: 60 }, (_, i) => i);
 
 export default function S19() {
@@ -18,14 +30,14 @@ export default function S19() {
   const filled = Math.round((packed / peak) * cells.length);
 
   return (
-    <section className="section ym-hide-content" id="s19">
+    <section className="section" id="s19">
       <div className={`wrap ${styles.grid}`}>
         <div className={styles.controls}>
           <h2>{copy.title}</h2>
           <p>{copy.intro}</p>
           <label className={styles.row}>
             {copy.capacity}
-            <input className="ym-disable-keys"
+            <input
               inputMode="numeric"
               maxLength={5}
               value={capacity}
@@ -56,7 +68,7 @@ export default function S19() {
               max={Math.max(rangeEnd, limit * 3, peak)}
               value={peak}
               onChange={(event) => setPeak(Number(event.target.value))}
-              className={`ym-disable-keys ${styles.slider}`}
+              className={styles.slider}
             />
           </div>
           <button

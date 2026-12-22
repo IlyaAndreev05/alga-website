@@ -1,7 +1,6 @@
-import { arrival } from '@/config/navigation';
 import Arrival from './Arrival';
 
-export const metadata = { title: arrival.pageTitle };
+export const metadata = { title: 'Контакты и въезд на склад в Казани — АЛГА' };
 
 export default function ContactsPage() {
   return <Arrival />;

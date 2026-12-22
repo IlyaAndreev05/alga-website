@@ -1,276 +1,549 @@
 'use client';
 
-import Link from 'next/link';
-import { useId, useState, useRef } from 'react';
-import { site } from '@/config/site';
-import { tariffs } from '@/config/tariffs';
-import { calculator as t } from '@/config/calculator';
-import { calculate, compareCosts, estimateText, formatMoney, formatNumber, type CalculationInput, type Scheme, type WarehouseInput } from '@/lib/calculation';
+import { useState, useEffect, useRef } from 'react';
+import { ArrowDownRight, Download, ReceiptText, Search, X } from 'lucide-react';
+import {
+  discountSteps,
+  groups,
+  lookup,
+  money,
+  parseTask,
+  quote,
+  rates,
+  sizes,
+  storageRate,
+  tiers,
+  valueOf,
+  type Edit,
+  type Input,
+} from '@/lib/quote';
+import { publicPath } from '@/lib/paths';
 import s from './S08.module.css';
-import { trackGoal } from '@/lib/metrics';
 
-type FieldProps = {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  integer?: boolean;
-  error?: string;
-  required?: boolean;
+const t = {
+  title: 'Калькулятор фулфилмента',
+  intro: 'Выберите работы из прайса или опишите поставку своими словами.',
+  priceList: 'Полный прайс-лист',
+  source: 'Скачать тарифы в CSV',
+  mode: 'Схема отгрузки',
+  fbo: 'Партия на склад',
+  fbs: 'Заказы покупателям',
+  desc: 'Описать словами',
+  regular: 'По параметрам',
+  description: 'Товар, количество и работы',
+  prompt: 'Упаковать 300 футболок в пакеты и наклеить этикетки',
+  parse: 'Рассчитать по описанию',
+  check: 'Сверьте работы в смете. Если чего-то не хватает, дополните описание.',
+  unclear: 'Напишите, сколько товаров в партии и какие работы нужны.',
+  unrecognized: 'Не удалось определить работы. Уточните, нужна ли приёмка, упаковка, проверка или маркировка.',
+  pending: 'Обновите смету по новому описанию.',
+  missingDays: 'Добавьте в описание срок хранения в сутках.',
+  tiers: 'Категория определяется по фактическому объёму одной упаковки.',
+  extras: 'Фиксацию крышек нужно оценить отдельно. Она не входит в расчёт.',
+  boxes: 'Укладка учтена. Для покупки коробов добавьте их размер и количество в режиме «По параметрам».',
+  delivery: 'Для расчёта доставки укажите направление и количество мест в режиме «По параметрам».',
+  packing: 'Стоимость упаковки в ставку FBS по объёму не включена.',
+  missingQty: 'Укажите, сколько штук в партии.',
+  comparison: 'Из сравнения перенесены количество, пакет с клапаном M и маркировка.',
+  qty: 'Количество, шт.',
+  unit: 'За штуку',
+  total: 'За партию',
+  jobs: 'Работы и материалы',
+  fee: 'Цена с учётом габарита',
+  volume: 'Объём одной упаковки, л',
+  days: 'Хранение, суток',
+  included: 'В ставку входят приёмка, сборка, маркировка, сканирование КИЗ и отгрузка.',
+  price: 'По объёму',
+  dimension: 'По габаритам',
+  sizeLabel: 'Сумма трёх сторон и вес',
+  sizeNote: 'Только сборка. Выберите категорию, в которую товар входит и по размеру, и по весу.',
+  otherSize: 'Больше 60 см или 5 кг',
+  store: 'Хранение',
+  liter: 'за литр в сутки',
+  applied: 'Согласованная скидка на работы',
+  full: 'Без скидки',
+  find: 'Найти услугу или город',
+  notFound: 'Такой позиции нет в прайсе. Уточните стоимость отдельно.',
+  choose: 'Отметьте работы в одной из категорий.',
+  selected: 'Выбрано',
+  clear: 'Снять выбор',
+  dimensions: 'Габарит',
+  count: 'Объём или количество',
+  scale: 'Множитель к ставке',
+  sum: 'Смета',
+  copy: 'Обсудить расчёт',
+  save: 'Скачать смету',
+  back: 'К смете',
+  no: 'Проверьте параметры',
+  estimate: 'Включены только выбранные позиции. Закрепим стоимость до приёмки товара.',
+  descMode: 'Способ ввода',
+  id: 'АЛГА',
+  empty: 'Выберите категорию по объёму или запросите индивидуальную ставку.',
+  period: 'Для хранения по FBO уточните расчётный период до оплаты.',
+  min: 'л и меньше',
+  per: 'за шт.',
+  equal: '×',
 };
-
-function Field({ id, label, value, onChange, integer, error, required = true }: FieldProps) {
-  return (
-    <div className={s.field}>
-      <label htmlFor={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
-      <input className="ym-disable-keys" id={id} required={required} type="text" inputMode={integer ? 'numeric' : 'decimal'} autoComplete="off" spellCheck={false}
-        value={value} maxLength={18} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
-        onChange={(event) => onChange(event.target.value)} />
-
-    </div>
-  );
-}
-
-function Errors({ errors, prefix }: { errors: Record<string, string>; prefix: string }) {
-  const entries = Object.entries(errors);
-  if (!entries.length) return null;
-  return (
-    <div className={s.errors} role="alert">
-      <strong>{t.errors.title}</strong>
-      <ul>{entries.map(([key, message]) => (
-        <li key={key} id={`${prefix}-${key}-error`}>
-          <a href={`#${prefix}-${key}`} onClick={(event) => {
-            const field = document.getElementById(`${prefix}-${key}`);
-            if (!field) return;
-            event.preventDefault();
-            const details = field.closest('details');
-            if (details) details.open = true;
-            field.focus();
-            field.scrollIntoView({ block: 'center' });
-          }}>{message}</a>
-        </li>
-      ))}</ul>
-    </div>
-  );
-}
-
-function Contacts() {
-  return <div className={s.contacts}><a href={site.phoneHref}>{site.phone}</a><a href={`mailto:${site.email}`}>{site.email}</a></div>;
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return <div className={s.row}><span>{label}</span><strong>{value}</strong></div>;
-}
-
-function saveEstimate(text: string) {
-  const blob = new Blob(['\uFEFF', text], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = t.filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-const initialInput: CalculationInput = {
-  scheme: 'FBO', quantity: '1', incoming: '1', length: '10', width: '10', height: '10', stock: '0', weekly: '1', days: '1', operations: {},
+const types = ['FBO', 'FBS'] as const;
+const start = (task: string): Input => {
+  const input = parseTask(task);
+  return {
+    ...input,
+    qty: task ? input.qty : '100',
+    days: input.days || (/хранени/i.test(task) && !/без хранения/i.test(task) ? '' : '0'),
+    selection: task ? input.selection : { 44: {}, 16: {} },
+    bySize: false,
+    discount: 0,
+    size: 40,
+  };
 };
-const groups = Array.from(new Set(tariffs.operations.map((operation) => operation.group)));
+function Amount({ amount }: { amount: number }) {
+  const node = useRef<HTMLSpanElement>(null);
+  const last = useRef(amount);
+  useEffect(() => {
+    const span = node.current;
+    if (!span) return;
+    const prev = last.current;
+    if (prev === amount || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      last.current = amount;
+      span.textContent = money(amount);
+      return;
+    }
+    const start = performance.now();
+    let raf = 0;
+    function frame(time: number) {
+      const p = Math.min(1, Math.max(0, (time - start) / 210));
+      last.current = p === 1 ? amount : prev + (amount - prev) * (1 - (1 - p) ** 3);
+      if (span) span.textContent = money(last.current);
+      if (p < 1) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [amount]);
+  return <span ref={node}>{money(amount)}</span>;
+}
+export default function S08() {
+  return <Calculator />;
+}
 
-export function Calculator({ standalone = false, initialScheme = 'FBO' }: { standalone?: boolean; initialScheme?: Scheme }) {
-  const prefix = useId();
-  const [input, setInput] = useState<CalculationInput>({ ...initialInput, scheme: initialScheme });
-  const [selected, setSelected] = useState<Record<Scheme, Record<string, string>>>({ FBO: {}, FBS: {} });
-  const scheme = input.scheme;
-  const started = useRef(false);
-  const received = useRef(false);
-  const operations = selected[scheme];
-  const current = { ...input, operations };
-  const result = calculate(current, tariffs);
+export function Calculator({
+  task = '',
+  standalone = false,
+  initialScheme = 'FBO',
+}: {
+  task?: string;
+  standalone?: boolean;
+  initialScheme?: Input['mode'];
+}) {
   const Heading = standalone ? 'h1' : 'h2';
-  const field = (key: Exclude<keyof CalculationInput, 'scheme' | 'operations'>, label: string, integer = false) => (
-    <Field key={key} id={`${prefix}-${key}`} label={label} value={input[key]} integer={integer} error={result.errors[key]}
-      onChange={(value) => setInput((previous) => ({ ...previous, [key]: value }))} />
-  );
-  function updateOperation(id: string, value: string | null) {
-    setSelected((previous) => {
-      const next = { ...previous[scheme] };
-      if (value === null) delete next[id];
-      else next[id] = value;
-      return { ...previous, [scheme]: next };
-    });
+  const [form, setForm] = useState<Input>(() => (task ? start(task) : { ...start(''), mode: initialScheme }));
+  const [draft, setDraft] = useState(task);
+  const [textMode, setTextMode] = useState(Boolean(task));
+  const [applied, setApplied] = useState(task);
+  const [compared, setCompared] = useState(false);
+  const pending = textMode && (!draft.trim() || draft.trim() !== applied.trim());
+  const [find, setFind] = useState('');
+  const [group, setGroup] = useState(task && Object.keys(form.selection).length ? t.selected : groups[0]);
+  const { mode, qty, volume, days, selection, bySize, size, discount } = form;
+  const result = pending
+    ? { lines: [], total: 0, perItem: 0, error: !draft.trim() ? t.unclear : t.pending }
+    : quote(form);
+  const error = textMode && !pending && result.error
+    ? (!qty && t.missingQty) ||
+      (mode === 'FBO' && !Object.keys(selection).length && t.unrecognized) ||
+      (mode === 'FBS' && volume && !days && t.missingDays) ||
+      result.error
+    : result.error;
+  const packageMode = mode === 'FBS' && !bySize;
+  const chosen = Object.keys(selection).map(Number);
+  const tier = tiers.find((t) => valueOf(volume) <= t.max && valueOf(volume) > 0);
+  const receipt = useRef<HTMLElement>(null);
+  const patch = (obj: Partial<Input>) => {
+    setCompared(false);
+    setApplied('');
+    setForm((old) => ({ ...old, ...obj }));
+  };
+  useEffect(() => {
+    if (standalone) return;
+    function compare(event: Event) {
+      const qty = (event as CustomEvent<string>).detail;
+      setForm({ ...start(''), qty });
+      setTextMode(false);
+      setCompared(true);
+      setFind('');
+      setGroup(t.selected);
+      setDraft('');
+      setApplied('');
+    }
+    window.addEventListener('alga:comparison', compare);
+    return () => window.removeEventListener('alga:comparison', compare);
+  }, [standalone]);
+  function change(id: number, edit?: Edit) {
+    const sel = { ...selection };
+    if (edit) sel[id] = { ...sel[id], ...edit };
+    else delete sel[id];
+    patch({ selection: sel });
   }
+  function analyze() {
+    setCompared(false);
+    const next = start(draft.trim());
+    setForm(next);
+    setApplied(draft.trim());
+    setFind('');
+    setGroup(Object.keys(next.selection).length ? t.selected : groups[0]);
+  }
+  const notes = [
+    mode === 'FBO' && /фиксаци[яию] крышек/i.test(applied) && t.extras,
+    mode === 'FBO' && selection[27] && !selection[65] && !selection[66] && t.boxes,
+    mode === 'FBO' && /отгруз|достав/i.test(applied) && !chosen.some((id) => id >= 79) && t.delivery,
+    packageMode && /упаковк|упаковать/i.test(applied) && !/без упаковки/i.test(applied) && t.packing,
+  ].filter((note): note is string => Boolean(note));
+  const taskText = [
+    t.id + ' · ' + mode + ' · ' + qty + ' шт.',
+    ...result.lines.map((l) => l.label + ' · ' + l.detail + ' = ' + money(l.amount)),
+    t.total + ' ' + money(result.total),
+    t.unit + ' ' + money(result.perItem),
+    ...notes,
+    t.estimate,
+  ].join('\n');
+  const work = result.lines.map((line) => line.label).join(', ');
+  useEffect(() => {
+    if (standalone) return;
+    const detail = result.error ? { qty: '', work: '', estimate: '' } : { qty, work, estimate: taskText };
+    window.dispatchEvent(new CustomEvent('alga:batch', { detail }));
+  }, [standalone, qty, work, taskText, result.error]);
+
+  function download() {
+    const url = URL.createObjectURL(new Blob(['\ufeff' + taskText], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ALGA-' + mode + '-' + qty + '.txt';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const query = find.trim().toLocaleLowerCase('ru');
+  const list = rates.filter(
+    (r) =>
+      (r.id < 39 || r.id > 41) &&
+      (query
+        ? (r.name + ' ' + r.unit + ' ' + r.group).toLowerCase().includes(query)
+        : group === t.selected
+          ? Boolean(selection[r.id])
+          : r.group === group),
+  );
   return (
-    <section className={s.section} data-calculator="" id="s08" onChangeCapture={() => {
-      if (!started.current) { started.current = true; trackGoal('calc_start'); }
-    }} onBlur={() => {
-      if (started.current && !received.current && result.valid && (scheme === 'FBS' || result.lines.length)) {
-        received.current = true; trackGoal('calc_result', { scheme: scheme === 'FBS' ? 'fbs' : 'fbo' });
-      }
-    }} aria-labelledby={`${prefix}-title`}>
-      <div className={s.container}>
-        <Heading className={s.title} id={`${prefix}-title`}>{t.title}</Heading>
-        <p className={s.intro}>{t.intro}</p>
-        <nav className={s.links} aria-label={t.navigation}>
-          <Link href="/prices">{t.prices}</Link>
-          <Link href="/warehouse-costs">{t.compare}</Link>
-        </nav>
+    <section id="s08" className={`section ${s.section}`} aria-labelledby="s08-title">
+      <div className="wrap">
+        <Heading id="s08-title" className={s.title}>
+          {t.title}
+        </Heading>
+        <p className={`lead ${s.intro}`}>{t.intro}</p>
+        <div className={s.links}>
+          <a href={publicPath('/prices/')}>{t.priceList}</a>
+          <a href={publicPath('/prices/alga.csv')} download="ALGA.csv">
+            <Download aria-hidden size={16} /> {t.source}
+          </a>
+        </div>
         <div className={s.grid}>
           <div className={s.entry}>
-            <p className={s.hint}>{t.required}</p>
-            <fieldset className={s.step}>
-              <legend>{t.steps.scheme}</legend>
-              <div className={s.schemes}>
-                {(['FBO', 'FBS'] as const).map((value) => (
-                  <label key={value} className={s.scheme}>
-                    <input className="ym-disable-keys" type="radio" name={`${prefix}-scheme`} value={value} checked={scheme === value}
-                      onChange={() => { received.current=false; trackGoal('calc_step', {step_id:'scheme', scheme:value === 'FBS' ? 'fbs' : 'fbo'}); setInput((previous) => ({ ...previous, scheme: value })); }} />
-                    <span><strong>{t.schemes[value].name}</strong>{t.schemes[value].description}</span>
-                  </label>
-                ))}
+            <div className={s.modes} role="group" aria-label={t.descMode}>
+              {[false, true].map((m) => (
+                <button key={String(m)} aria-pressed={m === textMode} onClick={() => setTextMode(m)}>
+                  {m ? t.desc : t.regular}
+                </button>
+              ))}
+            </div>
+            {compared && !textMode && <p role="status">{t.comparison}</p>}
+            {textMode && (
+              <div className={s.prompt}>
+                <label htmlFor="s08-text">{t.description}</label>
+                <textarea
+                  id="s08-text"
+                  rows={4}
+                  placeholder={t.prompt}
+                  value={draft}
+                  maxLength={500}
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+                <button type="button" className="btn" disabled={!draft.trim()} onClick={analyze}>
+                  {t.parse}
+                  <ArrowDownRight aria-hidden size={18} />
+                </button>
+                {!error && <p role="status">{t.check}</p>}
               </div>
-            </fieldset>
-            <Errors errors={result.errors} prefix={prefix} />
-            <fieldset className={s.step}>
-              <legend>{t.steps.goods}</legend>
-              <p className={s.hint}>{t.schemes[scheme].hint}</p>
-              {scheme === 'FBO' ? (
-                <div className={s.fields}>{field('quantity', t.fields.quantity, true)}{field('incoming', t.fields.incoming)}</div>
-              ) : (
-                <>
-                  <div className={s.fields}>{field('quantity', t.fields.quantity, true)}{field('weekly', t.fields.weekly, true)}{field('stock', t.fields.stock, true)}{Number(input.stock) > 0 && field('days', t.fields.days, true)}</div>
-                  <div className={s.dimensions}>{field('length', t.fields.length)}{field('width', t.fields.width)}{field('height', t.fields.height)}</div>
-                  <p className={s.hint}>{t.storageHint}</p>
-                </>
-              )}
-            </fieldset>
-            {groups.length > 0 && (
-              <fieldset className={s.step}>
-                <legend>{t.steps.operations}</legend>
-                <p className={s.hint}>{t.operationHint}</p>
-                {groups.map((group) => {
-                  const items = tariffs.operations.filter((operation) => operation.group === group);
-                  const count = items.filter((operation) => Object.prototype.hasOwnProperty.call(operations, operation.id)).length;
-                  return (
-                    <details className={s.group} key={group}>
-                      <summary>{group}{count > 0 && <span className={s.count}>{count}</span>}</summary>
-                      {items.map((operation) => {
-                        const checked = Object.prototype.hasOwnProperty.call(operations, operation.id);
-                        const key = `op-${operation.id}`;
+            )}
+            {!textMode && (
+              <>
+                <div className={s.schemes} role="group" aria-label={t.mode}>
+                  {types.map((k) => (
+                    <button key={k} aria-pressed={mode === k} onClick={() => patch({ mode: k })}>
+                      <b>{k}</b>
+                      <span>{k === 'FBO' ? t.fbo : t.fbs}</span>
+                    </button>
+                  ))}
+                </div>
+                {mode === 'FBS' && (
+                  <div className={s.modes}>
+                    {[false, true].map((b) => (
+                      <button key={String(b)} aria-pressed={bySize === b} onClick={() => patch({ bySize: b })}>
+                        {b ? t.dimension : t.price}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className={s.columns}>
+                  <label>
+                    {t.qty}
+                    <input
+                      id="s08-qty"
+                      inputMode="numeric"
+                      value={qty}
+                      maxLength={6}
+                      onChange={(e) => patch({ qty: e.target.value })}
+                    />
+                  </label>
+                  {packageMode && (
+                    <>
+                      <label>
+                        {t.volume}
+                        <input
+                          id="s08-volume"
+                          inputMode="decimal"
+                          value={volume}
+                          maxLength={11}
+                          onChange={(e) => patch({ volume: e.target.value })}
+                        />
+                      </label>
+                      <label>
+                        {t.days}
+                        <input
+                          id="s08-days"
+                          inputMode="numeric"
+                          value={days}
+                          maxLength={4}
+                          onChange={(e) => patch({ days: e.target.value })}
+                        />
+                      </label>
+                      <label>
+                        {t.applied}
+                        <select value={discount} onChange={(e) => patch({ discount: Number(e.target.value) })}>
+                          {discountSteps.map((n) => (
+                            <option key={n} value={n}>
+                              {n ? n + '%' : t.full}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </>
+                  )}
+                  {mode === 'FBS' && bySize && (
+                    <label>
+                      {t.sizeLabel}
+                      <select value={size} onChange={(e) => patch({ size: Number(e.target.value) })}>
+                        {[39, 40, 41].map((id) => (
+                          <option key={id} value={id}>
+                            {lookup(id).name}
+                          </option>
+                        ))}
+                        <option value={0}>{t.otherSize}</option>
+                      </select>
+                    </label>
+                  )}
+                </div>
+                {mode === 'FBS' ? (
+                  bySize ? (
+                    <p className="small">{size ? t.sizeNote : t.empty}</p>
+                  ) : (
+                    <>
+                      <p>{t.tiers}</p>
+                      <div className={s.bands}>
+                        {tiers.map((b) => (
+                          <div key={b.id} aria-current={tier?.id === b.id ? 'true' : undefined}>
+                            <b>{b.id}</b>
+                            <small>≤ {b.max.toLocaleString('ru-RU')} л</small>
+                            <strong>{money(b.price)}</strong>
+                          </div>
+                        ))}
+                      </div>
+                      <p>{t.included}</p>
+                      <p className="small">
+                        {t.store} · {money(storageRate)} {t.liter}
+                      </p>
+                    </>
+                  )
+                ) : (
+                  <>
+                    <div className={s.tools}>
+                      <h3>{t.jobs}</h3>
+                      <button
+                        onClick={() => {
+                          patch({ selection: {} });
+                          setFind('');
+                          setGroup(groups[0]);
+                        }}
+                      >
+                        {t.clear}
+                      </button>
+                    </div>
+                    <div className={s.filters}>
+                      <select
+                        aria-label={t.jobs}
+                        value={group}
+                        onChange={(e) => {
+                          setGroup(e.target.value);
+                          setFind('');
+                        }}
+                      >
+                        {[...groups, t.selected].map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                            {g === t.selected ? ' · ' + chosen.length : ''}
+                          </option>
+                        ))}
+                      </select>
+                      <label>
+                        <Search size={16} aria-hidden />
+                        <input
+                          type="search"
+                          aria-label={t.find}
+                          placeholder={t.find}
+                          value={find}
+                          onChange={(e) => setFind(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                    {!list.length && <p className="small">{query ? t.notFound : t.choose}</p>}
+                    <div className={s.list}>
+                      {list.map((r) => {
+                        const edit = selection[r.id];
+                        const k = edit?.factor ?? r.factor ?? 1;
                         return (
-                          <div key={operation.id} className={s.operation}>
-                            <div className={s.operationName}>
-                              <label>
-                                <input className="ym-disable-keys" type="checkbox" checked={checked} onChange={(event) => updateOperation(operation.id, event.target.checked ? '1' : null)} />
-                                <span>{operation.name}</span>
-                              </label>
-                              <Link href={`/prices#${operation.id.toLowerCase()}`}>{t.details}</Link>
-                            </div>
-                            {checked && <Field id={`${prefix}-${key}`} label={t.operationQuantity(operation.name, operation.unit)}
-                              value={operations[operation.id] ?? ''} error={result.errors[key]} onChange={(value) => updateOperation(operation.id, value)} />}
+                          <div key={r.id} className={s.option} data-active={!!edit}>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={!!edit}
+                                onChange={(e) => change(r.id, e.target.checked ? {} : undefined)}
+                              />
+                              <span>{r.name}</span>
+                              <b title={t.fee}>
+                                {money(r.price * k)} / {r.unit}
+                              </b>
+                            </label>
+                            {edit && (
+                              <div className={s.adjust}>
+                                {r.factor && (
+                                  <label>
+                                    {t.dimensions}
+                                    <select
+                                      aria-label={t.dimensions + ' · ' + r.name}
+                                      value={k}
+                                      onChange={(e) => change(r.id, { factor: Number(e.target.value) })}
+                                    >
+                                      {sizes.map((o) => (
+                                        <option key={o.value} value={o.value}>
+                                          {o.label} × {o.value.toLocaleString('ru-RU')}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                )}
+                                <label>
+                                  {r.unit}
+                                  <input
+                                    aria-label={t.count + ' · ' + r.name + ' · ' + r.unit}
+                                    inputMode={r.unit === 'м³' ? 'decimal' : 'numeric'}
+                                    maxLength={11}
+                                    value={edit.count ?? ''}
+                                    placeholder={edit.count === '' ? t.count : r.unit === 'шт.' ? qty : '1'}
+                                    onChange={(e) => change(r.id, { count: e.target.value || undefined })}
+                                  />
+                                </label>
+                              </div>
+                            )}
+                            {r.id === 5 && edit && <p className="small">{t.period}</p>}
                           </div>
                         );
                       })}
-                    </details>
-                  );
-                })}
-              </fieldset>
+                    </div>
+                    <button
+                      type="button"
+                      className={s.selected}
+                      onClick={() => {
+                        setFind('');
+                        setGroup(t.selected);
+                      }}
+                    >
+                      {t.selected} · {chosen.length}
+                    </button>
+                  </>
+                )}
+              </>
             )}
           </div>
-          <aside className={s.receipt} aria-labelledby={`${prefix}-receipt`}>
-            <h2 id={`${prefix}-receipt`}>{t.receipt}</h2>
-            <div aria-live="polite" aria-atomic="true" className={`ym-hide-content ${s.summary}`}>
-              {!result.valid ? <p>{t.fixErrors}</p> : (
-                <>
-                  <Row label={t.scheme} value={t.schemes[scheme].name} />
-                  {result.metrics.map((metric) => <Row key={metric.label} {...metric} />)}
-                  {result.lines.map((line) => (
-                    <div className={s.line} key={line.id}>
-                      <Row label={line.name} value={line.amount === null ? t.unknown : formatMoney(line.amount)} />
-                      <small>{t.lineQuantity(formatNumber(line.quantity), line.unit)}</small>
+          <button className={s.compact} onClick={() => receipt.current?.scrollIntoView({ block: 'start' })}>
+            {t.back} <b>{error ? (textMode ? '' : t.no) : money(result.total)}</b> ↓
+          </button>
+          <aside ref={receipt} className={s.receipt} aria-label={t.sum}>
+            <div className={s.row}>
+              <h3>
+                {t.sum}{!pending && ' · ' + mode}
+              </h3>
+              <ReceiptText size={30} aria-hidden />
+            </div>
+            {error ? (
+              <p role={pending ? 'status' : 'alert'}>{error}</p>
+            ) : (
+              <>
+                <div className={s.lines}>
+                  {result.lines.map((l, i) => (
+                    <div className={s.line} key={l.label + l.detail}>
+                      <span>
+                        {l.label}
+                        <small>{l.detail}</small>
+                      </span>
+                      <b>{money(l.amount)}</b>
+                      {!textMode && mode === 'FBO' && i < chosen.length && (
+                        <button aria-label={'Убрать ' + l.label} onClick={() => change(chosen[i])}>
+                          <X size={15} />
+                        </button>
+                      )}
                     </div>
                   ))}
-                  {result.knownSubtotal !== null && result.total === null && <Row label={t.knownSubtotal} value={formatMoney(result.knownSubtotal)} />}
-                  {result.perItem !== null && <Row label={t.perItem} value={formatMoney(result.perItem)} />}
-                  <div className={s.total}>
-                    <span>{scheme === 'FBS' ? t.weekTotal : t.total}</span>
-                    <strong>{result.total === null ? t.individual : formatMoney(result.total)}</strong>
-                  </div>
-                  {result.notes.map((note) => <p className={s.hint} key={note}>{note}</p>)}
-                </>
-              )}
-            </div>
-            {result.valid && <button type="button" data-goal="estimate_download" className={s.save} onClick={() => saveEstimate(estimateText(current, result))}>{t.save}</button>}
-            <p className={s.hint}>{t.estimate}</p>
-            <Contacts />
-            <div className={s.code} aria-hidden="true" />
+                </div>
+                <div className={s.row}>
+                  <span>{t.unit}</span>
+                  <b>{money(result.perItem)}</b>
+                </div>
+                <div aria-live="polite" className={s.total}>
+                  {t.total}
+                  <strong>
+                    <Amount amount={result.total} />
+                  </strong>
+                </div>
+                {notes.map((note) => (
+                  <p className="small" key={note}>
+                    {note}
+                  </p>
+                ))}
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => window.dispatchEvent(new CustomEvent('alga:request', { detail: taskText }))}
+                >
+                  {t.copy}
+                </button>
+                <button type="button" className={s.save} onClick={download}>
+                  <Download aria-hidden size={18} />
+                  {t.save}
+                </button>
+                <small>{t.estimate}</small>
+              </>
+            )}
+            <div aria-hidden className={s.code} />
           </aside>
         </div>
       </div>
     </section>
   );
 }
-
-export function WarehouseCalculator() {
-  const prefix = useId();
-  const [values, setValues] = useState<WarehouseInput>({ rent: '', payroll: '', equipment: '', materials: '', other: '', fulfillment: '', extra: '' });
-  const result = compareCosts(values);
-  const w = t.warehouse;
-  const field = (key: keyof WarehouseInput) => (
-    <Field key={key} id={`${prefix}-${key}`} label={w.fields[key]} required={key === 'fulfillment'} value={values[key]} error={result.errors[key]}
-      onChange={(value) => setValues((previous) => ({ ...previous, [key]: value }))} />
-  );
-  return (
-    <section className={s.section} data-calculator="" aria-labelledby={`${prefix}-title`}>
-      <div className={s.container}>
-        <h1 className={s.title} id={`${prefix}-title`}>{w.title}</h1>
-        <p className={s.intro}>{w.intro}</p>
-        <nav className={s.links} aria-label={t.navigation}>
-          <Link href="/calculator">{w.back}</Link><Link href="/prices">{t.prices}</Link>
-        </nav>
-        <div className={s.grid}>
-          <div className={s.entry}>
-            <p className={s.hint}>{t.required}</p>
-            <Errors errors={result.errors} prefix={prefix} />
-            <fieldset className={s.step}>
-              <legend>{w.own}</legend><p className={s.hint}>{w.ownHint}</p>
-              <div className={s.fields}>{field('rent')}{field('payroll')}{field('equipment')}{field('materials')}{field('other')}</div>
-            </fieldset>
-            <fieldset className={s.step}>
-              <legend>{w.outsource}</legend><p className={s.hint}>{w.outsourceHint}</p>
-              <div className={s.fields}>{field('fulfillment')}{field('extra')}</div>
-            </fieldset>
-          </div>
-          <aside className={s.receipt} aria-labelledby={`${prefix}-comparison`}>
-            <h2 id={`${prefix}-comparison`}>{w.result}</h2>
-            <div className={`ym-hide-content ${s.summary}`} aria-live="polite" aria-atomic="true">
-              {result.own === null || result.outsource === null ? (
-                <p>{Object.keys(result.errors).length ? t.fixErrors : w.prompt}</p>
-              ) : (
-                <>
-                  {([[w.own, result.own], [w.outsource, result.outsource]] as const).map(([label, amount]) => (
-                    <div key={label} className={s.chartRow}>
-                      <Row label={label} value={formatMoney(amount)} />
-                      <div className={s.track} aria-hidden="true"><div style={{ width: `${amount / Math.max(result.own ?? 0, result.outsource ?? 0) * 100}%` }} /></div>
-                    </div>
-                  ))}
-                  <div className={s.total}>
-                    {result.own === result.outsource ? <strong>{w.equal}</strong> : (
-                      <><span>{result.own > result.outsource ? w.outsourceWins : w.ownWins}</span><strong>{formatMoney(Math.abs(result.own - result.outsource))}</strong></>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-            <p className={s.hint}>{w.note}</p><Contacts />
-          </aside>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function S08() { return <Calculator />; }
-export default S08;

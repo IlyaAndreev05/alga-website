@@ -1,10 +1,18 @@
 'use client';
-import { copy } from '@/config/content/S12';
-
-import { site } from '@/config/site';
 
 import { ArrowRight, ArrowUpRight, PackageCheck, ReceiptText } from 'lucide-react';
 import styles from './S12.module.css';
+
+const copy = {
+  title: 'Переходите в АЛГА с тарифом другого фулфилмента',
+  body: 'Пришлите смету и объём отгрузок за месяц. Проверим, сможем ли сохранить вашу ставку на те же работы. Цену согласуем до переезда.',
+  action: 'Перейти в АЛГА',
+  request: 'Хочу перейти в АЛГА с тарифом другого фулфилмента. Готов прислать смету и объём отгрузок за месяц. Сверим условия до переезда?',
+  label: 'Маршрут поставки',
+  from: 'Ваш склад',
+  to: 'АЛГА',
+  note: 'Сначала согласуем тариф. Потом везём товар.',
+};
 
 export default function S12() {
   return (
@@ -26,9 +34,13 @@ export default function S12() {
           </div>
           <p>{copy.note}</p>
         </div>
-        <a className="btn" href={site.phoneHref}>
-              {site.call} · {site.contact}
-            </a>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => window.dispatchEvent(new CustomEvent('alga:request', { detail: copy.request }))}
+        >
+          {copy.action}<ArrowUpRight aria-hidden size={20} />
+        </button>
       </div>
     </section>
   );

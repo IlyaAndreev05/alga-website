@@ -1,12 +1,28 @@
 'use client';
-import { offer, tag } from '@/config/content/S04';
-
-import { site } from '@/config/site';
 
 import { ArrowUpRight, Scissors } from 'lucide-react';
 import styles from './S04.module.css';
 
+const promo = process.env.NEXT_PUBLIC_TRIAL !== 'off';
+const offer = promo
+  ? {
+      title: 'Первая поставка по себестоимости',
+      why: 'Почему нам это выгодно?',
+      reason: 'Так мы привлекаем новых клиентов. Большинство остаётся с нами надолго, и мы зарабатываем на следующих поставках.',
+      button: 'Попробовать по себестоимости',
+      context: 'Первая поставка по себестоимости · Запрос условий',
+    }
+  : {
+      title: 'Пробная партия',
+      button: 'Обсудить пробную партию',
+      context: 'Пробная партия',
+    };
+const tag = 'АЛГА / 01';
+
 export default function S04() {
+  function openDraft() {
+    window.dispatchEvent(new CustomEvent('alga:request', { detail: offer.context }));
+  }
   return (
     <section id="s04" className="section" aria-labelledby="trial-heading">
       <div className="wrap">
@@ -25,9 +41,10 @@ export default function S04() {
               <span className={styles.bars} />
               <span className="kicker">{tag}</span>
             </div>
-            <a className="btn" href={site.phoneHref}>
-              {site.call} · {site.contact}
-            </a>
+            <button type="button" className="btn" onClick={openDraft}>
+              {offer.button}
+              <ArrowUpRight size={20} aria-hidden />
+            </button>
           </div>
         </div>
       </div>

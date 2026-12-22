@@ -42,14 +42,14 @@
 .steps button {
   min-height: 48px;
   border-bottom: 3px solid var(--line);
-  font-weight: var(--weight-semibold);
+  font-weight: 600;
 }
 .steps button:hover {
   background: var(--paper);
 }
 .steps button[aria-pressed='true'] {
   border-color: var(--orange);
-  font-weight: var(--weight-bold);
+  font-weight: 800;
 }
 .detail p:first-of-type {
   min-height: 4.35em;

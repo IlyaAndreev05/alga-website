@@ -23,7 +23,7 @@
   padding: var(--s1) var(--s2);
   border: 1px solid var(--ink);
   border-radius: var(--radius);
-  font-weight: var(--weight-semibold);
+  font-weight: 600;
   transition: background 0.18s;
 }
 .switch button:hover {

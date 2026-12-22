@@ -40,7 +40,7 @@ jobs:
           grep -q '/alga-website/images/duo.webp' out/index.html
           grep -q '/alga-website/images/team.webp' out/index.html
           test -s out/images/alga.mp4
-          grep -q 'Ильнар</span>' out/index.html
+          grep -q 'Ильнур</span>' out/index.html
           tar -cf "$RUNNER_TEMP/site.tar" -C out .
       - uses: actions/upload-artifact@v4
         with:

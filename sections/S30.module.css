@@ -82,7 +82,7 @@
   text-align: left;
   gap: var(--s2);
   font-size: var(--sub);
-  font-weight: var(--weight-semibold);
+  font-weight: 650;
   letter-spacing: -0.035em;
   line-height: 1.15;
   outline-offset: -4px;

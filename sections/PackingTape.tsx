@@ -1,7 +1,7 @@
-'use client';
-import { t } from '@/config/content/PackingTape';
 import { useEffect, useRef, useState } from 'react';
 import s from './PackingTape.module.css';
+
+const t = { brand: 'АЛГА', replay: 'Повторить заклеивание коробки' };
 
 function Roll() {
   return (
@@ -110,7 +110,7 @@ export default function PackingTape() {
         <path d="M0 0H436L577 -97" stroke="var(--lid)" strokeWidth="2" fill="none" />
         <path d="M70.4 -48.4H506.4V8" stroke="var(--print)" strokeWidth="2.8" fill="none" />
         <g fill="var(--print)">
-          <text x="29" y="80" fontSize="74" fontWeight="700" letterSpacing="-4">{t.brand}</text>
+          <text x="29" y="80" fontSize="74" fontWeight="900" letterSpacing="-4">{t.brand}</text>
           <path d="M35 133H68M43 127V104l-7 8m7-8 7 8m10 15V104l-7 8m7-8 7 8" fill="none" stroke="var(--print)" strokeWidth="3" />
           <path d="M301 117H405" stroke="var(--print)" strokeWidth="32" strokeDasharray="4 2 2 3 6 2 1 4 3 1" />
         </g>

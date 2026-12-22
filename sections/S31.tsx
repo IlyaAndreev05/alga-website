@@ -1,27 +1,30 @@
+'use client';
+
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { site } from '@/config/site';
-import { arrival as copy } from '@/config/navigation';
+import { ArrowRight, Map as MapIcon, X } from 'lucide-react';
+import { useState } from 'react';
 import styles from './S31.module.css';
-import arrivalStyles from '@/app/contacts/arrival.module.css';
+
+const copy = {
+  title: 'Вот где нас найти',
+  cta: 'Контакты склада',
+  sign: 'КАЗАНЬ',
+  open: 'Показать Казань на OpenStreetMap',
+  close: 'Закрыть карту',
+  map: 'Обзорная карта Казани без отметки склада',
+  credits: '© Участники OpenStreetMap',
+};
 
 export default function S31() {
+  const [visible, setVisible] = useState(false);
+
   return (
     <section id="s31" className="section" aria-labelledby="s31-title">
       <div className={`wrap ${styles.grid}`}>
         <div className={styles.copy}>
-          <h2 id="s31-title">{copy.locationTitle}</h2>
-          <p>{site.address}</p>
-          <nav className={arrivalStyles.links} aria-label={copy.maps}>
-            <a className="btn light" href={site.maps} rel="noreferrer">
-              {copy.yandex} <ArrowUpRight aria-hidden size={18} />
-            </a>
-            <a className="btn light" href={site.twoGis} rel="noreferrer">
-              {copy.twoGis} <ArrowUpRight aria-hidden size={18} />
-            </a>
-          </nav>
+          <h2 id="s31-title">{copy.title}</h2>
           <Link className="btn" href="/contacts">
-            {copy.locationCta}
+            {copy.cta}
             <ArrowRight aria-hidden size={20} />
           </Link>
         </div>
@@ -54,7 +57,7 @@ export default function S31() {
                   x="0"
                   y="0"
                   textAnchor="middle"
-                  fontWeight="700"
+                  fontWeight="800"
                   textLength="169"
                   lengthAdjust="spacingAndGlyphs"
                   fontSize="var(--sub)"
@@ -63,7 +66,28 @@ export default function S31() {
                 </text>
               </g>
             </svg>
+            <button
+              type="button"
+              className={`btn light small ${styles.toggle}`}
+              aria-expanded={visible}
+              onClick={() => setVisible(!visible)}
+            >
+              {visible ? <X size={18} aria-hidden /> : <MapIcon size={18} aria-hidden />}
+              {visible ? copy.close : copy.open}
+            </button>
+            {visible && (
+              <iframe
+                title={copy.map}
+                referrerPolicy="no-referrer"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=48.86,55.70,49.39,55.91&layer=mapnik"
+              />
+            )}
           </div>
+          {visible && (
+            <figcaption className="small">
+              <a href="https://www.openstreetmap.org/copyright">{copy.credits}</a>
+            </figcaption>
+          )}
         </figure>
       </div>
     </section>

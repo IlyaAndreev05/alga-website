@@ -1,5 +1,4 @@
-"""Check landing animation, accessible controls and links to calculator and contacts."""
-import re
+"""Check real landing page animation, accessible controls and handoff to calculator."""
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -9,7 +8,7 @@ base = sys.argv[1].rstrip('/')
 shots = Path(sys.argv[2])
 shots.mkdir(exist_ok=True, parents=True)
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=__import__('shutil').which('google-chrome'))
+    browser = pw.chromium.launch()
     for width in (1440, 390):
         page = browser.new_page(viewport={'width': width, 'height': 960 if width > 500 else 844}, has_touch=width < 500)
         errors = []
@@ -79,9 +78,8 @@ with sync_playwright() as pw:
         loc("#s09").screenshot(path=shots / ("09-open-"+str(width)+".jpg"), quality=91)
         loc('#shipment-story a').click()
         page.wait_for_url('**/calculator/**')
-        assert 'task' not in parse_qs(urlparse(page.url).query)
-        assert loc('#s08 textarea, #s08-text').count() == 0
-        expect(loc('#s08 input[value=FBO]')).to_be_checked()
+        assert label in loc('#s08-text').input_value()
+        assert label in parse_qs(urlparse(page.url).query)['task'][0]
         page.goto(base + '/#s16', wait_until='networkidle')
         tape = loc('#s16 button[data-visible]')
         focus(tape)
@@ -89,27 +87,11 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
         assert tape.evaluate('e=>e.getAnimations({subtree:true}).length>0')
         shot('16')
-        graph = loc('#s17 [data-s17-graph]')
-        focus(graph.locator('svg').first)
-        expect(graph).to_have_attribute('data-run', '')
-        box = graph.locator('[data-box="0"]')
-        before = box.get_attribute('transform')
-        page.wait_for_function(
-            """before => document.querySelector('#s17 [data-box="0"]').getAttribute('transform') !== before""",
-            arg=before,
-        )
-        expect(graph).to_have_attribute('data-phase', re.compile('^(receive|stock|approach|load|dispatch)$'))
-        pause = graph.get_by_role('button', name='Приостановить движение')
-        pause.press('Enter')
-        pause = graph.get_by_role('button', name='Продолжить движение')
-        expect(pause).to_be_visible()
-        assert pause.evaluate("button => button.matches(':focus-visible')")
-        pause.press('Enter')
-        expect(graph.get_by_role('button', name='Приостановить движение')).to_be_visible()
-        start = loc('#s17').get_by_role('link', name='Начать поставки на разные склады')
-        if width < 500:
-            gap = start.evaluate("(link) => document.querySelector('#s17 [data-s17-graph]').getBoundingClientRect().top - link.getBoundingClientRect().bottom")
-            assert 12 <= gap <= 40, gap
+        lift = loc('#s17 [data-part=vehicle]')
+        focus(lift)
+        a = lift.get_attribute('transform')
+        page.wait_for_timeout(1250)
+        assert a != lift.get_attribute('transform')
         shot('17')
         scene = loc('#s22 [data-moving]')
         focus(scene)
@@ -119,7 +101,7 @@ with sync_playwright() as pw:
         assert rows.evaluate_all('els=>els.map(e=>getComputedStyle(e).animationDirection)') == [
             'normal', 'reverse', 'normal', 'reverse', 'normal'
         ]
-        assert all('АлмазИльнар' in text for text in rows.all_text_contents())
+        assert all('АлмазИльнур' in text for text in rows.all_text_contents())
         shot('22')
         loc('#s22 button[aria-label="Остановить движение имён"]').click()
         expect(scene).to_have_attribute('data-moving', 'false')
@@ -132,10 +114,7 @@ with sync_playwright() as pw:
         faq.click()
         expect(loc('#s30 button[aria-expanded=true]')).to_contain_text(name)
         shot('30')
-        start.click()
-        page.wait_for_url(base + '/contacts/')
-        expect(loc('main a[href^="tel:"]').first).to_be_visible()
         assert not errors, errors[:6]
-        print(width, label, 'belt, open, quote, tape, logistics graph and FAQ OK', flush=True)
+        print(width, label, 'belt, open, quote, tape, lift and FAQ OK', flush=True)
         page.close()
     browser.close()

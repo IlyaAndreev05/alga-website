@@ -1,6 +1,4 @@
 'use client';
-import { trackGoal } from '@/lib/metrics';
-import { labels } from '@/config/content/S22';
 
 import { publicPath } from '@/lib/paths';
 import { useEffect, useRef, useState } from 'react';
@@ -10,6 +8,17 @@ import s from './S22.module.css';
 
 const rows = [1, 2, 3, 4, 5];
 const repeats = [1, 2, 3, 4];
+const labels = {
+  title: 'Давайте знакомиться',
+  names: ['Алмаз', 'Ильнур'],
+  pauseRows: 'Остановить движение имён',
+  resumeRows: 'Возобновить движение имён',
+  founders: 'Алмаз и Ильнур, основатели АЛГА',
+  intro: 'Мы — Алмаз и Ильнур, основатели АЛГА. Покажем, как готовим поставки в Казани.',
+  watch: 'Посмотреть видео',
+  video: 'Как мы готовим поставку',
+  close: 'Закрыть',
+};
 
 export default function S22() {
   const scene = useRef<HTMLDivElement>(null);
@@ -92,8 +101,6 @@ export default function S22() {
         </button>
         <video
           ref={video}
-          onPlay={() => trackGoal('warehouse_video_start')}
-          onEnded={() => trackGoal('warehouse_video_complete')}
           controls
           playsInline
           preload="none"
