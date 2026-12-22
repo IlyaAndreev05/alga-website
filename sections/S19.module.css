@@ -28,22 +28,20 @@
   gap: var(--s2);
   font-weight: 600;
 }
-.row input,
 .row b {
   font-size: var(--sub);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .row input {
-  width: 5em;
-  border-radius: var(--s1);
-  padding: 4px var(--s1);
+  width: 84px;
+  min-width: 0;
+  text-align: right;
 }
 .slider {
   display: block;
   width: 100%;
   margin: 0;
-  accent-color: var(--ink);
   height: 44px;
   cursor: grab;
 }

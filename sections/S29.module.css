@@ -73,9 +73,6 @@
 }
 .sheet input {
   flex: none;
-  width: 18px;
-  height: 18px;
-  accent-color: var(--ink);
   margin: 0;
   transform: translateY(3px);
 }

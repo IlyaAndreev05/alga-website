@@ -62,10 +62,7 @@
   font-weight: 550;
 }
 .stock input {
-  width: 20px;
-  height: 20px;
   margin: 0;
-  accent-color: var(--ink);
   flex: none;
 }
 .stock label:has(input),

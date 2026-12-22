@@ -25,12 +25,8 @@
   gap: var(--s1);
 }
 .form input {
-  color: var(--ink);
   min-width: 0;
   width: 100%;
-  padding: var(--s2);
-  border-radius: var(--s1);
-  font: inherit;
 }
 .switch {
   display: flex;
@@ -124,8 +120,5 @@
   }
   .form label {
     grid-template-columns: 1fr 44%;
-  }
-  .form input {
-    padding: var(--s2) var(--s1);
   }
 }

@@ -17,7 +17,7 @@
 }
 .row {
   display: grid;
-  grid-template-columns: 1fr 44px 68px 44px;
+  grid-template-columns: minmax(0, 1fr) 44px 84px 44px;
   align-items: center;
   padding-block: 4px;
   border-top: 1px solid var(--line);
@@ -36,11 +36,8 @@
   cursor: default;
 }
 .row input {
-  border-radius: var(--s1);
   text-align: center;
-  height: 44px;
   min-width: 0;
-  font-variant-numeric: tabular-nums;
 }
 .map {
   background: var(--milk);

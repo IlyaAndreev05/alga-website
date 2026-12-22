@@ -109,10 +109,8 @@
 }
 .schemes span,
 .entry label,
-.entry select,
 .entry p,
 .receipt small,
-.entry input,
 .save,
 .selected,
 .tools button,
@@ -156,16 +154,9 @@
 .entry textarea {
   width: 100%;
   min-width: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  min-height: 44px;
-  font-size: 16px;
 }
 .entry input[type='checkbox'] {
   flex-shrink: 0;
-  accent-color: var(--ink);
-  width: 19px;
-  height: 19px;
   margin: 0;
 }
 .entry label {
@@ -186,9 +177,6 @@
   opacity: 0.6;
   cursor: default;
 }
-.entry textarea {
-  resize: vertical;
-}
 .tools,
 .row,
 .line,
@@ -208,12 +196,13 @@
 }
 .filters svg {
   position: absolute;
-  top: 15px;
-  left: 12px;
+  top: 50%;
+  inset-inline-start: var(--field-padding);
+  transform: translateY(-50%);
   pointer-events: none;
 }
 .entry .filters input[type='search'] {
-  padding-left: 34px;
+  padding-inline-start: calc(var(--field-padding) + 22px);
 }
 .option {
   padding: 0 12px;
@@ -253,10 +242,6 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   font-size: var(--small);
-}
-.adjust input::placeholder {
-  color: var(--ink);
-  opacity: 1;
 }
 .bands {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -409,6 +394,9 @@
   .adjust {
     margin-left: 0;
     grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .adjust label {
+    grid-template-columns: minmax(0, 1fr);
   }
   .option {
     padding-inline: 8px;

@@ -119,15 +119,6 @@
   width: 100%;
   min-width: 0;
   margin-top: calc(var(--s1) / 2);
-  border-radius: var(--s1);
-  padding: var(--s1);
-  min-height: 44px;
-  color: var(--ink);
-  font: inherit;
-  font-size: max(1rem, var(--small));
-}
-.label input::placeholder {
-  color: var(--muted);
 }
 .label button {
   padding-inline: var(--s1);
@@ -412,6 +403,9 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: var(--s1);
+  padding: 8px;
+  background-color: rgb(255 255 255 / 50%);
+  border-radius: var(--field-radius);
   font-size: var(--small);
   font-weight: 600;
   z-index: 1;
@@ -435,23 +429,13 @@
   display: block;
   width: 100%;
   margin-top: 4px;
-  border-radius: var(--s1);
-  padding: var(--s1);
-  min-height: 44px;
-  font-size: 16px;
-  font-weight: 400;
-}
-.contact input::placeholder {
-  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
 .contact button {
   font-size: var(--body);
 }
 .contact small {
-  position: absolute;
-  top: calc(100% + 6px);
-  width: 100%;
   font-size: 14px;
+  color: var(--field-error);
 }
 @media (max-width: 940px) {
   .main .intro h1 {
@@ -483,11 +467,14 @@
   .main.hero {
     padding-bottom: 0;
   }
+  .main.hero:has(.contact [role='alert']) {
+    --contact-error-space: 48px;
+  }
   .main .stage {
     width: 137%;
     left: -17.5%;
     /* Keep a fixed form area below the front edge of the lid. */
-    margin-bottom: calc(264px - 41.1vw);
+    margin-bottom: calc(264px - 41.1vw + var(--contact-error-space, 0px));
   }
   .main .stage::before,
   .main .stage::after {
@@ -507,15 +494,16 @@
   }
   .main .stage::after {
     top: 55%;
-    height: 265px;
+    height: calc(265px + var(--contact-error-space, 0px));
     mask-image: none;
     box-shadow: inset 0 2px 3px rgb(68 34 12 / 32%);
   }
   .contact {
-    top: calc(55% + 12px);
+    top: calc(55% + 8px);
     width: min(76vw, 390px);
     transform: translateX(-50%);
-    gap: 4px;
+    gap: 3px;
+    padding-block: 6px;
   }
   .main .motion {
     top: calc(var(--nav-height) + 35vw);
@@ -526,7 +514,6 @@
     font-size: clamp(16px, 5vw, 22px);
   }
   .contact button {
-    margin-top: var(--s1);
     padding: var(--s1) 4px;
     min-height: 46px;
   }
@@ -541,10 +528,4 @@
   .stage {
     --box-asset: var(--box-small);
   }
-}
-
-.stage {
-  --field-surface: var(--paper);
-  --field-edge: rgb(41 41 41 / 38%);
-  --field-shadow: inset 0 2px 4px rgb(0 0 0 / 9%), 0 1px 3px rgb(0 0 0 / 10%);
 }

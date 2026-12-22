@@ -109,10 +109,7 @@
   margin-top: var(--s1);
 }
 .checks input {
-  width: 22px;
-  height: 22px;
   flex-shrink: 0;
-  accent-color: var(--ink);
 }
 .checks label:has(:checked) {
   text-decoration: line-through;

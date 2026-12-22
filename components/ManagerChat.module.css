@@ -67,10 +67,7 @@
 .panel textarea {
   display: block;
   width: 100%;
-  resize: vertical;
-  padding: var(--s2);
   margin-block: var(--s2);
-  border-radius: var(--s2);
 }
 .panel > button {
   width: 100%;

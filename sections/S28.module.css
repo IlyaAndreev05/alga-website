@@ -68,10 +68,9 @@
   padding-bottom: var(--s3);
 }
 .volume input {
-  width: 5.5em;
+  width: 6.5em;
+  min-width: 0;
   margin-left: auto;
-  padding: var(--s1);
-  font-size: var(--body);
   text-align: center;
 }
 .sheet h3 {
@@ -82,10 +81,7 @@
   cursor: pointer;
 }
 .check input {
-  width: 24px;
-  height: 24px;
   margin: 0;
-  accent-color: var(--ink);
   flex: none;
   cursor: pointer;
 }

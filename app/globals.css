@@ -12,9 +12,19 @@
   --orange: #ff6c09;
   --muted: #595959;
   --line: #dbd8cf;
-  --field-edge: #b7b7b7;
-  --field-surface: var(--page);
-  --field-shadow: inset 0 2px 4px rgb(0 0 0 / 6%);
+  --field-edge: var(--ink);
+  --field-muted: #737373;
+  --field-disabled-edge: #c5c5c5;
+  --field-error: #b42318;
+  --field-error-surface: #ffebea;
+  --field-submit-hover: #ff822e;
+  --field-label-text: 600 15px / 1.35 Golos, Arial, sans-serif;
+  --field-submit-text: 600 16px / 1.3 Golos, Arial, sans-serif;
+  --field-radius: 10px;
+  --field-height: 56px;
+  --field-padding: 14px;
+  --field-choice-size: 22px;
+  --field-text: 400 16px / 1.3 Golos, Arial, sans-serif;
   --cardboard: #d9ae7d;
   --s1: 8px;
   --s2: 16px;
@@ -144,18 +154,69 @@ h3,
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
-/* Shared field surface. Keep native checkboxes and sliders intact. */
-:is(input:not([type='checkbox'], [type='range'], [type='radio'], [type='submit'], [type='button']), textarea, select) {
-  background-color: var(--field-surface);
+/* MK9-A: one field surface across the homepage, calculators and previews. */
+:is(input:not(:where([type='checkbox'], [type='range'], [type='radio'], [type='submit'], [type='button'], [type='hidden'])), textarea, select) {
+  min-width: 0;
+  min-height: var(--field-height);
+  padding: 0 var(--field-padding);
+  background-color: var(--paper);
   color: var(--ink);
   border: 2px solid var(--field-edge);
-  border-radius: var(--s1);
-  box-shadow: var(--field-shadow);
+  border-radius: var(--field-radius);
+  box-shadow: none;
+  font: var(--field-text);
+  transition: border-color 180ms, background-color 180ms;
 
   &:focus {
     border-color: var(--orange);
-    outline: none;
   }
+  &[aria-invalid='true'],
+  &:user-invalid {
+    border-color: var(--field-error);
+    &:focus { background-color: var(--field-error-surface); }
+  }
+  &:disabled {
+    background-color: var(--page);
+    border-color: var(--field-disabled-edge);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+}
+:is(input, textarea)::placeholder {
+  color: var(--field-muted);
+  opacity: 1;
+}
+:is(input, textarea)[readonly]:not(:disabled) {
+  background-color: var(--page);
+}
+:is(textarea, select[multiple]) {
+  min-height: 120px;
+  padding: var(--field-padding);
+}
+textarea { resize: vertical; }
+input[type='file'] { padding: var(--field-padding); }
+input:is([type='checkbox'], [type='radio'], [type='range']) { accent-color: var(--orange); }
+input:is([type='checkbox'], [type='radio']) {
+  inline-size: var(--field-choice-size);
+  block-size: var(--field-choice-size);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+input:is([type='checkbox'], [type='radio'], [type='range']):disabled { cursor: not-allowed; }
+form:not([method='dialog']) label { font: var(--field-label-text); }
+
+form:not([method='dialog']) button.btn:not([type='button'], [type='reset']) {
+  width: 100%;
+  min-height: 52px;
+  border-radius: var(--field-radius);
+  background: var(--orange);
+  color: var(--ink);
+  font: var(--field-submit-text);
+  &:hover:not(:disabled) { background: var(--field-submit-hover); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(input, textarea, select) { transition: none; }
 }
 .mast,
 .mast nav,
@@ -540,10 +601,6 @@ html {
 }
 
 /* Native controls retain their keyboard and form behaviour. */
-select {
-  padding: 10px 12px;
-  min-height: 44px;
-}
 select option {
   background: var(--paper);
   color: var(--ink);

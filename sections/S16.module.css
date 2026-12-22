@@ -61,16 +61,10 @@
   font-weight: 600;
   min-width: 0;
 }
-.sheet input {
-  border-radius: var(--s1);
-  padding: 0 var(--s2);
+.sheet input:not([type='checkbox']) {
   width: 100%;
   min-width: 0;
-  height: 48px;
-  font-weight: 400;
-  font-size: var(--body);
 }
-.sheet input::placeholder,
 .sheet p {
   color: var(--muted);
 }
@@ -79,11 +73,12 @@
 }
 .link svg {
   position: absolute;
-  left: var(--s2);
-  bottom: 12px;
+  inset-inline-start: var(--field-padding);
+  bottom: calc((var(--field-height) - 24px) / 2);
+  pointer-events: none;
 }
-.link input {
-  padding-left: var(--s6);
+.link input[type='url'] {
+  padding-inline-start: calc(var(--field-padding) + 32px);
 }
 .measures {
   display: grid;
@@ -98,9 +93,7 @@
 }
 .check input {
   margin: 0;
-  accent-color: var(--ink);
-  width: 22px;
-  height: 22px;
+  flex-shrink: 0;
   cursor: pointer;
 }
 .check:has(:checked) svg {
