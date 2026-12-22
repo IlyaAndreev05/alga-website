@@ -1,7 +1,7 @@
 // Точка входа редактора. Порядок исходной главной сохранён.
 const phone = '+7 905 372-54-65';
 export const site = {
-  brand: 'АЛГА', descriptor: 'ФУЛФИЛМЕНТ ЦЕНТР', contact: 'Айсылу',
+  brand: 'АЛГА', descriptor: 'ФУЛФИЛМЕНТ ЦЕНТР',
   phone, phoneHref: `tel:${phone.replace(/[^+0-9]/g, '')}`,
   email: 'afc-kzn@yandex.ru', hours: '09:00–20:00 без выходных',
   address: '420004, Казань, Кировский район, Горьковское шоссе, 28',
@@ -9,7 +9,7 @@ export const site = {
   domains: ['alga-fulfillment.ru', 'algaful.ru'], account: 'https://app.mpfit.ru/',
   contactTitle: 'Связаться с командой', call: 'Позвонить',
   offer: ['Примем и отгрузим', 'ваш товар', 'на маркетплейс', 'за 24 часа'],
-  fboNote: 'Для FBO. Срок передачи со склада уточните до поставки. Приёмка маркетплейсом в него не входит.',
+  offerCaption: 'Фулфилмент в Казани · FBO · FBS · Хранение · Кросс-докинг',
   founders: 'Алмаз и Ильнар, основатели АЛГА',
   teamPhoto: '/images/duo.webp', teamSmall: '/images/duo-960.webp',
   actions: { leads: false, chat: false, ai: false, discounts: false },

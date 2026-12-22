@@ -27,7 +27,7 @@ export default function S12() {
           <p>{copy.note}</p>
         </div>
         <a className="btn" href={site.phoneHref}>
-              {site.call} · {site.contact}
+              {site.call}
             </a>
       </div>
     </section>

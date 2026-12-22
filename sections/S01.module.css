@@ -549,6 +549,10 @@
   --field-shadow: none;
 }
 
-.scope {position:relative;margin:0;padding:16px 5%;font-size:16px;color:var(--ink);background:var(--page);text-align:center}
+.main .intro .offerCaption {
+  width: 100%;
+  color: var(--paper);
+  font-weight: var(--weight-semibold);
+}
 .contact :global(.direct-contact){color:var(--ink);background:white;border-radius:16px;padding:clamp(10px,1.3vw,20px);text-align:center;justify-items:center;gap:6px}
 .contact :global(.direct-contact .btn){width:100%;padding-inline:6px;min-height:44px;font-size:clamp(15px,1.3vw,20px)}

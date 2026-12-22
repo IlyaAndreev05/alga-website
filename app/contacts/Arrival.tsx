@@ -20,7 +20,7 @@ export default function Arrival() {
             <h1>{copy.title}</h1>
             <p>{copy.intro}</p>
             <div className={styles.contacts}>
-              <p>{copy.contact} <strong>{site.contact}</strong></p>
+              <p><strong>{site.contactTitle}</strong></p>
               <p className="small">{site.hours} {navigation.cityTime}</p>
               <a className="btn hot" href={site.phoneHref}>
                 <Phone aria-hidden size={20} />

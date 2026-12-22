@@ -50,7 +50,7 @@ export default function S11() {
             )}
           </div>
           <a className="btn" href={site.phoneHref}>
-              {site.call} · {site.contact}
+              {site.call}
             </a>
         </div>
       </div>

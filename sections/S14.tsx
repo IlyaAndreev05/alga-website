@@ -98,7 +98,7 @@ export default function S14() {
             </p>
           </div>
           <a className="btn" href={site.phoneHref}>
-              {site.call} · {site.contact}
+              {site.call}
             </a>
         </div>
       </div>

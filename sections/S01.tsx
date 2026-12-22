@@ -9,7 +9,7 @@ import { useState } from 'react';
 import styles from './S01.module.css';
 
 import { site } from '@/config/site';
-import Direct from '@/components/Direct';
+import S01Contact from './S01Contact';
 
 export default function S01() {
   const [paused, setPaused] = useState(false);
@@ -29,6 +29,7 @@ export default function S01() {
       <div data-frame="" className={styles.frame}>
         <div data-intro="" className={`wrap ${styles.intro}`}>
           <h1>{site.offer.map(line => <span key={line}>{line} </span>)}</h1>
+          <p className={styles.offerCaption}>{site.offerCaption}</p>
         </div>
         <div
           data-stage=""
@@ -58,7 +59,7 @@ export default function S01() {
               <img src={publicPath('/images/duo-up.webp')} className={layer} alt="" decoding="async" />
             </picture>
           ))}
-          <div className={styles.contact}><Direct /></div>
+          <div className={styles.contact}><S01Contact /></div>
         </div>
       </div>
         <button
@@ -68,7 +69,6 @@ export default function S01() {
         >
           {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
         </button>
-      <p className={styles.scope}>{site.fboNote}</p>
     </section>
   );
 }
