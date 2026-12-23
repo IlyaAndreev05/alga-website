@@ -59,7 +59,7 @@ export default function S20() {
           </ul>
           <p className="small">{words.note}</p>
           <a className="btn" href={site.phoneHref}>
-              {site.call}
+              {words.button}
             </a>
         </div>
       </div>

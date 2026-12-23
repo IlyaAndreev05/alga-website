@@ -12,15 +12,12 @@ import AnalyticsChoice from './AnalyticsChoice';
 
 function Logo() {
   return (
-    <a className="logo" aria-label={`${site.brand} ${site.descriptor}`} href={publicPath('/')}>
+    <a className="logo" aria-label={site.brand} href={publicPath('/')}>
       <svg width="128" height="44" viewBox="0 0 128 44" aria-hidden>
         <path fill="none" stroke="var(--orange)" strokeWidth="2.6" strokeLinejoin="round" d="M20 2 37.32 12V32L20 42 2.68 32V12ZM2.68 12 20 22 37.32 12M20 22V42M11.34 7 28.66 17" />
         <g fill="currentColor" letterSpacing="normal">
-          <text x="48" y="28" fontSize="35" fontWeight="700" textLength="80" lengthAdjust="spacingAndGlyphs">
+          <text x="48" y="22" dominantBaseline="central" fontSize="35" fontWeight="700" textLength="80" lengthAdjust="spacingAndGlyphs">
             {site.brand}
-          </text>
-          <text x="48" y="41" fontSize="11" fontWeight="600" textLength="80" lengthAdjust="spacingAndGlyphs">
-            {site.descriptor}
           </text>
         </g>
       </svg>

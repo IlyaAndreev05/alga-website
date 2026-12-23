@@ -50,7 +50,7 @@ export default function S11() {
             )}
           </div>
           <a className="btn" href={site.phoneHref}>
-              {site.call}
+              {copy.action}
             </a>
         </div>
       </div>

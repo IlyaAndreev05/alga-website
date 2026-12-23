@@ -3,9 +3,7 @@ export const contactPath = '/contacts';
 export const navigation = {
   main: 'Основная навигация',
   nav: [
-    ['Услуги', '/#s02'],
-    ['Кейсы', '/#s09'],
-    ['О нас', '/#s22'],
+    ['Для партнёров', '/partners'],
     ['Блог', '/blog'],
     ['Контакты', contactPath],
   ],
@@ -19,7 +17,7 @@ export const navigation = {
   legal: 'Персональные данные',
   company: 'О компании',
   services: 'Услуги',
-  domains: 'Запланированные домены:',
+  domains: 'Наши домены:',
   serviceLinks: [
     ['Поставки FBO', '/fbo'],
     ['Заказы FBS', '/fbs'],
@@ -29,6 +27,7 @@ export const navigation = {
     ['Сравнение расходов на склад', '/warehouse-costs'],
   ],
   companyLinks: [
+    ['Для партнёров', '/partners'],
     ['Основатели', '/#s22'],
     ['Кейсы и отзывы', '/#s09'],
     ['Блог', '/blog'],

@@ -91,7 +91,6 @@ export function calculate(input: CalculationInput, tariffs: Tariffs): Calculatio
     metric(t.metrics.incoming, measure(incoming, t.units.cubic));
     metric(t.metrics.perUnit, measure(incoming * 1000 / quantity, t.units.liters));
     if (!selectedOperations.length && tariffs.operations.length) notes.push(t.notes.noOperations);
-    else if (selectedOperations.length) notes.push(t.notes.operationsOnly);
   } else {
     const dimensions = (['length', 'width', 'height'] as const).map((key) => {
       const value = parseValue(input[key], 3, 100_000);
@@ -122,6 +121,7 @@ export function calculate(input: CalculationInput, tariffs: Tariffs): Calculatio
     metric(t.metrics.literDays, measure(literDays, t.units.literDays));
     if (tier) metric(t.metrics.tier, tier.id);
     addLine('base-processing', t.processing, quantity, t.units.items, tier?.price);
+    notes.push(t.notes.discount);
     if (!tier && (volume > 100 || tariffs.tiers.length > 0)) notes.push(t.notes.noTier);
     if (stock > 0) {
       addLine('base-storage', t.storage, literDays, t.units.literDays, tariffs.storage);

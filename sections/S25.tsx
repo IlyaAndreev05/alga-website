@@ -22,7 +22,7 @@ export default function S25() {
           <p>{content.intro}</p>
           <div className={s.actions}>
             <a className="btn hot" href={site.phoneHref}>
-              {site.call}
+              {content.primary}
             </a>
             <a className={s.link} href={publicPath(content.sample)} download>
               <Download size={18} aria-hidden />{content.secondary}
