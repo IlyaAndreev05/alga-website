@@ -399,7 +399,7 @@
 }
 .contact {
   position: absolute;
-  top: 74%;
+  top: 76%;
   left: 49.25%;
   width: min(39%, 390px);
   transform: translate(-50%, -50%);
@@ -432,7 +432,7 @@
   }
   .contact {
     width: 42%;
-    top: 73%;
+    top: 75%;
     gap: var(--s1);
   }
 }
@@ -452,7 +452,7 @@
     width: 137%;
     left: -17.5%;
     /* Keep room for the direct contacts below the front edge of the lid. */
-    margin-bottom: calc(264px - 41.1vw);
+    margin-bottom: calc(362px - 41.1vw);
   }
   .main .stage::before,
   .main .stage::after {
@@ -472,12 +472,12 @@
   }
   .main .stage::after {
     top: 55%;
-    height: 265px;
+    height: 362px;
     mask-image: none;
     box-shadow: inset 0 2px 3px rgb(68 34 12 / 32%);
   }
   .contact {
-    top: calc(55% + 12px);
+    top: calc(55% + 24px);
     width: min(76vw, 390px);
     transform: translateX(-50%);
     gap: 4px;
@@ -510,3 +510,229 @@
 }
 .contact :global(.direct-contact){color:var(--ink);background:white;border-radius:16px;padding:clamp(10px,1.3vw,20px);text-align:center;justify-items:center;gap:6px}
 .contact :global(.direct-contact .btn){width:100%;padding-inline:6px;min-height:44px;font-size:clamp(15px,1.3vw,20px)}
+
+/* Full-bleed photograph from the box journey, with the form over the box. */
+.main:global(.section) {
+  --stage: #071518;
+  padding-top: var(--nav-height);
+  background: #071518;
+}
+.main .frame {
+  display: flex;
+  align-items: center;
+  max-width: none;
+  min-height: max(740px, calc(100svh - var(--nav-height)));
+}
+.main .intro:global(.wrap) {
+  position: relative;
+  z-index: 2;
+  inset: auto;
+  transform: none;
+  width: min(45%, 620px);
+  margin: 0 0 0 max(2vw, calc((100vw - 1440px) / 2));
+  padding: var(--s3);
+  text-align: left;
+}
+.main .intro h1 {
+  font-size: clamp(2.2rem, 3.4vw, 3.5rem);
+}
+.main .intro p {
+  margin-bottom: var(--s2);
+}
+.main .frame::before,
+.main .stage::before,
+.main .stage::after {
+  content: none;
+}
+.main .stage {
+  position: absolute;
+  top: calc(-1 * var(--nav-height) + 32px);
+  left: auto;
+  right: 0;
+  width: max(1100px, min(74vw, 150svh));
+  height: auto;
+  margin: 0;
+  aspect-ratio: 3 / 2;
+}
+.main .stage .base {
+  object-fit: cover;
+  object-position: center bottom;
+  mask: none;
+  clip-path: none;
+}
+.main .contact {
+  top: 53.5%;
+  left: 77%;
+  width: min(34%, 340px);
+  transform: translateX(-50%);
+}
+.main .waves {
+  z-index: 1;
+  opacity: .06;
+}
+.main .motion {
+  z-index: 3;
+}
+@media (max-width: 740px) {
+  .main .frame {
+    display: block;
+    min-height: 760px;
+  }
+  .main .intro:global(.wrap) {
+    width: 100%;
+    margin: 0;
+    padding: var(--s3) var(--s2) var(--s2);
+    text-shadow: 0 1px 8px #000;
+  }
+  .main .intro h1 {
+    font-size: clamp(2.2rem, 9vw, 4rem);
+  }
+  .main .stage {
+    inset: calc(-1 * var(--nav-height)) 0 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+  }
+  .main .stage .base {
+    object-position: 70% center;
+  }
+  .main .stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    transform: none;
+    z-index: 1;
+    background: linear-gradient(#071518 0%, rgb(7 21 24 / 88%) 25%, transparent 52%);
+    clip-path: none;
+    filter: none;
+    pointer-events: none;
+  }
+  .main .contact {
+    top: 76%;
+    left: 57%;
+    width: min(72%, 340px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Portrait: the front of the box spans x 28–72%, y 57–79%. */
+@media (max-width: 1024px) {
+  .main .frame {
+    display: block;
+    min-height: 0;
+  }
+  .main .intro:global(.wrap) {
+    width: 100%;
+    margin: 0;
+    padding: 14px 16px 0;
+    text-shadow: 0 1px 8px #000;
+  }
+  .main .intro h1 {
+    font-size: clamp(26px, 7vw, 36px);
+  }
+  .main .stage {
+    --portrait-width: clamp(680px, 86vw, 760px);
+    --anchor: 50%;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: calc(var(--portrait-width) * .98);
+    margin: 0;
+    aspect-ratio: auto;
+    overflow: hidden;
+  }
+  .main .stage::before,
+  .main .stage::after {
+    content: none;
+  }
+  .main .stage picture {
+    position: absolute;
+    top: calc(var(--portrait-width) * -.05);
+    left: var(--anchor);
+    width: var(--portrait-width);
+    height: calc(var(--portrait-width) * 1402 / 1122);
+    transform: translateX(-50%);
+  }
+  .main .stage .base {
+    object-fit: fill;
+    mask: none;
+  }
+  .main .contact {
+    position: absolute;
+    top: calc(var(--portrait-width) * .803);
+    left: var(--anchor);
+    width: min(calc(100% - 24px), calc(var(--portrait-width) * .412));
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+  .main .contact form {
+    gap: 3px;
+    padding: 3px 8px;
+  }
+  .main .contact form strong {
+    font-size: 18px;
+    line-height: 20px;
+  }
+  .main .contact form label:last-of-type {
+    font-size: 13px;
+    line-height: 15px;
+  }
+  .main .contact form button {
+    min-height: 44px;
+    height: 44px;
+    padding: 4px 8px;
+  }
+  .main .intro p {
+    margin: 8px 0 0;
+  }
+}
+@media (max-width: 699px) {
+  .main .intro:global(.wrap) {
+    position: static;
+    padding-top: 6px;
+  }
+  .main .intro h1 {
+    font-size: clamp(24px, 6.5vw, 32px);
+    line-height: .96;
+    margin-bottom: 0;
+  }
+  .main .intro p {
+    position: absolute;
+    z-index: 4;
+    bottom: 246px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(94%, 330px);
+    text-align: center;
+    color: white;
+    text-shadow: 0 1px 5px #000;
+  }
+  .main .stage {
+    --portrait-width: 660px;
+    height: 646px;
+  }
+  .main .stage .base {
+    mask-image: linear-gradient(transparent 3%, black 9%);
+  }
+}
+@media (min-width: 700px) and (max-width: 1024px) {
+  .main .frame {
+    background: #071518;
+  }
+  .main .intro:global(.wrap) {
+    position: absolute;
+    top: 48%;
+    left: 3%;
+    transform: translateY(-50%);
+    width: 43%;
+    padding: 0;
+  }
+  .main .stage {
+    --anchor: 73%;
+  }
+  .main .stage .base {
+    mask-image: linear-gradient(to right, transparent, black 27%);
+  }
+}

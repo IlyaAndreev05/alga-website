@@ -43,7 +43,7 @@
   font-variant-numeric: tabular-nums;
   scroll-margin-top: calc(var(--nav-height, 72px) + 24px);
 }
-.section :is(input, a, button, summary):focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.section :is(input[type='checkbox'], input[type='radio'], input[type='range'], a, button, summary):focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .fieldError, .errors, .hint, .line small { font-size: 14px; line-height: 1.5; }
 .errors { padding: 14px 16px; border: 2px dashed var(--ink); background: var(--milk); border-radius: 10px; }
 .errors ul { margin: 8px 0 0; padding-left: 20px; }

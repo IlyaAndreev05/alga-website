@@ -16,11 +16,10 @@
   --orange: #ff6c09;
   --muted: #595959;
   --line: #dbd8cf;
-  --field-edge: var(--ink);
+  --field-edge: #767676;
   --field-muted: #737373;
   --field-disabled-edge: #c5c5c5;
-  --field-error: #b42318;
-  --field-error-surface: #ffebea;
+  --field-error: var(--orange);
   --field-radius: 10px;
   --field-height: 56px;
   --field-padding: 14px;
@@ -169,13 +168,15 @@ h3,
   @media (prefers-reduced-motion: no-preference) {
     transition: border-color 180ms, background-color 180ms;
   }
+  &:hover:not(:disabled):not(:focus) {
+    border-color: var(--ink);
+  }
   &:focus {
     border-color: var(--orange);
   }
   &[aria-invalid='true'],
   &:user-invalid {
     border-color: var(--field-error);
-    &:focus { background-color: var(--field-error-surface); }
   }
   &:disabled {
     background-color: var(--page);
@@ -191,9 +192,8 @@ h3,
 :is(input, textarea)[readonly]:not(:disabled) {
   background-color: var(--page);
 }
-:is(input, textarea, select):focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+:is(input:not(:where([type='checkbox'], [type='radio'], [type='range'])), textarea, select):focus-visible {
+  outline: none;
 }
 input:is([type='checkbox'], [type='radio'], [type='range']) { accent-color: var(--orange); }
 input:is([type='checkbox'], [type='radio']) {
@@ -342,13 +342,20 @@ html {
   -webkit-backdrop-filter: blur(20px) saturate(135%);
   backdrop-filter: blur(20px) saturate(135%);
   color: var(--paper);
-  width: min(1360px, 96%);
-  padding: 10px 16px 10px 30px;
+  width: min(100%, calc(min(1320px, 92%) + 60px));
+  padding: 10px 30px;
   border-radius: 100px;
   min-height: 70px;
   pointer-events: auto;
   box-shadow:
     0 10px 24px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+@media (min-width: 1001px) {
+  .shell:has(+ main > #s01) .mast {
+    width: min(100%, calc(100% - max(2vw, (100vw - 1440px) / 2) - var(--s3) - max(3vw, (100vw - 1536px) / 2) + 60px));
+    margin-left: max(0px, calc(max(2vw, (100vw - 1440px) / 2) + var(--s3) - 30px));
+    margin-right: 0;
+  }
 }
 .mast-brand {
   display: flex;
