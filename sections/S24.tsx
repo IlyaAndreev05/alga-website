@@ -32,7 +32,7 @@ export default function S24() {
             ))}
           </ol>
           <a className="btn" href={site.phoneHref}>
-              {site.call}
+              {tour.action}
             </a>
         </div>
       </div>

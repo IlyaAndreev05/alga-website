@@ -68,7 +68,7 @@ export default function S30() {
           })}
         </div>
         <a className="btn" href={site.phoneHref}>
-              {site.call}
+              {ask}
             </a>
       </div>
     </section>

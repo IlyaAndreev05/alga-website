@@ -1,1 +1,1 @@
-export { default } from '@/components/Direct';
+export { default } from '@/components/LeadForm';

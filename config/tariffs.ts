@@ -1,8 +1,25 @@
-// Снимок по ID. Изменять только экспортом из согласованной книги.
+// Ставки операций — из строк книги от 01.04.2025; период хранения в ней не указан.
+// Базовые ставки FBS и хранение за литро-сутки — из коммерческого предложения FBS.
+const workbookRates: Record<number, number> = {
+  7: 400, 8: 200, 9: 450, 10: 450, 11: 350, 12: 350, 13: 30,
+  15: 5, 16: 4, 17: 8, 18: 15, 19: 20, 20: 20, 22: 3, 23: 5,
+  24: 7, 25: 12, 26: 20, 27: 3, 28: 3, 29: 10, 30: 6, 31: 8,
+  32: 8, 33: 5, 34: 5, 35: 700, 36: 450, 37: 50, 39: 25, 40: 35, 41: 45,
+  43: 6, 44: 13, 45: 18, 47: 8, 48: 14, 49: 20, 51: 9, 52: 12, 53: 25,
+  55: 8, 56: 10, 57: 15, 59: 8, 61: 100, 62: 600, 63: 800, 65: 100, 66: 55,
+  71: 2500, 72: 3500, 73: 7500, 75: 800, 79: 1250, 80: 350, 81: 5000,
+  82: 800, 83: 5000, 84: 800, 85: 8500, 86: 1300, 87: 8500, 88: 1300,
+  89: 5000, 90: 600, 91: 7000, 92: 1200, 93: 9500, 94: 2350,
+  95: 4000, 96: 600, 97: 3000, 98: 500,
+};
 export type Tariffs = { tiers: {id:string;max:number;price:number}[]; storage:number|null; operations: {id:string;group:string;name:string;unit:string;description:string;price:number|null}[] };
-export const tariffs: Tariffs = {
-  "tiers": [],
-  "storage": null,
+const snapshot: Tariffs = {
+  "tiers": [
+    { id: 'XS', max: 0.5, price: 20 }, { id: 'S', max: 1, price: 30 },
+    { id: 'M', max: 5, price: 40 }, { id: 'L', max: 15, price: 50 },
+    { id: 'XL', max: 30, price: 100 }, { id: 'XXL', max: 100, price: 250 },
+  ],
+  "storage": 0.06,
   "operations": [
     {
       "id": "PR9-XLSX-5",
@@ -605,4 +622,12 @@ export const tariffs: Tariffs = {
       "price": null
     }
   ]
+};
+
+export const tariffs: Tariffs = {
+  ...snapshot,
+  operations: snapshot.operations.map((operation) => ({
+    ...operation,
+    price: workbookRates[Number(operation.id.slice('PR9-XLSX-'.length))] ?? null,
+  })),
 };

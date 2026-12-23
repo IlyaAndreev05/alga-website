@@ -26,7 +26,7 @@ export default function S04() {
               <span className="kicker">{tag}</span>
             </div>
             <a className="btn" href={site.phoneHref}>
-              {site.call}
+              {offer.button}
             </a>
           </div>
         </div>

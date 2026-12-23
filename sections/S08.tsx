@@ -1,11 +1,13 @@
 'use client';
 
+import LeadForm from '@/components/LeadForm';
+
 import Link from 'next/link';
 import { useId, useState, useRef } from 'react';
 import { site } from '@/config/site';
 import { tariffs } from '@/config/tariffs';
 import { calculator as t } from '@/config/calculator';
-import { calculate, compareCosts, estimateText, formatMoney, formatNumber, type CalculationInput, type Scheme, type WarehouseInput } from '@/lib/calculation';
+import { calculate, compareCosts, formatMoney, formatNumber, type CalculationInput, type Scheme, type WarehouseInput } from '@/lib/calculation';
 import s from './S08.module.css';
 import { trackGoal } from '@/lib/metrics';
 
@@ -62,22 +64,12 @@ function Row({ label, value }: { label: string; value: string }) {
   return <div className={s.row}><span>{label}</span><strong>{value}</strong></div>;
 }
 
-function saveEstimate(text: string) {
-  const blob = new Blob(['\uFEFF', text], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = t.filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 const initialInput: CalculationInput = {
   scheme: 'FBO', quantity: '1', incoming: '1', length: '10', width: '10', height: '10', stock: '0', weekly: '1', days: '1', operations: {},
 };
 const groups = Array.from(new Set(tariffs.operations.map((operation) => operation.group)));
+const includedInFbs: Record<string, true> = { 'PR9-XLSX-15': true, 'PR9-XLSX-16': true, 'PR9-XLSX-39': true, 'PR9-XLSX-40': true, 'PR9-XLSX-41': true };
 
 export function Calculator({ standalone = false, initialScheme = 'FBO' }: { standalone?: boolean; initialScheme?: Scheme }) {
   const prefix = useId();
@@ -151,7 +143,8 @@ export function Calculator({ standalone = false, initialScheme = 'FBO' }: { stan
                 <legend>{t.steps.operations}</legend>
                 <p className={s.hint}>{t.operationHint}</p>
                 {groups.map((group) => {
-                  const items = tariffs.operations.filter((operation) => operation.group === group);
+                  const items = tariffs.operations.filter((operation) => operation.group === group && (scheme !== 'FBS' || !includedInFbs[operation.id]));
+                  if (!items.length) return null;
                   const count = items.filter((operation) => Object.prototype.hasOwnProperty.call(operations, operation.id)).length;
                   return (
                     <details className={s.group} key={group}>
@@ -202,8 +195,14 @@ export function Calculator({ standalone = false, initialScheme = 'FBO' }: { stan
                 </>
               )}
             </div>
-            {result.valid && <button type="button" data-goal="estimate_download" className={s.save} onClick={() => saveEstimate(estimateText(current, result))}>{t.save}</button>}
-            <p className={s.hint}>{t.estimate}</p>
+            {result.valid && (result.lines.length > 0 || scheme === 'FBS') && (
+              <LeadForm source="calculator" details={[
+                scheme,
+                ...result.metrics.map(m => m.label + ': ' + m.value),
+                ...result.lines.map(l => l.name + ': ' + l.quantity + ' ' + l.unit + ' — ' + (l.amount === null ? t.unknown : formatMoney(l.amount))),
+                'Итого: ' + (result.total === null ? t.individual : formatMoney(result.total)),
+              ].join('\n')} />
+            )}
             <Contacts />
             <div className={s.code} aria-hidden="true" />
           </aside>

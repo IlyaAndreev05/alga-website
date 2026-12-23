@@ -24,7 +24,7 @@ export default function S05() {
             ))}
           </ul>
           <a className="btn hot" href={site.phoneHref}>
-              {site.call}
+              {words.discuss}
             </a>
         </div>
       </div>
