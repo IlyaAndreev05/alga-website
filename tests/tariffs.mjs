@@ -38,108 +38,65 @@ for (const [label, path] of [
   assert.ok(label && /^\/(?:#s\d\d|blog\/sklad-kazan|[a-z-]+)$/.test(path), path);
   if (path.includes('#')) assert.ok(site.order.includes(path.slice(2).toUpperCase()));
 }
-assert.equal(new Set(tariffs.operations.map((r) => r.id)).size, 75);
-assert.equal(tariffs.operations.length, 75);
-const known = (n) => Number.isFinite(n) && n > 0;
-for (const r of tariffs.operations)
-  assert.ok(
-    r.name &&
-      r.unit &&
-      r.description &&
-      r.group &&
-      /^PR9-XLSX-\d+$/.test(r.id) &&
-      (r.price === null || known(r.price)),
-  );
-if (tariffs.tiers.length) {
-  assert.deepEqual(
-    tariffs.tiers.map((t) => t.max),
-    [0.5, 1, 5, 15, 30, 100],
-  );
-  assert.ok(tariffs.tiers.every((t) => known(t.price)));
-}
-assert.ok(tariffs.storage === null || known(tariffs.storage));
-const input = {
-  scheme: 'FBS',
-  quantity: '100',
-  weekly: '1000',
-  length: '20',
-  width: '10',
-  height: '5',
-  stock: '100',
-  days: '2',
-  operations: {},
-  incoming: '1',
-};
-// PDF: 1 л = S, 30 ₽/шт.; 100 шт. × 1 л × 2 суток × 0,06 ₽.
+assert.equal(new Set(tariffs.operations.map((r) => r.id)).size, 82);
+assert.equal(tariffs.operations.length, 82);
+for (const op of tariffs.operations) assert.ok(op.name && op.group && op.unit && op.price > 0);
+const dims = { length: '20', width: '10', height: '5' };
+const item = (id, n, fields = {}) => ({ id, quantity: String(n), ...fields });
+const run = (rows, weekly = 2300, extra = false) =>
+  calculate({ rows, weekly: String(weekly), items: '', extra });
+const fbs = item('volume', 10000, dims);
+const result = run([
+  fbs,
+  item('stock', 5000, { ...dims, days: '30' }),
+  item('X10', 5),
+  item('X48', 2000),
+]);
+assert.equal(result.total, 324250);
+assert.equal(result.perItem, 32.43);
 assert.deepEqual(
-  tariffs.tiers.map(({ id, max, price }) => [id, max, price]),
-  [
-    ['XS', 0.5, 20],
-    ['S', 1, 30],
-    ['M', 5, 40],
-    ['L', 15, 50],
-    ['XL', 30, 100],
-    ['XXL', 100, 250],
-  ],
+  result.lines.map((l) => l.amount),
+  [285000, 9000, 2250, 28000],
 );
-assert.equal(tariffs.storage, 0.06);
-const realFbs = calculate(input, tariffs);
-assert.equal(realFbs.total, 3012);
-assert.deepEqual(
-  realFbs.lines.map(({ id, amount }) => [id, amount]),
-  [
-    ['base-processing', 3000],
-    ['base-storage', 12],
-  ],
-);
-assert.ok(realFbs.notes.some((note) => note.includes('Скидки не применены')));
-const aboveMax = calculate({ ...input, length: '101', width: '100', height: '10' }, tariffs);
-assert.equal(aboveMax.total, null);
-assert.equal(aboveMax.lines[0].rate, null);
-// XLSX: приёмка 5 ₽, маркировка 4 ₽, разгрузка 400 ₽/м³.
-const realFbo = calculate(
-  {
-    ...input,
-    scheme: 'FBO',
-    operations: { 'PR9-XLSX-15': '100', 'PR9-XLSX-16': '100', 'PR9-XLSX-7': '2' },
-  },
-  tariffs,
-);
-assert.equal(realFbo.total, 1700);
-// В XLSX указаны 60 ₽ за м³, но период не указан.
-assert.equal(tariffs.operations.find((op) => op.id === 'PR9-XLSX-5').price, null);
-assert.equal(
-  calculate({ ...input, scheme: 'FBO', operations: { 'PR9-XLSX-5': '1' } }, tariffs).total,
-  null,
-);
-// Synthetic rates only. Never copied into the public calculation.
-const fake = {
-  tiers: [0.5, 1, 5, 15, 30, 100].map((max, i) => ({ max, id: String(i), price: i + 1 })),
-  storage: 0.1,
-  operations: [],
-};
-for (const [i, tier] of fake.tiers.entries()) {
-  for (const delta of [-0.001, 0, 0.001]) {
-    const result = calculate(
-      { ...input, length: '10', width: '100', height: String(tier.max + delta) },
-      fake,
+assert.equal(result.lines[0].saving, 15000);
+assert.match(estimateText({ scheme: 'FBS' }, result), /32,43/);
+assert.equal(run([item('X5', 20, { days: '30' })]).total, 36000);
+assert.equal(run([item('P7', 20000, { days: '30' })]).total, 36000);
+assert.equal(run([item('X16', 5000)]).total, 20000);
+assert.equal(run([item('X10', 10), item('X9', 10)]).total, 9000);
+assert.equal(run([item('X81', 4)]).total, 20000);
+assert.equal(run([item('X23', 2000)]).total, 10000);
+assert.equal(run([item('X81', 15)]).valid, false);
+assert.equal(run([item('X16', 10, { size: 'Мелкий' }), item('X81', 1)], 0, true).total, 5026.6);
+for (const [n, pct] of [
+  [0, 0],
+  [999, 0],
+  [1000, 5],
+  [3000, 5],
+  [3001, 10],
+  [6000, 10],
+  [6001, 15],
+  [10000, 15],
+  [10001, 20],
+])
+  assert.equal(run([fbs], n).lines[0].discount, pct);
+const prices = [20, 30, 40, 50, 100, 250, null];
+for (const [i, max] of [0.5, 1, 5, 15, 30, 100].entries()) {
+  for (const delta of [-0.001, 0, 0.001])
+    assert.equal(
+      run([{ ...fbs, width: '100', length: '10', height: String(max + delta) }]).lines[0].rate,
+      prices[i + Number(delta > 0)],
     );
-    assert.equal(result.lines[0].rate, fake.tiers[i + Number(delta > 0)]?.price ?? null);
-  }
 }
-for (const weekly of [
-  99, 100, 101, 499, 500, 501, 999, 1000, 1001, 2999, 3000, 3001, 3002, 5999, 6000, 6001, 6002, 9999,
-  10000, 10001, 10002,
-]) {
-  assert.equal(calculate({ ...input, weekly: String(weekly) }, fake).total, 220);
-}
-for (const qty of ['', '-1', '1e2', '1.2', 'x', '0'])
-  assert.equal(calculate({ ...input, quantity: qty }, fake).valid, false);
-for (const op of tariffs.operations) {
-  const row = calculate({ ...input, scheme: 'FBO', operations: { [op.id]: '2' } }, tariffs);
-  assert.equal(row.total, op.price === null ? null : op.price * 2);
-  assert.ok(estimateText({ ...input, scheme: 'FBO' }, row).includes(op.name));
-}
+for (const [weight, rate] of [
+  ['0.5', 25],
+  ['0.501', 35],
+  ['2.1', 45],
+  ['5.1', null],
+])
+  assert.equal(run([item('dimensions', 1, { ...dims, length: '15', weight })]).total, rate);
+for (const quantity of ['', '-1', '1e2', '1.2', 'x', '0'])
+  assert.equal(run([{ ...fbs, quantity }]).valid, false);
 const costs = {
   rent: '50000',
   payroll: '',
@@ -151,4 +108,4 @@ const costs = {
 };
 assert.equal(compareCosts(costs).own - compareCosts(costs).outsource, 8000);
 assert.equal(compareCosts({ ...costs, extra: '-1' }).outsource, null);
-console.log('Config, 75 operations, tier boundaries, weekly volumes, comparison OK');
+console.log('Config, 82 operations, tier boundaries, weekly volumes, comparison OK');

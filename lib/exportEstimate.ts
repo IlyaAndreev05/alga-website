@@ -13,13 +13,27 @@ async function workbook(input: CalculationInput, result: CalculationResult) {
     [copy.scheme, input.scheme],
     ...result.metrics.map(({ label, value }) => [label, value]),
     [],
-    ['Услуга', 'Количество', 'Единица', copy.text.rate, copy.text.amount].map(label),
+    [
+      'Услуга',
+      'Количество',
+      'Единица',
+      copy.text.rate,
+      copy.text.amount,
+      'Коэффициент',
+      'Скидка, %',
+      'Экономия',
+      'Параметры',
+    ].map(label),
     ...result.lines.map((line) => [
       { value: line.name, wrap: true },
       line.quantity,
       line.unit,
       amount(line.rate),
       amount(line.amount),
+      line.factor,
+      line.discount,
+      amount(line.saving),
+      line.detail,
     ]),
     [],
   ];
@@ -40,7 +54,7 @@ async function workbook(input: CalculationInput, result: CalculationResult) {
   );
   return writeExcel(
     rows,
-    { sheet: 'Смета', columns: [62, 32, 18, 24, 30].map((width) => ({ width })) },
+    { sheet: 'Смета', columns: [62, 32, 18, 24, 30, 18, 16, 22, 55].map((width) => ({ width })) },
     { worker: false },
   ).toBlob();
 }

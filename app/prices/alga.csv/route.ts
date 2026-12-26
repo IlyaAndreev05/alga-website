@@ -4,8 +4,14 @@ import { prices } from '@/config/prices';
 export const dynamic = 'force-static';
 export function GET() {
   const rows = [
-    [prices.group, prices.name, prices.unit, prices.rate],
-    ...tariffs.operations.map((r) => [r.group, r.name, r.unit, r.price?.toString() ?? prices.ask]),
+    [prices.group, prices.name, 'Условие', prices.unit, prices.rate],
+    ...tariffs.operations.map((r) => [
+      r.group,
+      r.name,
+      r.description,
+      r.unit,
+      r.price?.toString().replace('.', ',') ?? prices.ask,
+    ]),
   ];
   const csv = rows
     .map((row) =>

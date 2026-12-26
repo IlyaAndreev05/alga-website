@@ -81,7 +81,7 @@ with sync_playwright() as pw:
         page.wait_for_url('**/calculator/**')
         assert 'task' not in parse_qs(urlparse(page.url).query)
         assert loc('#s08 textarea, #s08-text').count() == 0
-        expect(loc('#s08 input[value=FBO]')).to_be_checked()
+        expect(loc('#s08 select').first).to_have_value('X16')
         page.goto(base + '/#s16', wait_until='networkidle')
         tape = loc('#s16 button[data-visible]')
         focus(tape)

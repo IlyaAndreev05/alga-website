@@ -32,21 +32,13 @@ for (const route of routes)
 test('Клавиатура и расчёт FBS', async ({ page }) => {
   await page.goto('/calculator/');
   await expect(page.locator('[inert] #s08')).toHaveCount(0, { timeout: 30000 });
-  const fbo = page.getByRole('radio', { name: 'FBO', exact: true });
-  await expect(fbo).toBeChecked();
-  await fbo.press('ArrowRight');
-  await expect(page.getByRole('radio', { name: 'FBS', exact: true })).toBeChecked();
-  for (const [key, value] of Object.entries({
-    length: 20,
-    width: 10,
-    height: 5,
-    quantity: 100,
-    weekly: 1000,
-    stock: 100,
-    days: 2,
-  }))
-    await page.locator('#s08 input[id$="-' + key + '"]').fill(String(value));
-  await expect(page.locator('#s08 aside')).toContainText(/3\s?012\s?₽/);
+  const example = page.getByRole('button', { name: 'Косметика · FBS' });
+  await example.focus();
+  await example.press('Enter');
+  await expect(page.locator('#s08 aside')).toContainText(/324\s?250\s?₽/);
+  await expect(page.locator('#s08 aside')).toContainText(/32,43\s?₽/);
+  await page.locator('#s08 input[id$="-weekly"]').fill('3001');
+  await expect(page.locator('#s08 aside')).toContainText(/309\s?250\s?₽/);
   await expect(page.getByRole('button', { name: 'Обсудить договор' })).toHaveCount(0);
   if (test.info().project.name === 'chromium') {
     for (const [name, extension, magic] of [
@@ -93,7 +85,7 @@ test('Шапка остаётся на месте до конца первого
 test('Договор по смете на главной', async ({ page }) => {
   await page.goto('/');
   const calc = page.locator('#s08');
-  await calc.getByRole('radio', { name: 'FBS', exact: true }).check({ force: true });
+  await calc.getByRole('button', { name: 'Косметика · FBS' }).click();
   const request = calc.getByRole('button', { name: 'Обсудить договор', exact: true });
   await request.click();
   const dialog = page.getByRole('dialog', { name: 'Обсудить договор' });

@@ -74,14 +74,9 @@ with sync_playwright() as pw:
 
         page.goto(base + 'calculator/?scheme=FBS', wait_until='networkidle')
         field = page.locator('#s08 input[id$="-length"]')
-        radio = page.get_by_role('radio', name='FBS', exact=True)
-        expect(radio).to_be_checked()
-        assert radio.evaluate("""e => {
-            const target = e.parentElement.getBoundingClientRect();
-            return target.width >= 44 && target.height >= 44;
-        }""")
-        page.locator('#s08 details').first.locator('summary').click()
-        operation = page.locator('#s08 details[open] input[type=checkbox]').first
+        expect(page.locator('#s08 select').first).to_have_value('volume')
+        page.get_by_role('button', name='+ Добавить услугу').click()
+        operation = page.locator('#s08 input[type=checkbox]').first
         checkbox_states(operation)
         operation_box = operation.bounding_box()
         operation_text = operation.locator('..').locator('span').first.bounding_box()

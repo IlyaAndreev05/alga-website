@@ -1,20 +1,21 @@
 'use client';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Action';
-import { Accordion, Heading } from '@/components/ui/Primitives';
+import { Heading } from '@/components/ui/Primitives';
 
 import { EstimateActions } from '@/components/EstimateActions';
-import picker from './OperationPicker.module.css';
-import { InputField, FormErrors, RequiredMark } from '@/components/FormField';
+import { SelectControl, InputField, FormErrors, RequiredMark } from '@/components/FormField';
 
 import Link from 'next/link';
 import { useId, useState, useRef } from 'react';
-import { site } from '@/config/site';
-import { tariffGroups } from '@/lib/tariffGroups';
 import { tariffs } from '@/config/tariffs';
 import { calculator as t } from '@/config/calculator';
 import {
   calculate,
+  services,
+  isFbs,
+  adjustable,
+  type ServiceRow,
   compareCosts,
   formatMoney,
   formatNumber,
@@ -56,15 +57,6 @@ function QuantityInput({ id, label, value, onChange, integer, error, required = 
   );
 }
 
-function Contacts() {
-  return (
-    <div className={s.contacts}>
-      <a href={site.phoneHref}>{site.phone}</a>
-      <a href={`mailto:${site.email}`}>{site.email}</a>
-    </div>
-  );
-}
-
 function PriceRow({ label, value }: { label: string; value: string }) {
   return (
     <div className={s.row}>
@@ -74,34 +66,6 @@ function PriceRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const schemeOptions = (['FBO', 'FBS'] as const).map((value) => ({
-  value,
-  label: t.schemes[value].name,
-}));
-const initialInput: CalculationInput = {
-  scheme: 'FBO',
-  quantity: '1',
-  incoming: '1',
-  length: '10',
-  width: '10',
-  height: '10',
-  stock: '0',
-  weekly: '1',
-  days: '1',
-  operations: {},
-};
-
-function normalized(text: string) {
-  return text.toLowerCase().replaceAll('ё', 'е').trim();
-}
-
-const includedInFbs = new Set([
-  'PR9-XLSX-15',
-  'PR9-XLSX-16',
-  'PR9-XLSX-39',
-  'PR9-XLSX-40',
-  'PR9-XLSX-41',
-]);
 function CalculationHeader({
   prefix,
   scheme,
@@ -138,6 +102,25 @@ function CalculationErrors({ prefix, errors }: { prefix: string; errors: Record<
   return <FormErrors title={t.errors.title} className={s.errors} errors={errors} prefix={prefix} />;
 }
 
+const dimensions = { length: '20', width: '10', height: '5' };
+const examples: Record<string, ServiceRow[]> = {
+  'Косметика · FBS': [
+    { id: 'volume', quantity: '10000', ...dimensions },
+    { id: 'stock', quantity: '5000', days: '30', ...dimensions },
+    { id: 'X10', quantity: '5' },
+    { id: 'X48', quantity: '2000' },
+  ],
+  Хранение: [{ id: 'X5', quantity: '20', days: '30' }],
+  Маркировка: [{ id: 'X16', quantity: '5000' }],
+  'Кросс-докинг': [
+    { id: 'X10', quantity: '10' },
+    { id: 'X9', quantity: '10' },
+  ],
+  'Доставка в Москву': [{ id: 'X81', quantity: '4' }],
+  Комплекты: [{ id: 'X23', quantity: '2000' }],
+};
+const groups = Array.from(new Set(services.map((service) => service.group)));
+const blank = (id: string): ServiceRow => ({ id, quantity: '', days: '30' });
 export function Calculator({
   standalone = false,
   initialScheme = 'FBO',
@@ -146,52 +129,26 @@ export function Calculator({
   initialScheme?: Scheme;
 }) {
   const prefix = useId();
-  const [input, setInput] = useState<CalculationInput>({ ...initialInput, scheme: initialScheme });
-  const [selected, setSelected] = useState<Record<Scheme, Record<string, string>>>({ FBO: {}, FBS: {} });
-  const [query, setQuery] = useState('');
-  const [selectedOnly, setSelectedOnly] = useState(false);
-  const scheme = input.scheme;
-  const started = useRef(false);
-  const received = useRef(false);
-  const operations = selected[scheme];
-  const current = { ...input, operations };
-  const result = calculate(current, tariffs);
-
-  const search = normalized(query);
-  const filtering = Boolean(search || selectedOnly);
-  const picked = Object.keys(operations).length;
-  const groups = tariffGroups
-    .map(({ name, operations: services }) => {
-      const available = services.filter((item) => scheme !== 'FBS' || !includedInFbs.has(item.id));
-      const chosen = available.filter((item) => Object.hasOwn(operations, item.id));
-      const items = (selectedOnly ? chosen : available).filter(
-        (item) =>
-          !search ||
-          normalized([name, item.name, item.description].join(' ')).includes(search) ||
-          result.errors['op-' + item.id],
-      );
-      return { name, count: chosen.length, items };
-    })
-    .filter((group) => group.items.length > 0);
-
-  const field = (key: keyof typeof t.fields, label: string, integer = false) => (
-    <QuantityInput
-      key={key}
-      id={`${prefix}-${key}`}
-      label={label}
-      value={input[key]}
-      integer={integer}
-      error={result.errors[key]}
-      onChange={(value) => setInput((previous) => ({ ...previous, [key]: value }))}
-    />
-  );
-  function updateOperation(id: string, value: string | null) {
-    setSelected((previous) => {
-      const next = { ...previous[scheme] };
-      if (value === null) delete next[id];
-      else next[id] = value;
-      return { ...previous, [scheme]: next };
-    });
+  const started = useRef(false),
+    received = useRef(false);
+  const [rows, setRows] = useState<ServiceRow[]>([blank(initialScheme === 'FBS' ? 'volume' : 'X16')]);
+  const [weekly, setWeekly] = useState('0'),
+    [items, setItems] = useState('');
+  const [extra, setExtra] = useState(false);
+  const scheme = rows.some((r) => isFbs(r.id)) ? 'FBS' : 'FBO';
+  const input: CalculationInput = { scheme, rows, weekly, items, extra };
+  const result = calculate(input);
+  const [edited, setEdited] = useState(false);
+  function load(name: string) {
+    if (edited && !window.confirm('Заменить текущую смету примером?')) return;
+    setRows(examples[name]);
+    setWeekly(examples[name].some((r) => r.id === 'volume') ? '2300' : '0');
+    setItems('');
+    setExtra(false);
+    setEdited(false);
+  }
+  function update(i: number, r: ServiceRow) {
+    setRows(rows.map((row, j) => (i === j ? r : row)));
   }
   return (
     <section
@@ -199,6 +156,7 @@ export function Calculator({
       data-calculator=""
       id="s08"
       onChangeCapture={() => {
+        setEdited(true);
         if (!started.current) {
           started.current = true;
           trackGoal('calc_start');
@@ -219,221 +177,305 @@ export function Calculator({
     >
       <div className={s.container}>
         <CalculationHeader prefix={prefix} scheme={scheme} standalone={standalone} />
-        <div className={s.grid}>
-          <div className={s.entry}>
-            <RequiredHint />
-            <fieldset className={s.step}>
-              <legend>{t.steps.scheme}</legend>
-              <SegmentedControl<Scheme>
-                name={`${prefix}-scheme`}
-                label={t.steps.scheme}
-                value={scheme}
-                options={schemeOptions}
-                onChange={(value) => {
-                  received.current = false;
-                  setQuery('');
-                  setSelectedOnly(false);
-                  trackGoal('calc_step', { step_id: 'scheme', scheme: value === 'FBS' ? 'fbs' : 'fbo' });
-                  setInput((previous) => ({ ...previous, scheme: value }));
-                }}
-              />
-              <p className={s.hint}>{t.schemes[scheme].description}</p>
-            </fieldset>
-            <CalculationErrors errors={result.errors} prefix={prefix} />
-            <fieldset className={s.step}>
-              <legend>{t.steps.goods}</legend>
-              <p className={s.hint}>{t.schemes[scheme].hint}</p>
-              {scheme === 'FBO' ? (
-                <div className={s.fields}>
-                  {field('quantity', t.fields.quantity, true)}
-                  {field('incoming', t.fields.incoming)}
-                </div>
-              ) : (
-                <>
-                  <div className={s.fields}>
-                    {field('quantity', t.fields.quantity, true)}
-                    {field('weekly', t.fields.weekly, true)}
-                    {field('stock', t.fields.stock, true)}
-                    {Number(input.stock) > 0 && field('days', t.fields.days, true)}
-                  </div>
-                  <div className={s.dimensions}>
-                    {field('length', t.fields.length)}
-                    {field('width', t.fields.width)}
-                    {field('height', t.fields.height)}
-                  </div>
-                  <p className={s.hint}>{t.storageHint}</p>
-                </>
-              )}
-            </fieldset>
-            {tariffGroups.length > 0 && (
-              <fieldset className={s.step}>
-                <legend>{t.steps.operations}</legend>
-                <p className={s.hint}>{t.operationHint}</p>
-                <p className={s.hint}>
-                  Цены учитывают размер товара из прайса. Чтобы изменить размер или количество, выберите
-                  услугу.
-                </p>
-                <div className={picker.filters}>
-                  <InputField
-                    type="search"
-                    label="Поиск услуг"
-                    placeholder="Например, маркировка"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                  />
-                  <Button
-                    variant="plain"
-                    aria-pressed={selectedOnly}
-                    onClick={() => setSelectedOnly(!selectedOnly)}
-                  >
-                    Выбранные ({picked})
-                  </Button>
-                </div>
-                {filtering && (
-                  <p role="status" className={s.hint}>
-                    {groups.length
-                      ? 'Найдено услуг: ' + groups.reduce((sum, group) => sum + group.items.length, 0)
-                      : selectedOnly && !picked
-                        ? 'Пока нет выбранных услуг.'
-                        : 'Услуги не найдены.'}{' '}
-                    <Button
-                      variant="plain"
-                      className={picker.jump}
-                      onClick={() => {
-                        setQuery('');
-                        setSelectedOnly(false);
-                      }}
-                    >
-                      Показать все
-                    </Button>
-                  </p>
-                )}
-                {groups.map(({ name: group, items, count }) => {
-                  return (
-                    <Accordion
-                      key={group + String(filtering)}
-                      open={filtering || undefined}
-                      className={s.group}
-                      title={
-                        <>
-                          {group}
-                          {count > 0 && <span className={s.count}>{count}</span>}
-                        </>
-                      }
-                    >
-                      {items.map((operation) => {
-                        const checked = Object.prototype.hasOwnProperty.call(operations, operation.id);
-                        const key = `op-${operation.id}`;
-                        const price = operation.price;
-                        return (
-                          <div key={operation.id} className={s.operation}>
-                            <div className={s.operationName}>
-                              <label>
-                                <input
-                                  className="ym-disable-keys"
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(event) =>
-                                    updateOperation(operation.id, event.target.checked ? '1' : null)
-                                  }
-                                />
-                                <span>
-                                  {operation.name}
-                                  <small className={picker.price}>
-                                    {price === null
-                                      ? t.unknown
-                                      : formatMoney(price) + ' / ' + operation.unit}
-                                  </small>
-                                </span>
-                              </label>
-                              <Link
-                                aria-label={t.details + ' · ' + operation.name}
-                                href={`/prices#${operation.id.toLowerCase()}`}
-                              >
-                                {t.details}
-                              </Link>
-                            </div>
-                            {checked && (
-                              <div className={picker.quantity}>
-                                <QuantityInput
-                                  id={`${prefix}-${key}`}
-                                  label={t.operationQuantity(operation.name, operation.unit)}
-                                  value={operations[operation.id] ?? ''}
-                                  error={result.errors[key]}
-                                  onChange={(value) => updateOperation(operation.id, value)}
-                                />
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </Accordion>
-                  );
-                })}
-              </fieldset>
-            )}
-            <a className={picker.jump} href={'#' + prefix + '-receipt'}>
-              Перейти к смете
-            </a>
+        <div className={s.entry}>
+          <div className={s.examples}>
+            <strong>Примеры смет</strong>
+            {Object.keys(examples).map((name) => (
+              <Button variant="light" key={name} onClick={() => load(name)}>
+                {name}
+              </Button>
+            ))}
           </div>
-          <aside className={s.receipt} aria-labelledby={`${prefix}-receipt`}>
-            <Heading level={2} tabIndex={-1} id={`${prefix}-receipt`}>
-              {t.receipt}
-            </Heading>
-            <div aria-live="polite" aria-atomic="true" className={`ym-hide-content ${s.summary}`}>
-              {!result.valid ? (
-                <p>{t.fixErrors}</p>
-              ) : (
-                <>
-                  <PriceRow label={t.scheme} value={t.schemes[scheme].name} />
-                  {result.metrics.map((metric) => (
-                    <PriceRow key={metric.label} {...metric} />
-                  ))}
-                  {result.lines.map((line) => (
-                    <div className={s.line} key={line.id}>
-                      <PriceRow
-                        label={line.name}
-                        value={line.amount === null ? t.unknown : formatMoney(line.amount)}
-                      />
-
+          <div className={s.fields}>
+            {rows.some((r) => r.id === 'volume') && (
+              <QuantityInput
+                id={prefix + '-weekly'}
+                label={t.fields.weekly}
+                integer
+                value={weekly}
+                onChange={setWeekly}
+                error={result.errors.weekly}
+              />
+            )}
+            {scheme === 'FBS' && (
+              <Button
+                variant="light"
+                onClick={() => {
+                  const { length, width, height } = rows.find((r) => isFbs(r.id))!;
+                  setRows([...rows, { ...blank('stock'), length, width, height }]);
+                  setEdited(true);
+                }}
+              >
+                Добавить хранение с этими габаритами
+              </Button>
+            )}
+            {scheme === 'FBO' && (
+              <QuantityInput
+                id={prefix + '-items'}
+                label="Товаров в партии, шт. (для цены за единицу)"
+                required={false}
+                integer
+                value={items}
+                onChange={setItems}
+                error={result.errors.items}
+              />
+            )}
+            {rows.some((r) => adjustable(r.id) || r.id === 'dimensions') && (
+              <label className={s.toggle}>
+                <input type="checkbox" checked={extra} onChange={(e) => setExtra(e.target.checked)} />
+                <span>Скидка {tariffs.extra}% на складские работы по договору</span>
+              </label>
+            )}
+          </div>
+          <p className={s.hint}>
+            Коэффициент по габариту складской работы —{' '}
+            {tariffs.factors.map((f) => f.name.toLowerCase() + ' × ' + formatNumber(f.value)).join(', ')}
+            .
+          </p>
+          <RequiredHint />
+          {edited && <CalculationErrors prefix={prefix} errors={result.errors} />}
+          <div className={s.sheet} role="table" aria-label="Услуги">
+            <div className={s.columns} role="row">
+              {['Услуга и метод', 'Количество', 'Тариф', 'Коэфф.', 'Скидка', 'Итого', ''].map((x) => (
+                <span key={x} role="columnheader">
+                  {x}
+                </span>
+              ))}
+            </div>
+            {rows.map((r, i) => {
+              const line = result.lines[i];
+              const op = services.find((o) => o.id === r.id)!;
+              const storage = ['P7', 'stock', 'X5'].includes(r.id);
+              const field = (key: keyof ServiceRow, label: string, integer = false) => (
+                <QuantityInput
+                  id={prefix + '-' + i + '-' + key}
+                  label={label}
+                  integer={integer}
+                  value={r[key] ?? ''}
+                  onChange={(value) => update(i, { ...r, [key]: value })}
+                  error={edited ? result.errors[i + '-' + key] : undefined}
+                />
+              );
+              const incomplete = Object.keys(result.errors).some(
+                (k) => k.startsWith(i + '-') || (k === 'weekly' && r.id === 'volume'),
+              );
+              const money = (n: number | null) =>
+                incomplete ? '—' : n === null ? t.unknown : formatMoney(n);
+              return (
+                <div key={i} className={s.service} role="rowgroup">
+                  <div className={s.columns} role="row">
+                    <div role="cell">
+                      <SelectControl
+                        aria-label={'Услуга ' + (i + 1)}
+                        value={r.id}
+                        onChange={(e) => update(i, blank(e.target.value))}
+                      >
+                        {groups.map((group) => (
+                          <optgroup key={group} label={group}>
+                            {services
+                              .filter((o) => o.group === group)
+                              .map((o) => (
+                                <option
+                                  key={o.id}
+                                  value={o.id}
+                                  disabled={rows.some(
+                                    (other, j) =>
+                                      i !== j && isFbs(other.id) && isFbs(o.id) && o.id !== other.id,
+                                  )}
+                                >
+                                  {[o.name, o.description].filter(Boolean).join(' · ')}
+                                </option>
+                              ))}
+                          </optgroup>
+                        ))}
+                      </SelectControl>
                       <small>
-                        {t.lineQuantity(formatNumber(line.quantity), line.unit)}
-                        {line.rate !== null && ' × ' + formatMoney(line.rate)}
+                        {op.group}
+                        {op.description ? ' · ' + op.description : ''}
                       </small>
                     </div>
-                  ))}
-                  {result.knownSubtotal !== null && result.total === null && (
-                    <PriceRow label={t.knownSubtotal} value={formatMoney(result.knownSubtotal)} />
+                    <div role="cell">
+                      {field(
+                        'quantity',
+                        storage
+                          ? r.id === 'stock'
+                            ? 'Остаток, шт.'
+                            : r.id === 'P7'
+                              ? 'Объём, л'
+                              : 'Объём, м³'
+                          : isFbs(r.id)
+                            ? 'За месяц, шт.'
+                            : op.unit,
+                        !['X5', 'P7', 'X7'].includes(r.id),
+                      )}
+                    </div>
+                    <div role="cell">
+                      <small>Тариф</small>
+                      {isFbs(r.id) ? money(line.rate) : formatMoney(line.rate ?? 0)}
+                    </div>
+                    <div role="cell">
+                      <small>Коэфф.</small>
+                      {adjustable(r.id) || r.id === 'dimensions' ? (
+                        <SelectControl
+                          aria-label={'Габарит ' + (i + 1)}
+                          value={r.size ?? 'Средний'}
+                          onChange={(e) => update(i, { ...r, size: e.target.value })}
+                        >
+                          {tariffs.factors.map((f) => (
+                            <option key={f.name} value={f.name}>
+                              × {formatNumber(f.value)}
+                            </option>
+                          ))}
+                        </SelectControl>
+                      ) : (
+                        '1'
+                      )}
+                    </div>
+                    <div role="cell">
+                      <small>Скидка</small>
+                      {line.discount}%
+                    </div>
+                    <strong role="cell">
+                      <small>Итого</small>
+                      {money(line.amount)}
+                    </strong>
+                    <div role="cell">
+                      <Button
+                        variant="plain"
+                        aria-label={'Удалить услугу ' + (i + 1)}
+                        onClick={() => {
+                          setRows(rows.filter((_, j) => i !== j));
+                          setEdited(true);
+                        }}
+                      >
+                        <Trash2 size={20} />
+                      </Button>
+                    </div>
+                  </div>
+                  {(storage || isFbs(r.id)) && (
+                    <div role="row">
+                      <div role="cell" className={s.params}>
+                        {(isFbs(r.id) || r.id === 'stock') && (
+                          <>
+                            {field('length', t.fields.length)}
+                            {field('width', t.fields.width)}
+                            {field('height', t.fields.height)}
+                          </>
+                        )}
+                        {r.id === 'dimensions' && field('weight', 'Вес, кг')}
+                        {storage && field('days', t.fields.days, true)}
+                        {!incomplete && (
+                          <strong>
+                            {storage
+                              ? formatNumber(line.quantity) + ' ' + line.unit
+                              : line.name + ' · ' + line.detail}
+                          </strong>
+                        )}
+                      </div>
+                    </div>
                   )}
+                </div>
+              );
+            })}
+          </div>
+          <div className={s.examples}>
+            <Button
+              onClick={() => {
+                setRows([...rows, blank('X16')]);
+                setEdited(true);
+              }}
+            >
+              + Добавить услугу
+            </Button>
+            {scheme === 'FBS' && (
+              <Button
+                variant="light"
+                onClick={() => {
+                  const { length, width, height } = rows.find((r) => isFbs(r.id))!;
+                  setRows([...rows, { ...blank('stock'), length, width, height }]);
+                  setEdited(true);
+                }}
+              >
+                Добавить хранение с этими габаритами
+              </Button>
+            )}
+            {scheme === 'FBO' && (
+              <Button
+                variant="light"
+                onClick={() => {
+                  setRows([
+                    ...(rows.length === 1 && !rows[0].quantity && rows[0].id === 'X16' ? [] : rows),
+                    blank('volume'),
+                  ]);
+                  setEdited(true);
+                }}
+              >
+                Добавить сборку FBS
+              </Button>
+            )}
+          </div>
+          {rows.some((r) => r.id === 'volume') && (
+            <p className={s.hint}>
+              В тариф FBS по объёму уже входят приёмка, маркировка и отгрузка. Добавляйте их отдельно
+              только для других товаров.
+            </p>
+          )}
+          <aside className={s.receipt}>
+            <Heading level={standalone ? 2 : 3}>{t.receipt}</Heading>
+            <div aria-live="polite">
+              {result.valid ? (
+                <>
+                  {result.lines.map((l, i) => (
+                    <div key={i}>
+                      <PriceRow
+                        label={
+                          l.name +
+                          ' · ' +
+                          formatNumber(l.quantity) +
+                          ' ' +
+                          l.unit +
+                          ' × ' +
+                          (l.rate === null ? t.unknown : formatMoney(l.rate)) +
+                          (l.factor !== 1 ? ' × ' + formatNumber(l.factor) : '')
+                        }
+                        value={l.amount === null ? t.unknown : formatMoney(l.amount + l.saving)}
+                      />
+                      {l.discount > 0 && (
+                        <PriceRow
+                          label={'Скидка ' + (rows[i].id === 'volume' ? 'FBS ' : '') + l.discount + '%'}
+                          value={'−' + formatMoney(l.saving)}
+                        />
+                      )}
+                    </div>
+                  ))}
+                  {result.notes.map((n) => (
+                    <p key={n}>{n}</p>
+                  ))}
+                  <div className={s.total}>
+                    <span>
+                      {result.total === null
+                        ? t.knownSubtotal
+                        : scheme === 'FBS'
+                          ? t.weekTotal
+                          : t.total}
+                    </span>
+                    <strong>{formatMoney(result.knownSubtotal ?? 0)}</strong>
+                  </div>
                   {result.perItem !== null && (
                     <PriceRow label={t.perItem} value={formatMoney(result.perItem)} />
                   )}
-                  {result.lines.length > 0 && (
-                    <div className={s.total}>
-                      <span>{scheme === 'FBS' ? t.weekTotal : t.total}</span>
-                      <strong>{result.total === null ? t.individual : formatMoney(result.total)}</strong>
-                    </div>
-                  )}
-                  {result.notes.map((note) => (
-                    <p className={s.hint} key={note}>
-                      {note}
-                    </p>
-                  ))}
                 </>
+              ) : (
+                <p>Выберите услуги и заполните обязательные поля.</p>
               )}
             </div>
-            {result.valid && result.lines.length > 0 && (
-              <EstimateActions standalone={standalone} input={current} result={result} />
-            )}
-            <Contacts />
-            <div className={s.code} aria-hidden="true" />
+            {result.valid && <EstimateActions input={input} result={result} standalone={standalone} />}
           </aside>
         </div>
       </div>
     </section>
   );
 }
-
 export function WarehouseCalculator({ standalone = true }: { standalone?: boolean } = {}) {
   const prefix = `warehouse-${useId()}`;
   const [values, setValues] = useState<WarehouseInput>({

@@ -32,17 +32,11 @@ with sync_playwright() as pw:
     assert quantity.evaluate('e => e === document.activeElement')
     quantity.fill('2')
     expect(quantity).not_to_have_attribute('aria-invalid', 'true')
-    page.get_by_role('radio', name='FBS', exact=True).locator('..').click()
-    assert page.locator('[data-calculator] .form-field input:not([type=search])').count() >= 6
-    group = page.locator('#s08 details').first
-    group.locator('summary').click()
-    group.get_by_role('checkbox', name='Погрузка или разгрузка', exact=False).first.check()
-    operation = group.locator('.form-field input').first
+    page.get_by_role('button',name='Добавить сборку FBS').click()
+    operation = page.locator('#s08 input[id$="-height"]')
     operation.fill('0')
     expect(operation).to_have_attribute('aria-invalid', 'true')
-    group.locator('summary').click()
     page.locator('[role=alert] a').last.click()
-    assert group.get_attribute('open') is not None
     assert operation.evaluate('e => e === document.activeElement')
     associations()
 

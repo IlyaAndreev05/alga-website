@@ -1,26 +1,25 @@
+import { tariffs } from '../config/tariffs.ts';
 import { calculator as t } from '../config/calculator.ts';
 
 export type Scheme = 'FBO' | 'FBS';
+export type ServiceRow = {
+  id: string;
+  quantity: string;
+  length?: string;
+  width?: string;
+  height?: string;
+  weight?: string;
+  days?: string;
+  size?: string;
+};
 export type CalculationInput = {
   scheme: Scheme;
-  quantity: string;
-  incoming: string;
-  length: string;
-  width: string;
-  height: string;
-  stock: string;
-  days: string;
+  rows: ServiceRow[];
   weekly: string;
-  operations: Record<string, string>;
+  extra: boolean;
+  items: string;
 };
 export type WarehouseInput = Record<keyof typeof t.warehouse.fields, string>;
-
-type Tariffs = {
-  tiers: readonly { id: string; max: number; price: number }[];
-  storage: number | null;
-  operations: readonly { id: string; group: string; name: string; unit: string; price: number | null }[];
-};
-type Metric = { label: string; value: string };
 type Line = {
   id: string;
   name: string;
@@ -28,18 +27,21 @@ type Line = {
   unit: string;
   rate: number | null;
   amount: number | null;
+  factor: number;
+  discount: number;
+  saving: number;
+  detail: string;
 };
 export type CalculationResult = {
   valid: boolean;
   errors: Record<string, string>;
-  metrics: Metric[];
+  metrics: { label: string; value: string }[];
   lines: Line[];
   notes: string[];
   total: number | null;
   knownSubtotal: number | null;
   perItem: number | null;
 };
-
 const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 6 });
 const moneyFormat = new Intl.NumberFormat('ru-RU', {
   style: 'currency',
@@ -63,133 +65,134 @@ function parseValue(raw: string, decimals: number, maximum: number, allowZero = 
     return null;
   return value;
 }
-function knownRate(value: number | null | undefined): number | null {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
-}
-function calculateAmount(quantity: number, rate: number | null): number | null {
-  if (rate === null) return null;
-  const amount = quantity * rate;
-  if (!Number.isFinite(amount) || amount <= 0 || amount > Number.MAX_SAFE_INTEGER / 100) return null;
-  return amount;
-}
-function measure(value: number, unit: string): string {
-  return t.lineQuantity(formatNumber(value), unit);
-}
-
-export function calculate(input: CalculationInput, tariffs: Tariffs): CalculationResult {
+const byId = new Map(tariffs.operations.map((op) => [op.id, op]));
+export const tiers = [0.5, 1, 5, 15, 30, 100].map((max, i) => ({ ...byId.get('P' + (i + 1))!, max }));
+const bounds = [
+  [30, 0.5],
+  [50, 2],
+  [60, 5],
+];
+export const services = [
+  { id: 'volume', name: 'Сборка FBS по объёму', group: 'По объёму FBS', unit: 'шт.', description: '' },
+  {
+    id: 'dimensions',
+    name: 'Сборка FBS по габаритам и весу',
+    group: 'По габаритам',
+    unit: 'шт.',
+    description: '',
+  },
+  {
+    id: 'stock',
+    name: 'Хранение по остатку в штуках',
+    group: 'Литр в сутки',
+    unit: 'шт.',
+    description: '',
+  },
+  ...tariffs.operations.filter(
+    (op) => !tiers.some((tier) => tier.id === op.id) && op.group !== 'По габаритам',
+  ),
+];
+export const isFbs = (id: string) => id === 'volume' || id === 'dimensions';
+export const adjustable = (id: string) => id.startsWith('X') && Number(id.slice(1)) <= 66;
+export function calculate(input: CalculationInput): CalculationResult {
   const errors: Record<string, string> = {};
-  const metrics: Metric[] = [];
-  const lines: Line[] = [];
-  const notes: string[] = [];
-  const invalid = (): CalculationResult => ({
-    valid: false,
-    errors,
-    metrics: [],
-    lines: [],
-    notes: [],
-    total: null,
-    knownSubtotal: null,
-    perItem: null,
-  });
-  const quantity = parseValue(input.quantity, 0, 1_000_000_000);
-  if (quantity === null) errors.quantity = t.errors.integer(t.fields.quantity);
-  const selectedOperations: { operation: Tariffs['operations'][number]; quantity: number }[] = [];
-  for (const operation of tariffs.operations) {
-    if (!Object.prototype.hasOwnProperty.call(input.operations, operation.id)) continue;
-    const value = parseValue(
-      input.operations[operation.id] ?? '',
-      /^(шт|кор|пал|мест)(\.|о)?$/.test(operation.unit) ? 0 : 6,
-      1_000_000_000,
-    );
-    if (value === null)
-      errors[`op-${operation.id}`] = t.errors.positive(
-        t.operationQuantity(operation.name, operation.unit),
-      );
-    else selectedOperations.push({ operation, quantity: value });
-  }
-  const metric = (label: string, value: string) => metrics.push({ label, value });
-  const addLine = (
-    id: string,
-    name: string,
-    count: number,
-    unit: string,
-    price: number | null | undefined,
-  ) => {
-    const rate = knownRate(price);
-    lines.push({ id, name, quantity: count, unit, rate, amount: calculateAmount(count, rate) });
+  const metrics: CalculationResult['metrics'] = [];
+  const read = (key: string, raw = '', decimal = false, zero = false) => {
+    const n = parseValue(raw, decimal ? 3 : 0, 100000000, zero);
+    if (n === null)
+      errors[key] = decimal
+        ? 'Введите число больше нуля, до трёх знаков после запятой'
+        : 'Введите целое число ' + (zero ? 'от 0' : 'от 1') + ' до 100 000 000';
+    return n ?? 0;
   };
-  if (input.scheme === 'FBO') {
-    const incoming = parseValue(input.incoming, 6, 1_000_000_000);
-    if (incoming === null) errors.incoming = t.errors.positive(t.fields.incoming);
-    if (quantity === null || incoming === null || Object.keys(errors).length) return invalid();
-    metric(t.metrics.items, measure(quantity, t.units.items));
-    metric(t.metrics.incoming, measure(incoming, t.units.cubic));
-    metric(t.metrics.perUnit, measure((incoming * 1000) / quantity, t.units.liters));
-    if (!selectedOperations.length && tariffs.operations.length) notes.push(t.notes.noOperations);
-  } else {
-    const dimensions = (['length', 'width', 'height'] as const).map((key) => {
-      const value = parseValue(input[key], 3, 100_000);
-      if (value === null) errors[key] = t.errors.dimension(t.fields[key]);
-      return value;
-    });
-    const stock = parseValue(input.stock, 0, 1_000_000_000, true);
-    if (stock === null) errors.stock = t.errors.stock(t.fields.stock);
-    const days = parseValue(input.days, 0, 36500);
-    const weekly = parseValue(input.weekly, 0, 1_000_000_000);
-    if (weekly === null) errors.weekly = t.errors.integer(t.fields.weekly);
-    if (stock && days === null) errors.days = t.errors.integer(t.fields.days);
-    if (weekly === null || quantity === null || stock === null || Object.keys(errors).length)
-      return invalid();
-    const [length, width, height] = dimensions;
-    if (length == null || width == null || height == null) return invalid();
-    const volume = Number(((length * width * height) / 1000).toPrecision(15));
-    const storedVolume = volume * stock;
-    const literDays = storedVolume * (days ?? 0);
-    const tier = [...tariffs.tiers]
-      .filter((item) => Number.isFinite(item.max) && item.max > 0)
-      .sort((a, b) => a.max - b.max)
-      .find((item) => volume <= item.max);
-    metric(t.metrics.weekly, measure(weekly, t.units.items));
-    metric(t.metrics.items, measure(quantity, t.units.items));
-    metric(
-      t.metrics.dimensions,
-      `${[length, width, height].map(formatNumber).join(t.text.dimensionSeparator)} ${t.units.cm}`,
-    );
-    metric(t.metrics.perUnit, measure(volume, t.units.liters));
-    metric(t.metrics.weeklyVolume, measure(volume * quantity, t.units.liters));
-    metric(t.metrics.stock, measure(stock, t.units.items));
-    metric(t.metrics.storedVolume, measure(storedVolume, t.units.liters));
-    metric(t.metrics.literDays, measure(literDays, t.units.literDays));
-    if (tier) metric(t.metrics.tier, tier.id);
-    addLine('base-processing', t.processing, quantity, t.units.items, tier?.price);
-    notes.push(t.notes.discount);
-    if (!tier && (volume > 100 || tariffs.tiers.length > 0)) notes.push(t.notes.noTier);
-    if (stock > 0) {
-      addLine('base-storage', t.storage, literDays, t.units.literDays, tariffs.storage);
-      if (knownRate(tariffs.storage) === null) notes.push(t.notes.stock);
+  const volume = input.rows.some((r) => r.id === 'volume');
+  const weekly = volume ? read('weekly', input.weekly, false, true) : 0;
+  const percent = tariffs.discounts.filter((d) => weekly >= d.min).at(-1)?.percent ?? 0;
+  if (volume) metrics.push({ label: t.metrics.weekly, value: formatNumber(weekly) });
+  let shipments = 0;
+  const lines = input.rows.map((row, i): Line => {
+    const { id } = row;
+    const service = services.find((s) => s.id === id);
+    if (!service) throw new Error('Unknown service ' + id);
+    const field = (k: keyof ServiceRow, decimal = false) => read(i + '-' + k, row[k], decimal);
+    let quantity = field('quantity', id === 'X5' || id === 'X7' || id === 'P7');
+    let op = byId.get(id);
+    let detail = '';
+    if (isFbs(id)) shipments += quantity;
+    if (isFbs(id) || id === 'stock') {
+      const a = field('length', true),
+        b = field('width', true),
+        c = field('height', true);
+      const liters = Number(((a * b * c) / 1000).toFixed(12));
+      detail = [a, b, c].map(formatNumber).join(' × ') + ' см';
+      if (id === 'dimensions') {
+        const weight = field('weight', true);
+        const sum = Number((a + b + c).toFixed(3));
+        const index = bounds.findIndex(([cm, kg]) => sum <= cm && weight <= kg);
+        op = byId.get('X' + (39 + index));
+        detail += ' · ' + formatNumber(sum) + ' см · ' + formatNumber(weight) + ' кг';
+      } else {
+        detail += ' · ' + formatNumber(liters) + ' л';
+        if (id === 'volume') op = tiers.find((tier) => liters <= tier.max);
+        else {
+          op = byId.get('P7');
+          detail += ' × ' + formatNumber(quantity) + ' шт.';
+          quantity *= liters;
+        }
+      }
     }
-  }
-  for (const { operation, quantity: count } of selectedOperations) {
-    addLine(`operation-${operation.id}`, operation.name, count, operation.unit, operation.price);
-  }
-  if (quantity === null) return invalid();
-  const known = lines.filter((line) => line.amount !== null);
-  const sum = known.reduce((accumulator, line) => accumulator + (line.amount ?? 0), 0);
-  const knownSubtotal = known.length && sum > 0 && sum <= Number.MAX_SAFE_INTEGER / 100 ? sum : null;
-  const total = lines.length > 0 && known.length === lines.length ? knownSubtotal : null;
-  if (lines.length > 0 && total === null) notes.push(t.notes.unknown);
+    if (['stock', 'P7', 'X5'].includes(id)) {
+      const days = field('days');
+      detail =
+        (detail || formatNumber(quantity) + (id === 'X5' ? ' м³' : ' л')) + ' × ' + days + ' сут.';
+      quantity = Number((quantity * days).toFixed(12));
+    }
+    const limit = id === 'X85' ? 8 : ['X81', 'X83', 'X87'].includes(id) ? 14 : null;
+    if (limit && quantity > limit)
+      errors[i + '-quantity'] = 'До ' + limit + ' паллет за рейс. Добавьте отдельный рейс.';
+    const factor = adjustable(op?.id ?? '')
+      ? (tariffs.factors.find((f) => f.name === row.size)?.value ?? 1)
+      : 1;
+    const discount =
+      id === 'volume' ? percent : input.extra && adjustable(op?.id ?? '') ? tariffs.extra : 0;
+    const rate = op?.price ?? null;
+    const cents = Math.round(quantity * (rate ?? 0) * factor * 100 + 1e-7);
+    if (!Number.isSafeInteger(cents)) errors[i + '-quantity'] = 'Слишком большой объём';
+    const saving = Math.round((cents * discount) / 100);
+    const name = [service.name, id === 'volume' ? op?.name : op?.description]
+      .filter(Boolean)
+      .join(' · ');
+    return {
+      id: op?.id ?? id,
+      name,
+      quantity,
+      unit: op?.unit ?? service.unit,
+      rate,
+      detail,
+      factor,
+      discount,
+      saving: saving / 100,
+      amount: rate === null ? null : (cents - saving) / 100,
+    };
+  });
+  const count = shipments || (input.items ? read('items', input.items) : 0);
+  if (count) metrics.push({ label: t.metrics.items, value: formatNumber(count) });
+  const valid = lines.length > 0 && !Object.keys(errors).length;
+  const knownSubtotal = valid
+    ? Math.round(lines.reduce((sum, l) => sum + (l.amount ?? 0), 0) * 100) / 100
+    : null;
+  const total = lines.every((l) => l.amount !== null) ? knownSubtotal : null;
   return {
-    valid: true,
+    valid,
     errors,
-    metrics,
     lines,
-    notes,
+    metrics,
     total,
     knownSubtotal,
-    perItem: total === null ? null : total / quantity,
+    perItem: total !== null && count ? Math.round((total * 100) / count) / 100 : null,
+    notes: valid && total === null ? ['Габариты вне прайса. Стоимость сборки согласуем отдельно.'] : [],
   };
 }
-
 export function estimateText(input: CalculationInput, result: CalculationResult): string {
   if (!result.valid) return '';
   const pair = (label: string, value: string) => `${label}${t.text.separator}${value}`;
@@ -204,7 +207,15 @@ export function estimateText(input: CalculationInput, result: CalculationResult)
     rows.push('', t.text.services);
     for (const line of result.lines) {
       rows.push(
-        pair(line.name, measure(line.quantity, line.unit)),
+        pair(line.name, formatNumber(line.quantity) + ' ' + line.unit),
+        ...(line.detail ? [line.detail] : []),
+        'Коэффициент × ' +
+          formatNumber(line.factor) +
+          ' · Скидка ' +
+          line.discount +
+          '% (−' +
+          formatMoney(line.saving) +
+          ')',
         pair(t.text.rate, line.rate === null ? t.unknown : formatMoney(line.rate)),
         pair(t.text.amount, line.amount === null ? t.unknown : formatMoney(line.amount)),
       );
