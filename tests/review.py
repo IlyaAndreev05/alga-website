@@ -18,7 +18,7 @@ routes = [
     'partners/', 'blog/', 'blog/sklad-kazan/', 'blog/wb/', 'blog/alga/', 'blog/packing/', 'blog/ozon/',
     'blog/kak-vybrat-fulfilment/', 'blog/sravnenie-fulfilmentov/',
 ]
-sections = [f's{i:02}' for i in [1, 11, 8, 9, 10, 17, 21, 23, 25, 4, 2, 6, 12, 3, 5, 7, 19, 20, 13, 14, 15, 16, 18, 26, 22, 30, 31, 32]]
+sections = [f's{i:02}' for i in [1, 11, 8, 9, 10, 17, 21, 23, 25, 4, 2, 6, 12, 3, 5, 7, 19, 20, 13, 14, 15, 16, 18, 26, 27, 22, 30, 31, 32]]
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
