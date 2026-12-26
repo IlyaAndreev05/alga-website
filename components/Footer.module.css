@@ -151,22 +151,30 @@
     grid-template-columns: 1fr;
   }
 }
-.top.chat {
+.top.chat,
+.chatHint {
   bottom: calc(var(--s2) + 3rem + var(--s1) + env(safe-area-inset-bottom));
+}
+.top.chat {
   cursor: not-allowed;
 }
-.chat span {
-  position: absolute;
-  right: calc(100% + var(--s1));
+.chatHint {
+  position: fixed;
+  z-index: var(--layer-floating);
+  right: calc(max(var(--s2), env(safe-area-inset-right)) + 3rem + var(--s1));
+  pointer-events: none;
   width: max-content;
   max-width: 13rem;
   font-size: var(--small);
   border-radius: var(--radius-md);
   padding: var(--s1) var(--s2);
-  background: var(--ink);
+  background: color-mix(in srgb, var(--glass-surface) 75%, var(--night));
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
   color: var(--paper);
   visibility: hidden;
 }
-.chat:hover span {
+.chat:hover + .chatHint {
   visibility: visible;
 }

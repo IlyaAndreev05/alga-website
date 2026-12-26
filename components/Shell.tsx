@@ -239,15 +239,12 @@ function BackToTop() {
   if (!visible) return null;
   return (
     <>
-      <IconButton
-        disabled
-        className={styles.top + ' ' + styles.chat}
-        aria-label={copy.chat}
-        title={copy.chat}
-      >
+      <IconButton disabled className={styles.top + ' ' + styles.chat} aria-label={copy.chat}>
         <MessageCircle size="var(--icon-md)" aria-hidden />
-        <span>{copy.chat}</span>
       </IconButton>
+      <span className={styles.chatHint} aria-hidden="true">
+        {copy.chat}
+      </span>
       <IconButton
         className={styles.top}
 

@@ -4,7 +4,7 @@
   align-items: center;
   gap: var(--s4);
 }
-.panel p {
+.grid > div > p {
   margin-block: var(--s3);
 }
 .panel img {

@@ -24,7 +24,7 @@ for (const domain of site.domains) {
   assert.equal(new URL('https://' + domain).hostname, ascii);
   assert.equal(domainToUnicode(ascii), domain);
 }
-const withheldSections = new Set(['S24', 'S27', 'S28', 'S29']);
+const withheldSections = new Set(['S24', 'S28', 'S29']);
 const expected = Array.from({ length: 32 }, (_, i) => 'S' + String(i + 1).padStart(2, '0')).filter(
   (id) => !withheldSections.has(id),
 );

@@ -1,7 +1,7 @@
 import Issues from '@/sections/S11';
 import Warehouse, { WarehouseFilms } from '@/sections/S21';
 import Stock from '@/sections/S23';
-import Bulk, { PartnersOffer } from '@/sections/S20';
+import Bulk, { LoyaltyOffer, PartnersOffer } from '@/sections/S20';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { Header, Footer } from '@/components/Shell';
@@ -103,6 +103,7 @@ export const TypographyMotion: Story = {
 export const WarehouseMedia: Story = { render: () => <Warehouse /> };
 export const Inventory: Story = { render: () => <Stock /> };
 export const Containers: Story = { render: () => <Bulk /> };
+export const LoyaltyLevels: Story = { render: () => <LoyaltyOffer /> };
 export const Partnerships: Story = { render: () => <PartnersOffer /> };
 export const BlogVideos: Story = { render: () => <WarehouseFilms /> };
 export const SellerQuestions: Story = { render: () => <Issues /> };

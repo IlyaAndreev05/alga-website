@@ -160,7 +160,14 @@ export default function S10() {
                 }}
               >
                 <span>
-                  <Image src={photo.src} alt="" width={photo.width} height={photo.height} sizes="90px" />
+                  <Image
+                    unoptimized
+                    loading="eager"
+                    src={photo.src}
+                    alt=""
+                    width={photo.width}
+                    height={photo.height}
+                  />
                   <ZoomIn aria-hidden size="var(--icon-lg)" />
                 </span>
                 {copy.photo}
@@ -182,7 +189,8 @@ export default function S10() {
             alt={preview.alt}
             width={preview.width}
             height={preview.height}
-            sizes="90vw"
+            unoptimized
+            loading="eager"
           />
         )}
       </dialog>

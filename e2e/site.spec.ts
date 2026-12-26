@@ -103,3 +103,19 @@ test('MAX и будущий чат менеджера', async ({ page }) => {
   await page.locator('#s20').scrollIntoViewIfNeeded();
   await expect(page.getByRole('button', { name: /Чат с менеджером/ })).toBeDisabled();
 });
+
+test('Поля расходов выровнены при переносе подписей и ошибке', async ({ page }) => {
+  await page.setViewportSize({ width: 650, height: 900 });
+  await page.goto('/warehouse-costs/');
+  const rent = page.locator('input[id$="-rent"]');
+  const payroll = page.locator('input[id$="-payroll"]');
+  async function expectAligned() {
+    const first = await rent.boundingBox();
+    const second = await payroll.boundingBox();
+    expect(Math.abs(first!.y + first!.height - second!.y - second!.height)).toBeLessThan(1);
+  }
+  await expectAligned();
+  await rent.fill('-1');
+  await expect(rent).toHaveAttribute('aria-invalid', 'true');
+  await expectAligned();
+});

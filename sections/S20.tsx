@@ -2,6 +2,7 @@ import { Loyalty } from '@/components/Loyalty';
 import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
 import { ContactButton } from '@/components/ContactButton';
 import { words } from '@/config/content/S20';
+import { Person } from './S10Scene';
 
 import s from './S20.module.css';
 
@@ -42,10 +43,7 @@ export default function S20() {
         <div>
           <Heading level={2}>{words.title}</Heading>
           <p className={s.copy}>{words.copy}</p>
-          <div className={s.terms}>
-            <Heading level={3}>{words.termsTitle}</Heading>
-            <p>{words.terms}</p>
-          </div>
+          <p className={s.terms}>{words.terms}</p>
           <ContactButton>{words.button}</ContactButton>
         </div>
         <Cargo />
@@ -58,12 +56,39 @@ export function PartnersOffer() {
   return (
     <Section id="s26">
       <Container className={s.grid}>
-        <Loyalty level={2} />
         <div className={s.sheet}>
           <Heading level={2}>{words.friend}</Heading>
           <Text>{words.reward}</Text>
           <Link href="/partners">{words.more} →</Link>
         </div>
+        <svg
+          className={s.friends}
+          viewBox="0 0 350 220"
+          fill="none"
+          stroke="var(--ink)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="175" cy="109" r="98" stroke="none" fill="var(--accent-soft)" />
+          <g transform="translate(108 84)">
+            <Person />
+          </g>
+          <g transform="translate(243 84)">
+            <Person staff />
+          </g>
+        </svg>
+      </Container>
+    </Section>
+  );
+}
+
+export function LoyaltyOffer() {
+  return (
+    <Section id="s27" className={s.band}>
+      <Container>
+        <Loyalty level={2} />
       </Container>
     </Section>
   );

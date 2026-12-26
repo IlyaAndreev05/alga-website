@@ -3,11 +3,15 @@
   overflow: clip;
   padding-bottom: var(--s4);
 }
-.intro {
+.layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: var(--grid-gap);
+}
+.intro {
+  display: grid;
+  gap: var(--s2);
 }
 .info p {
   color: var(--muted);
@@ -37,8 +41,8 @@
   align-items: center;
 }
 .scene {
-  width: min(100%, 70rem);
-  margin: var(--s6) auto 0;
+  width: min(100%, 37rem);
+  margin-inline: auto;
   position: relative;
   container-type: inline-size;
   aspect-ratio: 1.53;
@@ -191,12 +195,9 @@
   }
 }
 @media (max-width: 53.125rem) {
-  .intro {
-    grid-template-columns: 100%;
-    gap: var(--s2);
-  }
-  .scene {
-    margin-top: var(--s4);
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
   }
   .laptop {
     transform: translateX(1%) rotateY(-2deg);

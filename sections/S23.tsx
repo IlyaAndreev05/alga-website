@@ -30,7 +30,7 @@ export default function S23() {
   const screenshot = publicPath(copy.image);
   return (
     <Section id="s23" className={s.stock} aria-labelledby="stock-heading">
-      <Container>
+      <Container className={s.layout}>
         <div className={s.intro}>
           <Heading level={2} id="stock-heading">
             {copy.title}
@@ -66,7 +66,8 @@ export default function S23() {
                 unoptimized
                 src={screenshot}
                 alt={copy.alt}
-                loading="lazy"
+                loading="eager"
+                fetchPriority="low"
                 width={1164}
                 height={635}
               />

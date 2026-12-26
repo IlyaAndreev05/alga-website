@@ -26,6 +26,13 @@ function Depot({ destination }: { destination?: Destination }) {
       <path d="M-120-62H120" stroke={market ? 'var(--ink)' : 'var(--orange)'} strokeWidth="9" />
       {market === 'ozon' || market === 'wb' ? (
         <image href={logos[market].image} x="-96" y="-48" width="192" height="35" />
+      ) : market === 'market' ? (
+        <g>
+          <image href={logos.market.image} x="-97" y="-49" width="38" height="38" />
+          <text x="-52" y="-23" fill="var(--ink)" stroke="none" fontSize="21" fontWeight="800">
+            Яндекс Маркет
+          </text>
+        </g>
       ) : (
         <text
           y={market ? -22 : -13}
@@ -151,15 +158,15 @@ export default function S17Home() {
               <path d="M-63 128H63" strokeWidth="6" />
             </g>
             <text
-              x="66"
+              x="68"
               y="310"
               textAnchor="middle"
               stroke="none"
               fill="var(--ink)"
-              fontSize="30"
+              fontSize="24"
               fontWeight="700"
             >
-              Клиент
+              Селлер (вы)
             </text>
             <g transform="translate(340 232)">
               <Depot />

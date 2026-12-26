@@ -22,7 +22,9 @@ export default function S25() {
           </Heading>
           <p>{content.intro}</p>
           <div className={s.actions}>
-            <ContactButton variant="primary">{content.primary}</ContactButton>
+            <ContactButton variant="primary" className={s.contract}>
+              {content.primary}
+            </ContactButton>
             <a className={s.link} href={publicPath(content.sample)} download>
               <Download size="var(--icon-sm)" aria-hidden />
               {content.secondary}

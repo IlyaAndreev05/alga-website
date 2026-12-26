@@ -54,6 +54,8 @@
   margin-block: var(--s3);
   max-width: 48ch;
 }
-.terms p {
-  margin-top: var(--s1);
+.friends {
+  display: block;
+  width: min(100%, 24rem);
+  margin-inline: auto;
 }

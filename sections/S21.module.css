@@ -15,7 +15,6 @@
   border-radius: var(--radius);
   overflow: hidden;
 }
-.scene p,
 .scene figcaption {
   padding: var(--s3);
 }
@@ -23,10 +22,6 @@
   background: var(--ink);
   color: var(--paper);
   min-height: 6em;
-}
-.scene svg {
-  display: block;
-  width: 100%;
 }
 .zones {
   display: flex;
@@ -55,15 +50,11 @@
   .scene {
     width: 100%;
   }
-  .scene p,
   .scene figcaption {
     padding: var(--s2);
   }
   .zones {
     margin-bottom: var(--s2);
-  }
-  .controls > button {
-    width: 100%;
   }
 }
 .photos,
@@ -73,6 +64,7 @@
   gap: var(--space-xs);
 }
 .photos img {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 3/4;
@@ -107,10 +99,6 @@
   padding-block: var(--s1);
   text-decoration: underline;
   text-underline-offset: var(--space-xs);
-}
-.controls > button {
-  margin-top: var(--s1);
-  padding-inline: var(--s2);
 }
 @media (max-width: 43rem) {
   .stories:global(.wrap) {

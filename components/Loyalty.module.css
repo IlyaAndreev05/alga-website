@@ -3,20 +3,39 @@
   gap: var(--s2);
   min-width: 0;
 }
+.program p {
+  max-width: 62ch;
+}
 .program ol {
   margin: 0;
   padding: 0;
   list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
   font-size: var(--small);
   font-variant-numeric: tabular-nums;
 }
 .program li {
   display: grid;
-  grid-template-columns: 1fr 1.35fr auto;
-  gap: var(--space-xs);
+  grid-template-columns: 1fr auto;
+  gap: var(--s1);
   align-items: center;
-  padding-block: var(--s1);
-  border-top: var(--stroke) solid var(--line);
+  padding: var(--s2);
+  border-radius: var(--radius);
+  background: var(--page);
+}
+.program svg {
+  grid-column: 1 / -1;
+  width: min(100%, 9rem);
+  justify-self: center;
+}
+.level {
+  display: grid;
+  gap: var(--space-xs);
+}
+.level span:first-child {
+  font-weight: var(--weight-semibold);
 }
 .program strong {
   background: var(--ink);
@@ -24,12 +43,14 @@
   font-weight: var(--weight-bold);
   font-size: var(--body);
 }
-@media (width<24rem) {
-  .program li {
-    grid-template-columns: 1fr auto;
+@media (width < 44rem) {
+  .program ol {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .program strong {
-    grid-column: 2;
-    grid-row: 1/3;
+  .program li {
+    grid-template-columns: minmax(0, 5rem) 1fr auto;
+  }
+  .program svg {
+    grid-column: 1;
   }
 }

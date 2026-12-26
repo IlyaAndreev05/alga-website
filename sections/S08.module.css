@@ -92,6 +92,17 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s2);
 }
+.fields > .field,
+.params > .field {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-xs);
+}
+.fields > .field > label,
+.params > .field > label {
+  align-self: end;
+}
 .field {
   font-variant-numeric: tabular-nums;
 }
@@ -197,7 +208,6 @@
   font-size: var(--small);
 }
 .examples,
-.params,
 .toggle {
   display: flex;
   align-items: center;
@@ -206,14 +216,12 @@
 }
 .params {
   padding-top: var(--s2);
-  align-items: end;
-}
-.params .field {
-  flex: 1 1 8rem;
-  min-width: 0;
+  display: grid;
+  gap: var(--s2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 .params strong {
-  flex: 1 1 15rem;
+  grid-column: 1 / -1;
   font-size: var(--small);
 }
 .service {
