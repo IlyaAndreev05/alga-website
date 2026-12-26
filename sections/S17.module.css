@@ -17,7 +17,7 @@
 }
 .row {
   display: grid;
-  grid-template-columns: 1fr 2.75rem 4.25rem 2.75rem;
+  grid-template-columns: minmax(0, 1fr) 2.75rem 5.25rem 2.75rem;
   align-items: center;
   padding-block: 0.25rem;
   border-top: 0.0625rem solid var(--line);
@@ -36,7 +36,6 @@
   cursor: default;
 }
 .row input {
-  border-radius: var(--s1);
   text-align: center;
   height: 2.75rem;
   min-width: 0;

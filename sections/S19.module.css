@@ -28,7 +28,6 @@
   gap: var(--s2);
   font-weight: var(--weight-semibold);
 }
-.row input,
 .row b {
   font-size: var(--sub);
   font-variant-numeric: tabular-nums;
@@ -38,6 +37,9 @@
   width: 5em;
   border-radius: var(--s1);
   padding: 0.25rem var(--s1);
+  min-width: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .slider {
   display: block;

@@ -13,7 +13,7 @@ export function serviceMetadata(route: Route) {
   return { title: page.title + copy.brand, description: page.intro, alternates: { canonical: '/' + route } };
 }
 
-export default function Service({ route, children }: { route: Route; children: ReactNode }) {
+export default function Service({ route, children }: { route: Route; children?: ReactNode }) {
   const page = services[route];
   const target =
     route === 'fbs' || route === 'storage'

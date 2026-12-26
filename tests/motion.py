@@ -1,5 +1,4 @@
 """Check landing animation, accessible controls and links to calculator and contacts."""
-import re
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -30,7 +29,7 @@ with sync_playwright() as pw:
             return element.evaluate('node=>node.style.transform')
         box = loc('#s09 [data-parcel]').first
         focus(box.locator('..'))
-        assert loc('main > section').count() == 28
+        assert loc('main > section').count() == 24
         assert loc('#s09 [data-parcel]').count() == 7
         assert loc('#s09 [data-arrows]').count() == 0
         expect(loc('#s09')).not_to_contain_text('WMS по API')
@@ -89,28 +88,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
         assert tape.evaluate('e=>e.getAnimations({subtree:true}).length>0')
         shot('16')
-        graph = loc('#s17 [data-s17-graph]')
-        focus(graph.locator('svg').first)
-        expect(graph).to_have_attribute('data-run', '')
-        box = graph.locator('[data-box="0"]')
-        before = box.get_attribute('transform')
-        page.wait_for_function(
-            """before => document.querySelector('#s17 [data-box="0"]').getAttribute('transform') !== before""",
-            arg=before,
-        )
-        expect(graph).to_have_attribute('data-phase', re.compile('^(receive|stock|approach|load|dispatch)$'))
-        pause = graph.get_by_role('button', name='Приостановить движение')
-        pause.press('Enter')
-        pause = graph.get_by_role('button', name='Продолжить движение')
-        expect(pause).to_be_visible()
-        assert pause.evaluate("button => button.matches(':focus-visible')")
-        pause.press('Enter')
-        expect(graph.get_by_role('button', name='Приостановить движение')).to_be_visible()
-        start = loc('#s17').get_by_role('link', name='Начать поставки на разные склады')
-        if width < 500:
-            gap = start.evaluate("(link) => document.querySelector('#s17 [data-s17-graph]').getBoundingClientRect().top - link.getBoundingClientRect().bottom")
-            assert 12 <= gap <= 40, gap
-        shot('17')
+        expect(loc('#s17, [data-s17-graph]')).to_have_count(0)
         scene = loc('#s22 [data-moving]')
         focus(scene)
         expect(scene).to_have_attribute('data-moving', 'true')
@@ -132,10 +110,10 @@ with sync_playwright() as pw:
         faq.click()
         expect(loc('#s30 button[aria-expanded=true]')).to_contain_text(name)
         shot('30')
-        start.click()
+        loc('#s31').get_by_role('link', name='Контакты склада').click()
         page.wait_for_url(base + '/contacts/')
         expect(loc('main a[href^="tel:"]').first).to_be_visible()
         assert not errors, errors[:6]
-        print(width, label, 'belt, open, quote, tape, logistics graph and FAQ OK', flush=True)
+        print(width, label, 'belt, open, quote, tape, contacts and FAQ OK; deferred graph absent', flush=True)
         page.close()
     browser.close()

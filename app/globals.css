@@ -22,6 +22,11 @@
   --field-error: #b52f20;
   --field-focus: #b94700;
   --field-border-width: 0.1875rem;
+  --field-muted: #737373;
+  --field-disabled-edge: #c5c5c5;
+  --field-height: 3.5rem;
+  --field-padding: 0.875rem;
+  --field-choice-size: 1.375rem;
   --cardboard: #d9ae7d;
   --s1: 0.5rem;
   --s2: 1rem;
@@ -151,19 +156,52 @@ h3,
   outline: 0.1875rem solid currentColor;
   outline-offset: 0.25rem;
 }
-/* Shared field surface. Keep native checkboxes and sliders intact. */
-:is(input:not([type='checkbox'], [type='range'], [type='radio'], [type='submit'], [type='button']), textarea, select) {
-  background-color: var(--field-surface);
+/* MK9-A field surface. Choice controls and sliders remain native. */
+:is(input:not(:where([type='checkbox'], [type='range'], [type='radio'], [type='submit'], [type='button'], [type='hidden'])), textarea, select) {
+  min-width: 0;
+  min-height: var(--field-height);
+  padding-inline: var(--field-padding);
+  background-color: var(--paper);
   color: var(--ink);
   border: 0.1875rem solid var(--field-edge);
   border-radius: var(--s1);
   box-shadow: var(--field-shadow);
 
+  @media (prefers-reduced-motion: no-preference) {
+    transition: border-color 180ms, background-color 180ms;
+  }
   &:focus {
     border-color: var(--orange);
-    outline: none;
+  }
+  &[aria-invalid='true'],
+  &:user-invalid {
+    border-color: var(--field-error);
+  }
+  &:disabled {
+    background-color: var(--page);
+    border-color: var(--field-disabled-edge);
+    color: var(--muted);
+    cursor: not-allowed;
   }
 }
+:is(input, textarea)::placeholder {
+  color: var(--field-muted);
+  opacity: 1;
+}
+:is(input, textarea)[readonly]:not(:disabled) {
+  background-color: var(--page);
+}
+:is(input:not(:where([type='checkbox'], [type='radio'], [type='range'])), textarea, select):focus-visible {
+  outline: none;
+}
+input:is([type='checkbox'], [type='radio'], [type='range']) { accent-color: var(--orange); }
+input:is([type='checkbox'], [type='radio']) {
+  inline-size: var(--field-choice-size);
+  block-size: var(--field-choice-size);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+input:is([type='checkbox'], [type='radio'], [type='range']):disabled { cursor: not-allowed; }
 .mast,
 .mast nav,
 .logo,
@@ -310,6 +348,13 @@ html {
   pointer-events: auto;
   box-shadow:
     0 0.625rem 1.5rem color-mix(in srgb, var(--ink) 14%, transparent);
+}
+@media (min-width: 1001px) {
+  .shell:has(+ main > #s01) .mast {
+    width: min(100%, calc(100% - max(2vw, (100vw - 1440px) / 2) - var(--s3) - max(3vw, (100vw - 1536px) / 2) + 60px));
+    margin-left: max(0px, calc(max(2vw, (100vw - 1440px) / 2) + var(--s3) - 30px));
+    margin-right: 0;
+  }
 }
 .mast-brand {
   display: flex;

@@ -394,17 +394,27 @@
 .main .intro h1 {
   font-size: 4.4cqw;
 }
-.main .base,
-.main .smile {
+.main .base {
   mask: url(../public/images/duo-silhouette.svg) center / 100% 100% no-repeat;
 }
+.main .smile {
+  clip-path: none;
+  mask-image: url(../public/images/duo-silhouette.svg), linear-gradient(#000 32%, transparent 40%);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
 .main .up {
-  mask: none;
+  /* Cover the cutout in the resting pose, then blend over intact fabric. */
+  clip-path: none;
+  mask-image: linear-gradient(to right, #000 27%, transparent 31%),
+    linear-gradient(transparent 31%, #000 38%);
+  mask-composite: intersect;
   filter: url(#studio-key);
 }
 .contact {
   position: absolute;
-  top: 74%;
+  top: 76%;
   left: 49.25%;
   width: min(39%, 24.375rem);
   transform: translate(-50%, -50%);
@@ -416,13 +426,9 @@
   font-weight: var(--weight-semibold);
   z-index: 1;
 }
-.contact strong,
-.contact button,
-.contact small {
+.contact strong {
   grid-column: 1/-1;
   text-align: center;
-}
-.contact strong {
   font-size: var(--sub);
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -467,7 +473,7 @@
   }
   .contact {
     width: 42%;
-    top: 73%;
+    top: 75%;
     gap: var(--s1);
   }
 }
@@ -541,12 +547,6 @@
   .stage {
     --box-asset: var(--box-small);
   }
-}
-
-.stage {
-  --field-surface: var(--paper);
-  --field-edge: rgb(41 41 41 / 38%);
-  --field-shadow: none;
 }
 
 .main .intro .offerCaption {

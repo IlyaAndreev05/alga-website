@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {domainToASCII,domainToUnicode} from 'node:url';
 import {site} from '../config/site.ts';
 import {tariffs} from '../config/tariffs.ts';
 import {eventIds} from '../config/events.ts';
@@ -14,8 +15,14 @@ assert.match(site.phoneHref,/^tel:\+7\d{10}$/);
 assert.match(site.email,/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
 assert.ok(site.offer.every(s=>s.trim()) && site.brand && site.address && site.hours);
 for (const url of [site.maps,site.twoGis,site.account]) assert.equal(new URL(url).protocol,'https:');
-for (const domain of site.domains) assert.equal(new URL('https://'+domain).hostname,domain);
-const expected = Array.from({length:32},(_,i)=>'S'+String(i+1).padStart(2,'0')).filter(id=>!['S26','S27','S28','S29'].includes(id));
+for (const domain of site.domains) {
+  const ascii = domainToASCII(domain);
+  assert.ok(ascii && !/[/:@?#]/.test(domain),domain);
+  assert.equal(new URL('https://'+domain).hostname,ascii);
+  assert.equal(domainToUnicode(ascii),domain);
+}
+const withheldSections = new Set(['S26', 'S27', 'S28', 'S29']);
+const expected = Array.from({length:32},(_,i)=>'S'+String(i+1).padStart(2,'0')).filter(id=>!withheldSections.has(id));
 assert.deepEqual([...site.order].sort(),expected);
 assert.equal(site.order[0],'S01');
 for (const [label,path] of [...navigation.nav,...navigation.serviceLinks,...navigation.companyLinks]) {
@@ -32,6 +39,24 @@ if(tariffs.tiers.length){
 }
 assert.ok(tariffs.storage===null||known(tariffs.storage));
 const input={scheme:'FBS',quantity:'100',weekly:'1000',length:'20',width:'10',height:'5',stock:'100',days:'2',operations:{},incoming:'1'};
+// PDF: 1 л = S, 30 ₽/шт.; 100 шт. × 1 л × 2 суток × 0,06 ₽.
+assert.deepEqual(tariffs.tiers.map(({id,max,price})=>[id,max,price]),[
+  ['XS',.5,20],['S',1,30],['M',5,40],['L',15,50],['XL',30,100],['XXL',100,250],
+]);
+assert.equal(tariffs.storage,.06);
+const realFbs=calculate(input,tariffs);
+assert.equal(realFbs.total,3012);
+assert.deepEqual(realFbs.lines.map(({id,amount})=>[id,amount]),[['base-processing',3000],['base-storage',12]]);
+assert.ok(realFbs.notes.some(note=>note.includes('Скидки не применены')));
+const aboveMax=calculate({...input,length:'101',width:'100',height:'10'},tariffs);
+assert.equal(aboveMax.total,null);
+assert.equal(aboveMax.lines[0].rate,null);
+// XLSX: приёмка 5 ₽, маркировка 4 ₽, разгрузка 400 ₽/м³.
+const realFbo=calculate({...input,scheme:'FBO',operations:{'PR9-XLSX-15':'100','PR9-XLSX-16':'100','PR9-XLSX-7':'2'}},tariffs);
+assert.equal(realFbo.total,1700);
+// В XLSX указаны 60 ₽ за м³, но период не указан.
+assert.equal(tariffs.operations.find(op=>op.id==='PR9-XLSX-5').price,null);
+assert.equal(calculate({...input,scheme:'FBO',operations:{'PR9-XLSX-5':'1'}},tariffs).total,null);
 // Synthetic rates only. Never copied into the public calculation.
 const fake = {tiers:[.5,1,5,15,30,100].map((max,i)=>({max,id:String(i),price:i+1})),storage:0.1,operations:[]};
 for(const [i,tier] of fake.tiers.entries()){
