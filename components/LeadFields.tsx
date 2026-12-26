@@ -5,7 +5,7 @@ import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 import { site } from '@/config/site';
 import { publicPath } from '@/lib/paths';
 import { contactType, maskContact, leadsEnabled, type Lead } from '@/lib/forms';
-import { FormErrors, InputField } from './FormField';
+import { FormErrors, InputField, RequiredMark } from './FormField';
 import { Button } from './ui/Action';
 
 const sources = {
@@ -118,9 +118,9 @@ type FieldsProps = {
   consent: UseFormRegisterReturn<'consent'>;
   errors: FieldErrors<Lead>;
   consentClass: string;
-  requiredClass?: string;
   ready?: boolean;
   showStatus?: boolean;
+  showSummary?: boolean;
 };
 
 export function LeadFields({
@@ -129,9 +129,9 @@ export function LeadFields({
   consent,
   errors,
   consentClass,
-  requiredClass,
   ready = true,
   showStatus = true,
+  showSummary = true,
 }: FieldsProps) {
   const { prefix, state, cta } = request;
   const consentId = `${prefix}-consent`;
@@ -171,9 +171,7 @@ export function LeadFields({
         />
         <span>
           Согласен на <a href={publicPath('/consent/')}>обработку персональных данных</a>{' '}
-          <b aria-hidden="true" className={requiredClass}>
-            *
-          </b>
+          <RequiredMark />
         </span>
       </label>
       {errors.consent && (
@@ -181,7 +179,7 @@ export function LeadFields({
           {errors.consent.message}
         </p>
       )}
-      <FormErrors errors={summary} prefix={prefix} />
+      {showSummary && <FormErrors errors={summary} prefix={prefix} />}
       <Button
         variant="primary"
         type="submit"

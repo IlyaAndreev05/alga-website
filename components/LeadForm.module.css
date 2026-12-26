@@ -29,9 +29,6 @@
   font-size: var(--caption);
   cursor: pointer;
 }
-.consent b {
-  color: var(--field-error);
-}
 .form a {
   text-decoration: underline;
   text-underline-offset: var(--stroke-strong);
@@ -45,11 +42,6 @@
   font-weight: var(--weight-medium);
 }
 
-.hero :global(.form-field) label > span,
-.hero .consent b {
-  color: inherit;
-  font-weight: var(--weight-bold);
-}
 .hero :global(.form-field-error) {
   background: var(--paper);
   padding: var(--space-xs) var(--s1);

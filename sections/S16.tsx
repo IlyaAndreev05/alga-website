@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { copy } from '@/config/content/S16';
 import { packagingSchema, type Packaging } from '@/lib/forms';
-import Direct from '@/components/Direct';
 import { InputField } from '@/components/FormField';
 import { LeadFields, useLeadRequest } from '@/components/LeadFields';
 import { Container, Section } from '@/components/ui/Primitives';
@@ -34,8 +33,9 @@ export default function S16() {
     register,
     reset,
     handleSubmit,
-    formState: { errors, isReady },
+    formState: { errors, isReady, isSubmitted },
   } = useForm({
+    mode: 'onChange',
     resolver: zodResolver(packagingSchema),
     defaultValues: {
       contact: '',
@@ -67,7 +67,6 @@ export default function S16() {
           <h2>{copy.title}</h2>
           <p>{copy.intro}</p>
           <p>Пришлите ссылку на товар — покажем, как его упаковать, и подготовим задание на образец.</p>
-          <Direct />
           <PackingTape />
         </div>
         <form
@@ -110,11 +109,11 @@ export default function S16() {
           <LeadFields
             request={request}
             ready={isReady}
+            showSummary={isSubmitted}
             contact={register('contact')}
             consent={register('consent')}
             errors={errors}
             consentClass={s.check}
-            requiredClass={s.required}
           />
         </form>
       </Container>

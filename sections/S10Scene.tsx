@@ -213,10 +213,39 @@ export const JourneyScene = memo(function JourneyScene({ ref }: { ref: Ref<SVGSV
       strokeLinejoin="round"
       fill="none"
     >
-      <rect width="800" height="420" fill="var(--art-desk)" stroke="none" />
+      <defs>
+        <pattern id="s10-skyline" width="610" height="333" patternUnits="userSpaceOnUse">
+          <path
+            fill="var(--paper)"
+            stroke="none"
+            opacity=".53"
+            d="M0 333V213H66V162H125V214H174V181H278V234H310V212H372V175H454V126H470V101H479V126H498V240H542V213H610V333Z"
+          />
+          <path
+            stroke="var(--art-desk)"
+            strokeWidth="9"
+            strokeDasharray="1 18"
+            d="M79 182h46m-46 17h46m62 1h80m-80 17h80m198-71h30m-30 17h30"
+          />
+        </pattern>
+      </defs>
+      <rect
+        data-move="horizon"
+        x="-10000"
+        width="22000"
+        height="333"
+        fill="url(#s10-skyline)"
+        stroke="none"
+      />
       <circle cx="636" cy="111" r="80" fill="var(--paper)" stroke="none" />
-      <path d="M0 333H800V420H0Z" fill="var(--ink)" stroke="none" />
-      <path d="M0 377H800" stroke="var(--paper)" strokeDasharray="51 45" strokeWidth="6" />
+      <path d="M-10000 333H10000V420H-10000Z" fill="var(--ink)" stroke="none" />
+      <path
+        data-move="road"
+        d="M-10000 377H10000"
+        stroke="var(--paper)"
+        strokeDasharray="51 45"
+        strokeWidth="6"
+      />
       <g data-move="world">
         <path
           d="M20 333V198H62V223H140V131L158 98L176 131V213H257V173H321V215H615V168H643V114L667 83L690 114V170H720V214H789V333"

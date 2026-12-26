@@ -4,113 +4,56 @@
 .cta svg {
   flex: none;
 }
-
 .board {
   position: relative;
   min-width: 0;
-  width: min(100%, 30rem);
-  margin: 0 auto;
-  color: var(--ink);
+  width: min(100%, 42rem);
+  margin-inline: auto;
 }
-
 .svg {
   display: block;
   width: 100%;
   height: auto;
-  overflow: hidden;
 }
-
-.svg text {
-  fill: var(--ink);
-  font-size: var(--normal);
-  font-weight: var(--weight-bold);
-}
-.svg .note {
-  fill: var(--muted);
-  font-size: var(--caption);
-  font-weight: var(--weight-semibold);
-}
-.svg .marketLabel {
-  font-size: var(--caption);
-}
-.node {
+.destination {
   fill: var(--paper);
-  stroke: var(--field-edge);
-}
-.hub {
-  fill: var(--accent-soft);
-  stroke: var(--accent-text);
-}
-.card {
-  stroke: var(--muted);
-}
-.edge {
-  stroke: var(--accent-text);
-  stroke-width: 2;
-  fill: none;
-}
-.edge[data-active] {
-  stroke-width: 3.5;
-}
-[data-market][data-active] .card {
   stroke: var(--ink);
-  stroke-width: 2.5;
+  stroke-width: 3;
 }
-
-.board [data-scene],
-.board[data-run] [data-still] {
-  display: none;
+.check {
+  opacity: 0;
 }
-.board[data-run] [data-scene] {
-  display: inline;
+.board [data-received] .check {
+  opacity: 1;
 }
-
-.controls {
+.board [data-received] .destination {
+  stroke: var(--orange);
+  stroke-width: 6;
+}
+.play:not([hidden]) {
   position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
-}
-
-.play {
+  bottom: 0;
+  left: 0;
   display: grid;
   place-items: center;
-  width: var(--target);
   height: var(--target);
-  padding: 0;
-  border: var(--stroke) solid currentColor;
+  width: var(--target);
+  background: var(--paper);
+  border: var(--stroke-strong) solid var(--ink);
   border-radius: var(--radius-circle);
-  color: var(--ink);
-  background: transparent;
-  cursor: pointer;
 }
-
 .play:hover {
-  background: var(--accent-soft);
+  background: var(--orange);
 }
-.play:focus-visible {
-  outline: var(--stroke-strong) solid var(--ink);
-  outline-offset: var(--stroke-strong);
-}
-.play [data-pause-icon] {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.play [data-resume-icon] {
-  fill: currentColor;
-}
-.play:not([data-paused]) [data-resume-icon],
-.play[data-paused] [data-pause-icon] {
+.board[data-paused] .play svg:first-child,
+.board:not([data-paused]) .play svg:last-child {
   display: none;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .board[data-run] [data-scene],
-  .board .controls {
-    display: none;
+@media (prefers-reduced-motion: no-preference) {
+  .check {
+    transition: opacity var(--motion-fast);
   }
-  .board[data-run] [data-still] {
-    display: inline;
+  .destination {
+    transition: stroke var(--motion-fast);
   }
 }

@@ -17,7 +17,7 @@ export default function S24() {
           </Heading>
           <div className={s.photo}>
             <Image
-              src={publicPath('/images/dock.webp')}
+              src={publicPath('/images/warehouse.webp')}
               fill
               sizes="(max-width: 47.5rem) 92vw, 48vw"
               alt={tour.photo}

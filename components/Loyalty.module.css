@@ -19,10 +19,7 @@
   border-top: var(--stroke) solid var(--line);
 }
 .program strong {
-  padding: var(--space-xs) var(--s1);
-  border-radius: var(--radius-pill);
-  background: var(--orange);
-  color: var(--ink);
+  font-weight: var(--weight-bold);
   font-size: var(--body);
 }
 @media (width<24rem) {

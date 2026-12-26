@@ -16,6 +16,8 @@ export function paintJourney(svg: SVGSVGElement, last: number) {
     const whole = Math.floor(camera);
     const pan = whole + ramp(camera - whole, 0.22, 0.78);
     translate('world', -800 * pan);
+    translate('horizon', -115 * pan);
+    translate('road', -800 * pan);
     const distance = 175 * ramp(stage, -0.4, 0.35);
     translate('arrival', distance - 85);
     for (const name of ['wheel1', 'wheel2', 'wheel3'])

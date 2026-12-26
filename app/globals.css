@@ -295,12 +295,13 @@ select option {
   &:hover:not(:disabled) {
     border-color: var(--ink);
   }
-  &:focus:enabled {
-    border-color: var(--field-focus);
-  }
   &[aria-invalid='true']:enabled,
   &:user-invalid:enabled {
     border-color: var(--field-error);
+  }
+  &:focus:enabled {
+    outline: none;
+    border-color: var(--field-focus);
   }
   &:disabled {
     background-color: var(--page);
@@ -330,11 +331,48 @@ input:is([type='checkbox'], [type='radio']) {
 input:is([type='checkbox'], [type='radio'], [type='range']):disabled {
   cursor: not-allowed;
 }
-input[type='checkbox'][aria-invalid='true'] {
-  outline: var(--stroke-strong) solid var(--field-error);
+input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  background: var(--field-surface);
+  border: var(--field-border-width) solid var(--field-edge);
+  border-radius: var(--radius-sm);
+  &:hover:enabled {
+    border-color: var(--ink);
+  }
+  &:checked {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  &:checked::before {
+    content: '';
+    width: 75%;
+    height: 75%;
+    background: var(--paper);
+    clip-path: polygon(0 46%, 16% 30%, 39% 54%, 84% 7%, 100% 23%, 39% 88%);
+  }
+  &[aria-invalid='true']:enabled {
+    border-color: var(--field-error);
+  }
+  &:focus:enabled {
+    outline: none;
+    border-color: var(--field-focus);
+  }
+  &:disabled {
+    opacity: var(--disabled-opacity);
+  }
 }
-input[type='checkbox'][aria-invalid='true']:focus-visible {
-  box-shadow: 0 0 0 var(--stroke-strong) var(--ink);
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    appearance: auto;
+  }
+  input[type='checkbox']:checked::before {
+    content: none;
+  }
+  :is(input, textarea, select):focus:enabled:focus-visible {
+    outline: var(--stroke-strong) solid Highlight;
+  }
 }
 .form-field {
   display: flex;
@@ -347,8 +385,9 @@ input[type='checkbox'][aria-invalid='true']:focus-visible {
   font-weight: var(--weight-medium);
   line-height: var(--leading-body);
 }
-.form-field label > span {
+.form-required {
   color: var(--field-error);
+  font-weight: var(--weight-bold);
 }
 .form-field .form-control {
   width: 100%;
@@ -398,4 +437,7 @@ input[type='checkbox'][aria-invalid='true']:focus-visible {
 .form-status a {
   text-decoration: underline;
   text-underline-offset: var(--stroke-strong);
+}
+html:has(#s01) {
+  background: var(--night);
 }

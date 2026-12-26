@@ -1,3 +1,4 @@
+from playwright.sync_api import expect
 from pathlib import Path
 
 def calculator(page,base):
@@ -41,16 +42,16 @@ def calculator(page,base):
     page.locator('#s08 details input[type=checkbox]').first.check()
     assert 'По запросу' in page.locator('#s08 aside').inner_text()
     page.goto(base+'calculator/?scheme=FBS',wait_until='networkidle')
-    assert page.locator('#s08 input[value=FBS]').is_checked()
+    expect(page.locator('#s08 input[value=FBS]')).to_be_checked(timeout=30000)
     def field(key): return page.locator(f'#s08 input[id$="-{key}"]')
     for key,value in dict(length=20,width=10,height=5,quantity=100,weekly=1000,stock=100,days=2).items():
         field(key).fill(str(value))
     assert '200' in page.locator('#s08 aside').inner_text()
-    assert field('length').evaluate('e=>[e.offsetHeight,getComputedStyle(e).borderWidth,getComputedStyle(e).boxShadow]')==[56,'2px','none']
+    assert field('length').evaluate('e=>[e.offsetHeight,getComputedStyle(e).borderWidth,getComputedStyle(e).boxShadow]')==[56,'3px','none']
     field('length').focus()
-    assert field('length').evaluate("e => getComputedStyle(e).borderWidth") == '2px'
+    assert field('length').evaluate("e => getComputedStyle(e).borderWidth") == '3px'
     field('length').evaluate("e => e.setAttribute('aria-invalid', 'true')")
-    assert field('length').evaluate("e => getComputedStyle(e).borderWidth") == '2px'
+    assert field('length').evaluate("e => getComputedStyle(e).borderWidth") == '3px'
     field('length').evaluate("e => e.removeAttribute('aria-invalid')")
     with page.expect_download() as ev:page.locator('[data-goal=estimate_download]').click()
     text=Path(ev.value.path()).read_text(encoding='utf-8-sig')

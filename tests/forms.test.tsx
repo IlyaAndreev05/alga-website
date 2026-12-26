@@ -149,3 +149,26 @@ it('discovers the server consent version before posting when built without publi
   expect(send.mock.calls[0][1].body).toBeUndefined();
   expect(JSON.parse(send.mock.calls[1][1].body).consent_version).toBe('runtime-v2');
 });
+
+it('filters numeric input, preserves the decimal comma and validates URLs before submission', async () => {
+  const { default: PackagingForm } = await import('@/sections/S16');
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const { container } = render(<PackagingForm />);
+  const field = (name: string) => container.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+  fireEvent.input(field('width'), { target: { value: '12a,5см' } });
+  expect(field('width').value).toBe('12,5');
+  fireEvent.input(field('batch'), { target: { value: 'шт42' } });
+  expect(field('batch').value).toBe('42');
+  fireEvent.input(field('link'), { target: { value: 'https://invalid' } });
+  const error = await screen.findByText(/Некорректная ссылка/);
+  expect(field('link').getAttribute('aria-describedby')).toBe(error.id);
+  expect(screen.queryByRole('alert')).toBeNull();
+  fireEvent.input(field('link'), { target: { value: 'https://example.ru/product' } });
+  await waitFor(() => expect(field('link').hasAttribute('aria-invalid')).toBe(false));
+});

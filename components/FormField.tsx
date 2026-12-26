@@ -1,13 +1,42 @@
 'use client';
 
 import { useId, type ComponentProps, type ReactNode } from 'react';
-/** Native controls remain fully controlled by their callers. */
-export function InputControl({ className, ...props }: ComponentProps<'input'>) {
-  return <input {...props} className={['form-control', className].filter(Boolean).join(' ')} />;
+// Filter the resulting value so paste, drag-and-drop and typing behave alike.
+export function InputControl({ className, onChange, ...props }: ComponentProps<'input'>) {
+  const pattern =
+    props.inputMode === 'numeric' ? /[^0-9]/g : props.inputMode === 'decimal' ? /[^0-9.,-]/g : null;
+  return (
+    <input
+      {...props}
+      className={['form-control', className].filter(Boolean).join(' ')}
+      onChange={(event) => {
+        const field = event.currentTarget;
+        if (pattern) {
+          const clean = field.value.replace(pattern, '');
+          if (clean !== field.value) {
+            const caret = field.value
+              .slice(0, field.selectionStart ?? field.value.length)
+              .replace(pattern, '').length;
+            field.value = clean;
+            if (field.selectionStart !== null) field.setSelectionRange(caret, caret);
+          }
+        }
+        onChange?.(event);
+      }}
+    />
+  );
 }
 
 export function SelectControl({ className, ...props }: ComponentProps<'select'>) {
   return <select {...props} className={['form-control', className].filter(Boolean).join(' ')} />;
+}
+
+export function RequiredMark() {
+  return (
+    <span aria-hidden="true" className="form-required">
+      *
+    </span>
+  );
 }
 
 type InputFieldProps = Omit<ComponentProps<'input'>, 'id'> & {
@@ -40,7 +69,12 @@ export function InputField({
     <div className={['form-field', fieldClassName].filter(Boolean).join(' ')}>
       <label htmlFor={id}>
         {label}
-        {required && <span aria-hidden="true"> *</span>}
+        {required && (
+          <>
+            {' '}
+            <RequiredMark />
+          </>
+        )}
       </label>
       <InputControl
         {...input}
@@ -71,16 +105,11 @@ type SummaryProps = {
   title?: string;
 };
 
-export function FormErrors({
-  errors,
-  prefix,
-  className = 'form-errors',
-  title = 'Проверьте поля формы',
-}: SummaryProps) {
+export function FormErrors({ errors, prefix, className, title = 'Проверьте поля формы' }: SummaryProps) {
   const entries = Object.entries(errors);
   if (!entries.length) return null;
   return (
-    <div className={className} role="alert">
+    <div className={['form-errors', className].filter(Boolean).join(' ')} role="alert">
       <strong>{title}</strong>
       <ul>
         {entries.map(([key, message]) => (

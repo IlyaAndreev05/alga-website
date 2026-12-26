@@ -5,7 +5,7 @@ import { Accordion, Heading } from '@/components/ui/Primitives';
 
 import { EstimateActions } from '@/components/EstimateActions';
 import picker from './OperationPicker.module.css';
-import { InputField, FormErrors } from '@/components/FormField';
+import { InputField, FormErrors, RequiredMark } from '@/components/FormField';
 
 import Link from 'next/link';
 import { useId, useState, useRef } from 'react';
@@ -218,7 +218,7 @@ export function Calculator({
         <CalculationHeader prefix={prefix} scheme={scheme} standalone={standalone} />
         <div className={s.grid}>
           <div className={s.entry}>
-            <p className={s.hint}>{t.required}</p>
+            <RequiredHint />
             <fieldset className={s.step}>
               <legend>{t.steps.scheme}</legend>
               <SegmentedControl<Scheme>
@@ -461,7 +461,7 @@ export function WarehouseCalculator() {
         <CalculationHeader prefix={prefix} standalone />
         <div className={s.grid}>
           <div className={s.entry}>
-            <p className={s.hint}>{t.required}</p>
+            <RequiredHint />
             <CalculationErrors errors={result.errors} prefix={prefix} />
             <fieldset className={s.step}>
               <legend>{w.own}</legend>
@@ -533,4 +533,12 @@ export function WarehouseCalculator() {
 
 export default function S08() {
   return <Calculator />;
+}
+
+function RequiredHint() {
+  return (
+    <p className={s.hint}>
+      <RequiredMark /> {t.required}
+    </p>
+  );
 }

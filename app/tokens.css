@@ -67,7 +67,7 @@
   --accent-hover: color-mix(in srgb, var(--orange) 80%, var(--paper));
   --accent-soft: color-mix(in srgb, var(--orange) 16%, var(--paper));
   --accent-text: #a63e00;
-  --error: #a8271b;
+  --error: #d71920;
   --success: #126337;
   --shadow: 0 0.625rem 1.5rem color-mix(in srgb, var(--ink) 16%, transparent);
   --scrim: rgb(0 0 0 / 67%);
@@ -90,13 +90,13 @@
   --field-edge: #888;
   --field-surface: var(--paper);
   --field-error: var(--error);
-  --field-focus: var(--accent-text);
-  --field-border-width: var(--stroke-strong);
+  --field-focus: var(--orange);
+  --field-border-width: 0.1875rem;
   --field-muted: #707070;
   --field-disabled-edge: var(--line);
   --field-height: 3.5rem;
   --field-padding: var(--space-sm);
-  --field-choice-size: 1.5rem;
+  --field-choice-size: 1.875rem;
   --hero-panel: color-mix(in srgb, var(--cardboard) 32%, transparent);
   --hero-shadow: 0 var(--stroke) var(--s1) var(--night);
   --hero-caption: color-mix(in srgb, var(--paper) 78%, var(--night));

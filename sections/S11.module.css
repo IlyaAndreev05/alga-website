@@ -8,44 +8,42 @@
   max-width: 47ch;
   margin-block: var(--s3) var(--s4);
 }
+
 .options {
-  display: flex;
-  gap: var(--s1);
-  flex-wrap: wrap;
-  max-width: 29em;
+  max-width: 29rem;
+  border-top: var(--stroke) solid var(--line);
 }
-.options button {
+.options label {
   display: flex;
-  gap: var(--s1);
   align-items: center;
-  min-height: 3rem;
-  padding: var(--s1) var(--s2);
-  border-radius: var(--radius);
-  border: var(--stroke) solid var(--line);
-  font-weight: var(--weight-semibold);
+  gap: var(--s2);
+  min-height: var(--target);
+  padding-block: var(--s2);
+  cursor: pointer;
+  font-weight: var(--weight-medium);
+  border-bottom: var(--stroke) solid var(--line);
 }
-.options svg {
-  color: transparent;
-  border: var(--stroke) solid var(--muted);
-  border-radius: var(--radius-xs);
+.toggle,
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--target);
+  font-size: var(--normal);
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
 }
-.options button:hover {
-  border-color: var(--ink);
+.toggle {
+  margin-top: var(--s1);
 }
-.options button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
-  outline-color: var(--ink);
-}
-.options button[aria-pressed='true'] svg {
-  color: var(--ink);
-  background: var(--orange);
-  border-color: var(--orange);
+.toggle:hover,
+.actions a:hover,
+.options label:hover {
+  color: var(--accent-text);
 }
 .sheet {
   position: relative;
-  background: linear-gradient(transparent var(--s2), var(--milk) var(--s2));
+  background: linear-gradient(transparent var(--s2), var(--paper) var(--s2));
   padding: var(--s6) clamp(var(--s3), 3vw, var(--s6));
   margin-block: var(--s2);
   mask:
@@ -68,35 +66,37 @@
   padding-block: var(--s3);
   min-height: 8em;
 }
-.tasks p {
-  display: flex;
-  gap: var(--s2);
-  animation: addTask 0.25s ease-out;
+
+.tasks ol {
+  padding-left: var(--s3);
 }
-.tasks p + p {
+.tasks li::marker {
+  color: var(--accent-text);
+  font-weight: var(--weight-bold);
+}
+.tasks li + li {
   margin-top: var(--s2);
 }
-.tasks svg {
-  color: var(--orange);
-  flex-shrink: 0;
+.tasks p,
+.summary {
+  font-size: var(--normal);
+  color: var(--muted);
+  line-height: var(--leading-body);
+  margin-top: var(--space-xs);
 }
-.sheet button:disabled {
-  opacity: var(--disabled-opacity);
-  cursor: default;
-}
-.sheet button:focus-visible {
-  outline-color: var(--ink);
-}
-@keyframes addTask {
-  from {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0.3;
-  }
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
 }
 @media (max-width: 53.125rem) {
   .layout {
-    grid-template-columns: 1fr;
-    gap: var(--s3);
+    grid-template-columns: 100%;
+    gap: var(--s2);
+  }
+  .options {
+    max-width: none;
   }
   .sheet {
     margin-block: 0;
@@ -104,25 +104,5 @@
   }
   .tasks {
     min-height: auto;
-  }
-}
-@media (max-width: 35rem) {
-  .options {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .options button {
-    font-size: var(--small);
-    text-align: left;
-    padding-inline: var(--s1);
-    border-radius: var(--radius-sm);
-  }
-  .options svg {
-    flex-shrink: 0;
-  }
-}
-@media (max-width: 22.8125rem) {
-  .options {
-    grid-template-columns: 1fr;
   }
 }

@@ -24,27 +24,42 @@ export default function S01() {
         </Container>
         <div data-stage="" className={styles.stage}>
           <picture>
+            <source
+              media="(max-width: 64rem)"
+              width={1122}
+              height={1402}
+              srcSet={publicPath('/images/almaz-carry.webp')}
+            />
             <Image
               width={1536}
               height={1024}
               unoptimized
               src={publicPath('/images/almaz.webp')}
               className={styles.base}
-              alt="Алмаз за упаковочным столом на складе АЛГА"
+              alt="Алмаз с коробкой на складе АЛГА"
               loading="eager"
               fetchPriority="high"
               decoding="async"
             />
           </picture>
-          <div
-            className={`${styles.base} ${styles.approval}`}
-            aria-hidden="true"
-            style={
-              {
-                '--desktop-up': `url("${publicPath('/images/almaz-up.webp')}")`,
-              } as React.CSSProperties
-            }
-          />
+          <picture>
+            <source
+              media="(max-width: 64rem)"
+              width={1122}
+              height={1402}
+              srcSet={publicPath('/images/almaz-carry-up.webp')}
+            />
+            <Image
+              width={1536}
+              height={1024}
+              unoptimized
+              src={publicPath('/images/almaz-up.webp')}
+              className={`${styles.base} ${styles.approval}`}
+              alt=""
+              loading="eager"
+              fetchPriority="low"
+            />
+          </picture>
           <div className={styles.contact}>
             <LeadForm source="hero" />
           </div>

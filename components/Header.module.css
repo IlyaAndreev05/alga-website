@@ -6,8 +6,8 @@
   padding-top: var(--s2);
   height: var(--nav-height);
 }
-.shell + main:has(> :global(#s01)) {
-  margin-top: calc(-1 * var(--nav-height));
+.shell:has(+ main > :global(#s01)) {
+  margin-bottom: calc(-1 * var(--nav-height));
 }
 
 .mast,

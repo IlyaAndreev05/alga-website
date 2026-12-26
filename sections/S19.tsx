@@ -28,16 +28,15 @@ export default function S19() {
           <p>{copy.intro}</p>
           <InputField
             label={copy.capacity}
+            required
             error={valid ? undefined : copy.error}
             className="ym-disable-keys"
             inputMode="numeric"
             maxLength={5}
             value={capacity}
             onChange={(event) => {
-              if (/^\d*$/.test(event.target.value)) {
-                setCapacity(event.target.value);
-                setRangeEnd(Math.max(500, peak));
-              }
+              setCapacity(event.target.value);
+              setRangeEnd(Math.max(500, peak));
             }}
           />
           <div>

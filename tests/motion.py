@@ -91,6 +91,23 @@ with sync_playwright() as pw:
         shot('16')
         expect(loc('#s17 [data-s17-graph]')).to_have_count(1)
         expect(loc('#s17 [data-play]')).to_have_attribute('aria-controls', 's17-route-graph')
+        graph = loc('#s17 [data-s17-graph]')
+        focus(graph)
+        parcels = graph.locator('[data-parcel]')
+        expect(parcels).to_have_count(4)
+        def positions():
+            return parcels.evaluate_all("items => items.map(e => e.getAttribute('transform'))")
+        pause = graph.locator('[data-play]')
+        pause.click()
+        expect(pause).to_have_accessible_name('Продолжить движение')
+        still = positions()
+        page.wait_for_timeout(240)
+        assert positions() == still
+        pause.press("Enter")
+        expect(pause).to_have_accessible_name('Приостановить движение')
+        page.wait_for_timeout(240)
+        assert positions() != still
+        shot('17')
         scene = loc('#s22 [data-moving]')
         focus(scene)
         expect(scene).to_have_attribute('data-moving', 'true')

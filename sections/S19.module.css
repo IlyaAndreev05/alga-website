@@ -18,7 +18,8 @@
   opacity: var(--disabled-opacity);
   cursor: default;
 }
-.grid p:last-child {
+.controls > p:last-child,
+.sheet > p:last-child {
   color: var(--muted);
 }
 .row {

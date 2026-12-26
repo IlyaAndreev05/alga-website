@@ -87,7 +87,7 @@ export default function S22() {
       <dialog
         className={s.dialog}
         ref={dialog}
-        aria-label={labels.founders}
+        aria-label={labels.video}
         onClose={() => {
           if (video.current) {
             video.current.pause();
@@ -111,7 +111,8 @@ export default function S22() {
           playsInline
           preload="none"
           aria-label={labels.video}
-          src={publicPath('/images/alga.mp4')}
+          poster={publicPath('/video/intro.webp')}
+          src={publicPath('/video/intro.mp4')}
         />
       </dialog>
     </Section>

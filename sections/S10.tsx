@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, Phone, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Action';
 import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
-import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { Heading, Section } from '@/components/ui/Primitives';
 import { copy, stops } from '@/config/content/S10';
 import { site } from '@/config/site';
 import { paintJourney } from './S10Motion';
@@ -111,7 +111,7 @@ export default function S10() {
   return (
     <Section className={styles.section} id="s10" aria-labelledby="s10-title">
       <div ref={track} className={styles.track}>
-        <Container ref={panel} className={styles.layout}>
+        <div ref={panel} className={styles.layout}>
           <div className={styles.head}>
             <Heading level={2} id="s10-title">
               {copy.title}
@@ -121,7 +121,18 @@ export default function S10() {
               {copy.manager}
             </a>
           </div>
-          <JourneyScene ref={svg} />
+          <ChoiceGroup
+            className={styles.steps}
+            label={copy.action}
+            options={labels}
+            icons={numbers}
+            value={active}
+            onChange={(index) => jump.current?.(index)}
+            controls="s10-detail"
+          />
+          <div className={styles.panorama}>
+            <JourneyScene ref={svg} />
+          </div>
           <div className={styles.content}>
             <div className={styles.caption} aria-live="polite" aria-atomic="true" id="s10-detail">
               {stops.map((stop, index) => (
@@ -147,31 +158,7 @@ export default function S10() {
               </a>
             </div>
           </div>
-          <ChoiceGroup
-            className={styles.steps}
-            label={copy.action}
-            options={labels}
-            icons={numbers}
-            value={active}
-            onChange={(index) => jump.current?.(index)}
-            controls="s10-detail"
-          >
-            <div
-              className={styles.marker}
-              aria-hidden="true"
-              style={{ transform: `translateX(${active * 100}%)` }}
-            >
-              <svg viewBox="0 0 80 74">
-                <path fill="var(--cardboard)" d="M3 16 31 4l46 9v49L48 73 3 62Z" />
-                <path fill="var(--ink)" opacity=".23" d="M48 26 77 13v49L48 73Z" />
-                <path fill="var(--paper)" opacity=".36" d="M3 16 31 4l46 9-29 13Z" />
-                <path fill="var(--orange)" d="M20 20 48 7l12 2-29 13v16l-11-3Z" />
-                <path d="M56 35 71 29v15l-15 6Z" fill="var(--paper)" />
-                <path d="M59 37v9m2-10v9m3-10v9m1-9v9m3-10v9" stroke="var(--ink)" />
-              </svg>
-            </div>
-          </ChoiceGroup>
-        </Container>
+        </div>
       </div>
       <dialog className={styles.photo} ref={dialog} aria-label={copy.photo}>
         <IconButton variant="light" aria-label="Закрыть фото" onClick={() => dialog.current?.close()}>

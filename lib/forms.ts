@@ -51,10 +51,11 @@ export const packagingSchema = leadSchema.extend({
     .string()
     .trim()
     .max(1000, 'Ссылка должна быть короче 1001 символа.')
-    .refine(
-      (value) => /^https?:\/\//i.test(value) && URL.canParse(value),
-      'Укажите ссылку на товар с http:// или https://.',
-    ),
+    .refine((value) => {
+      if (!/^https?:\/\/[^/\s]+\S*$/i.test(value) || !URL.canParse(value)) return false;
+      const { hostname, username, password } = new URL(value);
+      return !username && !password && /^[^.]+(?:\.[^.]+)+$/.test(hostname);
+    }, 'Некорректная ссылка. Укажите полный адрес товара, например https://example.ru/product.'),
   length: measurement('Длина'),
   width: measurement('Ширина'),
   height: measurement('Высота'),

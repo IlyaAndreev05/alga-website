@@ -12,7 +12,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   /* Keep both poses at the same scale and position. */
-  --landscape-width: clamp(68.75rem, 137svh, 111vw);
+  --landscape-width: clamp(68.75rem, 150svh, 106vw);
   --photo-inset: max(0rem, calc((100% - max(90rem, var(--landscape-width))) / 2));
   --content-inset: calc((100% - var(--container)) / 2);
 }
@@ -24,7 +24,7 @@
   width: min(
     42%,
     38.75rem,
-    calc(100% - var(--photo-inset) - var(--content-inset) - var(--landscape-width) * 0.455)
+    calc(100% - var(--photo-inset) - var(--content-inset) - var(--landscape-width) * 0.54)
   );
   margin-inline: var(--content-inset) 0;
   padding-top: var(--nav-height);
@@ -50,7 +50,7 @@
   align-self: start;
   justify-self: end;
   width: var(--landscape-width);
-  min-height: calc(var(--landscape-width) * 1122 / 1536);
+  min-height: calc(var(--landscape-width) * 1024 / 1536);
   margin-inline-end: var(--photo-inset);
   display: flow-root;
   overflow: clip;
@@ -72,27 +72,13 @@
     mask-image: linear-gradient(to right, transparent, var(--ink) 14%, var(--ink) 96%, transparent);
   }
 }
-/* Both photos use the same 1536 × 1024 frame. Extend the plain
-   cardboard below the hands so the front is exactly 672 × 448.
-   The portrait and tabletop retain their original proportions. */
-.stage::before {
-  content: '';
-  position: absolute;
-  top: calc(var(--landscape-width) * 860 / 1536);
-  left: 0;
-  width: 100%;
-  aspect-ratio: 1536 / 262;
-  background: var(--photo) center bottom / 100% auto no-repeat;
-  mask-image: linear-gradient(transparent, var(--ink) 30%);
-  z-index: var(--layer-content);
-  pointer-events: none;
-}
+/* Use the flat part of the box between the seams and fingers. */
 .contact {
   position: relative;
   z-index: var(--layer-content);
-  left: calc(100% * 748 / 1536);
-  width: calc(100% * 672 / 1536);
-  margin-top: calc(100% * 634 / 1536);
+  left: calc(100% * 869 / 1536);
+  width: calc(100% * 585 / 1536);
+  margin-top: calc(100% * 574 / 1536);
   --face-ratio: 3 / 2;
 }
 .contact form {
@@ -100,8 +86,7 @@
   aspect-ratio: var(--face-ratio);
   background: var(--hero-panel);
 }
-.contact form:has([role='alert']) {
-  aspect-ratio: auto;
+.contact form:has([role='alert'], [aria-invalid='true']) {
   background: var(--cardboard);
 }
 .contact > form + [role='status'] {
@@ -126,11 +111,18 @@
     padding-top: var(--s1);
   }
   .stage {
-    --landscape-width: min(217vw, 75rem);
+    --landscape-width: clamp(31.8rem, 139vw, 47rem);
+    min-height: calc(var(--landscape-width) * 1310 / 1122);
     margin-inline: 0;
   }
+  .contact {
+    left: calc(100% * 239 / 1122);
+    width: calc(100% * 636 / 1122);
+    margin-top: calc(100% * 826 / 1122);
+  }
   .base {
-    mask-image: linear-gradient(transparent, var(--ink) 9%);
+    aspect-ratio: 1122/1402;
+    mask-image: linear-gradient(transparent, var(--ink) 6%);
   }
   .contact form {
     gap: var(--space-xs);
@@ -151,7 +143,7 @@
 @media (width < 43.75rem) {
   .stage {
     justify-self: normal;
-    left: calc(50% - var(--landscape-width) * 1084 / 1536);
+    left: calc(50% - var(--landscape-width) * 557 / 1122);
   }
   .main .frame {
     background:
@@ -173,8 +165,8 @@
     padding-top: var(--nav-height);
   }
   .stage {
-    --landscape-width: 110vw;
-    margin-inline: 0 -4vw;
+    --landscape-width: min(84vw, 47rem);
+    margin-inline: 0 calc(27% - var(--landscape-width) * 565 / 1122);
     margin-top: var(--s4);
   }
   .base {
@@ -184,15 +176,14 @@
   }
 }
 .stage .approval {
-  bottom: auto;
   pointer-events: none;
-  background-size: 100% 100%;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.16s ease;
 }
 .stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
-  background-image: var(--desktop-up);
-}
-.stage:has(input[name='contact']:not(:placeholder-shown)) .approval {
   opacity: 1;
+}
+.contact > form + [data-state='error'] {
+  color: var(--field-error);
+  background: var(--paper);
 }
