@@ -55,7 +55,7 @@ function Box({ marked = false }: { marked?: boolean }) {
   );
 }
 
-export function Truck({ arrival = false }: { arrival?: boolean }) {
+function Truck({ arrival = false }: { arrival?: boolean }) {
   return (
     <g>
       <rect x="12" y="256" width="505" height="48" rx="8" fill="var(--ink)" />
@@ -360,8 +360,25 @@ export const JourneyScene = memo(function JourneyScene({ ref }: { ref: Ref<SVGSV
         <Integration />
         <Warehouse />
         <g data-move="packing" opacity="0" transform="translate(4000)">
-          <g transform="translate(283 115) scale(1.23)">
-            <Person staff />
+          <path d="M343 145L375 151L414 115" strokeWidth="33" />
+          <path d="M343 145L375 151L414 115" stroke="var(--art-cap-light)" strokeWidth="25" />
+          <path
+            d="M201 271L207 177Q210 136 251 132H304Q327 130 357 125L357 169L333 174L337 271Z"
+            fill="var(--orange)"
+          />
+          <path d="M249 133Q270 172 307 133M236 184V269M333 174L314 171" />
+          <g transform="translate(282 95) scale(1.18)">
+            <Face cap />
+          </g>
+          <g transform="translate(430 87) rotate(32)">
+            <path d="M-13 5H12L10 55H-8Z" fill="var(--art-steel)" />
+            <rect x="-26" y="-25" width="77" height="36" rx="8" fill="var(--ink)" />
+            <path d="M23 11H45" stroke="var(--orange)" strokeWidth="6" />
+            <path
+              d="M-20 43V26Q-20 15-12 15H8Q24 15 21 29L15 43Q13 49 1 50H-15"
+              fill="var(--art-cap-light)"
+            />
+            <path d="M9 26H21M9 35H20" strokeWidth="2" />
           </g>
           <path d="M42 271H758V299H42ZM96 299v34M700 299v34" fill="var(--art-steel)" strokeWidth="6" />
           {Array.from({ length: 22 }, (_, i) => (
@@ -374,30 +391,17 @@ export const JourneyScene = memo(function JourneyScene({ ref }: { ref: Ref<SVGSV
             <Box />
           </g>
           <g data-move="parcel">
-            <g transform="translate(337 169) scale(1.39)">
+            <g transform="translate(347 185) scale(1.18)">
               <Box marked />
             </g>
           </g>
           <path
             data-move="beam"
-            d="M449 124L353 245H406Z"
+            d="M453 114L363 243H405Z"
             stroke="none"
             fill="var(--orange)"
             opacity=".64"
           />
-          <path d="M337 183L390 217L411 157" strokeWidth="34" />
-          <path d="M337 183L390 217L411 157" strokeWidth="26" stroke="var(--art-cap-light)" />
-          <path d="M321 156Q357 157 373 184L352 213L317 194" fill="var(--orange)" />
-          <g transform="translate(423 125) rotate(24)">
-            <path d="M-13 5H12L10 55H-8Z" fill="var(--art-steel)" />
-            <rect x="-26" y="-25" width="77" height="36" rx="8" fill="var(--ink)" />
-            <path d="M23 11H45" stroke="var(--orange)" strokeWidth="6" />
-            <path
-              d="M-20 43V26Q-20 15-12 15H8Q24 15 21 29L15 43Q13 49 1 50H-15"
-              fill="var(--art-cap-light)"
-            />
-            <path d="M9 26H21M9 35H20" strokeWidth="2" />
-          </g>
         </g>
         <g data-move="dispatch" transform="translate(4800)">
           <path d="M392 333V85L587 22L782 85V333" fill="var(--paper)" />

@@ -530,8 +530,6 @@ export function WarehouseCalculator({ standalone = true }: { standalone?: boolea
                 </>
               )}
             </div>
-            <p className={s.hint}>{w.note}</p>
-            <Contacts />
           </aside>
         </div>
       </div>

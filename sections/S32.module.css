@@ -10,9 +10,9 @@
 .panel img {
   width: 100%;
   height: auto;
-  aspect-ratio: 5/4;
+  aspect-ratio: 1;
   object-fit: cover;
-  object-position: center 54%;
+  object-position: center 45%;
   border-radius: var(--radius-md);
 }
 .panel {

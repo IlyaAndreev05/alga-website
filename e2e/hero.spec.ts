@@ -18,7 +18,7 @@ test('Границы формы совпадают с лицевой сторо�
     const form = await lead.boundingBox();
     if (!frame || !form) throw new Error('Первый экран не виден');
     const [left, top, right, bottom, sourceWidth] =
-      width <= 1024 ? [239, 826, 875, 1250, 1122] : [869, 574, 1454, 964, 1536];
+      width <= 1024 ? [198, 826, 916, 1250, 1122] : [857, 574, 1465, 964, 1536];
     const scale = frame.width / sourceWidth;
     const offsets = [
       form.x - frame.x - left * scale,

@@ -125,7 +125,9 @@
   position: absolute;
   z-index: var(--layer-art);
   height: 100%;
-  width: auto;
+  width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
   max-width: none;
 }
 .play {

@@ -59,6 +59,8 @@ export default function S22() {
         </div>
         <Image
           className={s.photo}
+          loading="eager"
+          fetchPriority="low"
           unoptimized
           width={1536}
           height={1024}

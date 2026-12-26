@@ -72,19 +72,20 @@
     mask-image: linear-gradient(to right, transparent, var(--ink) 14%, var(--ink) 96%, transparent);
   }
 }
-/* Use the flat part of the box between the seams and fingers. */
+/* Match each photographed front face. The cardboard itself is the form background. */
 .contact {
   position: relative;
   z-index: var(--layer-content);
-  left: calc(100% * 869 / 1536);
-  width: calc(100% * 585 / 1536);
+  left: calc(100% * 857 / 1536);
+  width: calc(100% * 608 / 1536);
   margin-top: calc(100% * 574 / 1536);
-  --face-ratio: 3 / 2;
+  --face-ratio: 608 / 390;
 }
 .contact form {
   width: 100%;
   aspect-ratio: var(--face-ratio);
-  background: var(--hero-panel);
+  background: transparent;
+  border-radius: 0;
 }
 .contact form:has([role='alert'], [aria-invalid='true']) {
   background: var(--cardboard);
@@ -111,13 +112,14 @@
     padding-top: var(--s1);
   }
   .stage {
-    --landscape-width: clamp(31.8rem, 139vw, 47rem);
+    --landscape-width: clamp(31rem, 139vw, 47rem);
     min-height: calc(var(--landscape-width) * 1310 / 1122);
     margin-inline: 0;
   }
   .contact {
-    left: calc(100% * 239 / 1122);
-    width: calc(100% * 636 / 1122);
+    --face-ratio: 718 / 424;
+    left: calc(100% * 198 / 1122);
+    width: calc(100% * 718 / 1122);
     margin-top: calc(100% * 826 / 1122);
   }
   .base {
@@ -126,7 +128,7 @@
   }
   .contact form {
     gap: var(--space-xs);
-    padding: var(--space-xs) var(--space-sm);
+    padding: var(--space-xs) 6%;
   }
   .contact :global(.form-field) {
     gap: var(--space-xs);
@@ -178,7 +180,6 @@
 .stage .approval {
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.16s ease;
 }
 .stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
   opacity: 1;
@@ -186,4 +187,20 @@
 .contact > form + [data-state='error'] {
   color: var(--field-error);
   background: var(--paper);
+}
+
+.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) picture:first-child img {
+  opacity: 0;
+}
+.hero {
+  position: relative;
+}
+.hero::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--paper) 9%, transparent), transparent 16%),
+    linear-gradient(225deg, color-mix(in srgb, var(--art-gold) 13%, transparent), transparent 18%);
 }

@@ -66,13 +66,14 @@ with sync_playwright() as pw:
             assert not page.locator('#s15 button').count() and page.locator('#s15 dt').count() == 3
             assert page.locator('#s02 a h3').all_text_contents() == ['FBO', 'FBS', 'Хранение', 'Упаковка']
             assert page.locator('#s03 s').count() == page.locator('#s03 li svg').count() == 6
-            expect(page.locator('#s17 [data-s17-graph]')).to_have_count(1)
+            expect(page.locator('#s17 input[type=radio]')).to_have_count(4)
+            expect(page.locator('#s17-instructions')).to_be_visible()
             ids = {urlsplit(href).fragment for href in page.locator('a[href*="/prices"]').evaluate_all(
                 'links => links.map(link => link.href).filter(href => href.includes("#"))'
             )}
         if path == 'fbo/':
             assert page.locator('#s17-controls').count() == 1
-            assert page.locator('[data-s17-graph]').count() == 0
+            assert page.locator('#s17-instructions').count() == 0
         if path == 'contacts/':
             assert page.locator('main a[href="tel:+79053725465"]:not([aria-haspopup])').inner_text().strip() == '+7 905 372-54-65'
             assert page.locator('main a[href="mailto:afc-kzn@yandex.ru"]').inner_text().strip() == 'afc-kzn@yandex.ru'

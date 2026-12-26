@@ -67,7 +67,7 @@
   --accent-hover: color-mix(in srgb, var(--orange) 80%, var(--paper));
   --accent-soft: color-mix(in srgb, var(--orange) 16%, var(--paper));
   --accent-text: #a63e00;
-  --error: #d71920;
+  --error: #df0000;
   --success: #126337;
   --shadow: 0 0.625rem 1.5rem color-mix(in srgb, var(--ink) 16%, transparent);
   --scrim: rgb(0 0 0 / 67%);
@@ -97,7 +97,6 @@
   --field-height: 3.5rem;
   --field-padding: var(--space-sm);
   --field-choice-size: 1.875rem;
-  --hero-panel: color-mix(in srgb, var(--cardboard) 32%, transparent);
   --hero-shadow: 0 var(--stroke) var(--s1) var(--night);
   --hero-caption: color-mix(in srgb, var(--paper) 78%, var(--night));
   --hero-title: clamp(2.2rem, 3.4vw, 3.5rem);

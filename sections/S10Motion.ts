@@ -44,7 +44,7 @@ export function paintJourney(svg: SVGSVGElement, last: number) {
     const shift = 140 * ramp(stage, 4.64, 5.27) - 72;
     translate('parcel', shift);
     const beam = parts.get('beam');
-    beam?.setAttribute('d', `M449 149L${shift + 356} 242H${shift + 405}Z`);
+    beam?.setAttribute('d', `M453 114L${shift + 363} 243H${shift + 405}Z`);
     beam?.setAttribute('opacity', String(0.65 * (ramp(stage, 4.78, 4.9) - ramp(stage, 5.15, 5.23))));
     translate('delivery', 195 * ramp(stage, 5.6, 6.25) - 90);
     parts.get('approved')?.setAttribute('stroke-dashoffset', String(1 - ramp(stage, 6.7, 7.08)));

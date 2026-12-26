@@ -115,6 +115,13 @@
   padding: var(--space-xs);
   border-radius: var(--radius-circle);
 }
+.thumb:focus {
+  outline: none;
+}
+.thumb:focus-visible img {
+  outline: var(--space-xs) solid var(--orange);
+  outline-offset: var(--stroke-strong);
+}
 .thumb:hover img {
   border-color: var(--orange);
 }

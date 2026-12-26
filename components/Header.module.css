@@ -44,7 +44,7 @@
   background: var(--glass-surface);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow);
 }
 .logo svg {
   display: block;

@@ -344,13 +344,19 @@ input[type='checkbox'] {
   &:checked {
     background: var(--ink);
     border-color: var(--ink);
+    color: var(--paper);
   }
   &:checked::before {
     content: '';
-    width: 75%;
-    height: 75%;
-    background: var(--paper);
-    clip-path: polygon(0 46%, 16% 30%, 39% 54%, 84% 7%, 100% 23%, 39% 88%);
+    inline-size: 40%;
+    block-size: 72%;
+    border: solid currentColor;
+    border-width: 0 var(--field-border-width) var(--field-border-width) 0;
+    transform: translateY(-9%) rotate(45deg);
+  }
+  &:checked:focus:enabled {
+    background: var(--field-focus);
+    color: var(--night);
   }
   &[aria-invalid='true']:enabled {
     border-color: var(--field-error);

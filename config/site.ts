@@ -33,7 +33,7 @@ export const site = {
   offer: ['Примем и отгрузим', 'ваш товар', 'на маркетплейс', 'за 24 часа'],
   offerCaption: 'Фулфилмент в Казани · FBO · FBS · Хранение · Кросс-докинг',
   founders: 'Алмаз и Ильнар, основатели АЛГА',
-  closingPhoto: '/images/almaz-packing.webp',
+  closingPhoto: '/images/founders-parcel.webp',
   teamSmall: '/images/duo-960.webp',
   actions: { leads: false, chat: false, ai: false, discounts: false },
   warehouse: 'Что выгоднее — собственный склад или фулфилмент?',

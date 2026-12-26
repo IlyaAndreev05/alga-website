@@ -16,12 +16,12 @@ export default function S32() {
           <Direct card />
         </div>
         <Image
-          width={960}
+          width={1080}
           height={1440}
           sizes="(max-width: 47.5rem) 92vw, 46vw"
           src={publicPath(site.closingPhoto)}
           loading="lazy"
-          alt="Алмаз упаковывает товар на складе АЛГА"
+          alt="Алмаз и Ильнар с посылкой на складе АЛГА"
         />
       </Container>
     </Section>
