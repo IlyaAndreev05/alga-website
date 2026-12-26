@@ -22,30 +22,6 @@ import css from './S06.module.css';
 
 const icons = [PackageOpen, Clock3, ChartNoAxesCombined, Warehouse, SearchCheck, Factory, Boxes];
 
-function Distribution() {
-  const [local, setLocal] = useState(60);
-  return (
-    <label className={css.split}>
-      <span className="small">{copy.example}</span>
-      <input
-        className="ym-disable-keys"
-        type="range"
-        min={0}
-        max={100}
-        value={local}
-        onChange={(event) => setLocal(event.currentTarget.valueAsNumber)}
-      />
-      <span className={css.cities}>
-        {copy.cities.map((city, i) => (
-          <span key={city}>
-            {city} {i ? 100 - local : local} {copy.unit}
-          </span>
-        ))}
-      </span>
-    </label>
-  );
-}
-
 export default function S06() {
   const [index, setIndex] = useState(0);
   const [person, question, cost, benefit, action] = situations[index];
@@ -93,7 +69,6 @@ export default function S06() {
                 <strong>{benefit}</strong>
               </p>
             </div>
-            {index === 5 && <Distribution />}
             <LinkButton href="#s07">
               {action}
               <ArrowDown size="var(--icon-md)" aria-hidden />

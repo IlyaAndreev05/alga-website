@@ -8,7 +8,7 @@ import { LinkButton } from '@/components/ui/Action';
 import { contactPath } from '@/config/navigation';
 import { home as t } from '@/config/content/S17';
 import { logos } from '@/config/content/S17Logos';
-import { publicPath } from '@/lib/paths';
+import { site } from '@/config/site';
 import s from './S17Home.module.css';
 
 export default function S17Home() {
@@ -23,6 +23,48 @@ export default function S17Home() {
         <fieldset className={s.choices}>
           <legend>{t.label}</legend>
           <div className={s.options}>
+            <svg
+              className={s.edges}
+              viewBox="0 0 500 380"
+              preserveAspectRatio="none"
+              fill="none"
+              aria-hidden
+            >
+              {[
+                'M250 190H150Q110 190 110 150V45',
+                'M250 190H350Q390 190 390 150V45',
+                'M250 190H150Q110 190 110 230V335',
+                'M250 190H350Q390 190 390 230V335',
+              ].map((d, i) => (
+                <path key={d} d={d} strokeWidth="4" data-active={i === selected} />
+              ))}
+            </svg>
+            <svg className={s.hub} viewBox="0 0 154 136" aria-label="Склад АЛГА" role="img">
+              <path
+                d="M7 126V42L77 9L147 42V126Z"
+                fill="var(--paper)"
+                stroke="var(--ink)"
+                strokeWidth="5"
+              />
+              <path
+                d="M3 42L77 6L151 42"
+                stroke="var(--orange)"
+                strokeWidth="9"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <text x="77" y="65" textAnchor="middle" fill="var(--ink)" fontWeight="800" fontSize="32">
+                {site.brand}
+              </text>
+              <path d="M32 126V75H122V126Z" fill="var(--ink)" />
+              <path d="M36 82H118M36 90H118" stroke="var(--muted)" strokeWidth="4" />
+              {[43, 80].map((x) => (
+                <g key={x}>
+                  <rect x={x} y="98" width="31" height="25" fill="var(--orange)" />
+                  <path d={`M${x + 15} 98v10`} stroke="var(--paper)" strokeWidth="6" />
+                </g>
+              ))}
+            </svg>
             {t.platforms.map(({ id, name }, index) => (
               <label key={id}>
                 <input
@@ -49,14 +91,6 @@ export default function S17Home() {
             ))}
           </div>
         </fieldset>
-        <div className={s.photo}>
-          <Image
-            src={publicPath('/images/' + platform.photo + '.webp')}
-            alt={platform.alt}
-            fill
-            sizes="(max-width: 850px) 100vw, 45vw"
-          />
-        </div>
         <dl id="s17-instructions" className={s.details} aria-live="polite" aria-atomic="true">
           <dt>{t.seller}</dt>
           <dd>{platform.seller}</dd>

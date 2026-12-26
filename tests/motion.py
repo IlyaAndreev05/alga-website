@@ -99,17 +99,16 @@ with sync_playwright() as pw:
         choices.first.press('ArrowRight')
         expect(markets.get_by_role('radio', name='Ozon')).to_be_checked()
         expect(details).to_contain_text('склад Ozon')
-        for title, text, photo in [
-            ('Яндекс Маркет', 'ярлыки', 'packer'),
-            ('Другая площадка', 'стоимость', 'warehouse'),
-            ('Wildberries', 'штрихкоды', 'scanner'),
-        ]:
+        for index, (title, text) in enumerate([
+            ('Яндекс Маркет', 'ярлыки'),
+            ('Другая площадка', 'стоимость'),
+            ('Wildberries', 'штрихкоды'),
+        ], start=2):
             option = markets.get_by_role('radio', name=title)
             option.click()
             expect(option).to_be_checked()
             expect(details).to_contain_text(text)
-            page.wait_for_function('''name => Array.from(document.querySelectorAll('#s17 img'))
-              .some(img => img.src.includes(name + '.webp') && img.complete && img.naturalWidth > 0)''', arg=photo)
+            expect(markets.locator('path[data-active]').nth(index % 4)).to_have_attribute('data-active', 'true')
         shot('17')
         scene = loc('#s22 [data-moving]')
         focus(scene)

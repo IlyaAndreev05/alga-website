@@ -170,6 +170,9 @@
   transform: scale(1.06);
 }
 .dialog {
+  overflow: hidden;
+  isolation: isolate;
+  clip-path: inset(0 round var(--radius));
   width: min(94vw, 47.8dvh);
   max-width: none;
   padding: 0;
@@ -198,6 +201,7 @@
   z-index: var(--layer-art);
 }
 .dialog video {
+  border-radius: inherit;
   display: block;
   width: 100%;
   max-height: 85dvh;

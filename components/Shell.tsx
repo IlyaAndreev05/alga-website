@@ -313,7 +313,15 @@ export function Footer() {
               <p>
                 {site.hours} {copy.cityTime}, {site.schedule}
               </p>
+              {messengers.map(({ label, href }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              ))}
               <p>{site.maxContact}</p>
+              <a href={site.avito} target="_blank" rel="noopener noreferrer">
+                Авито
+              </a>
               <a href={`mailto:${site.email}`}>{site.email}</a>
               <a
                 className={styles.account}

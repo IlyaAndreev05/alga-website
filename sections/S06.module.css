@@ -68,23 +68,6 @@
 .answer p {
   max-width: 50ch;
 }
-.split {
-  width: 100%;
-}
-.split input {
-  display: block;
-  width: 100%;
-  height: var(--target);
-  margin: 0;
-  cursor: pointer;
-}
-.cities {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--s1);
-  font-size: var(--small);
-}
 .mobile {
   display: none;
 }
@@ -140,6 +123,9 @@
 @supports (appearance: base-select) {
   .mobile > select[aria-label] {
     appearance: base-select;
+    display: flex;
+    align-items: center;
+    padding-block: 0;
   }
   .mobile > select[aria-label]::picker-icon {
     display: none;
