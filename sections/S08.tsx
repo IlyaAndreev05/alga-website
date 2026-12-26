@@ -252,7 +252,7 @@ export function Calculator({
                 incomplete ? '—' : n === null ? t.unknown : formatMoney(n);
               return (
                 <div key={i} className={s.service} role="rowgroup">
-                  <div className={s.columns} role="row">
+                  <div className={`${s.columns} ${s.serviceColumns}`} role="row">
                     <div role="cell">
                       <SelectControl
                         aria-label={'Услуга ' + (i + 1)}

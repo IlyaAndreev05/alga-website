@@ -269,6 +269,54 @@
   padding-bottom: var(--s1);
   font-weight: var(--weight-semibold);
 }
+@media (width > 70rem) {
+  .serviceColumns {
+    grid-template-rows: auto auto auto;
+    row-gap: var(--s1);
+  }
+  .serviceColumns > :nth-child(1) {
+    grid-column: 1;
+  }
+  .serviceColumns > :nth-child(2) {
+    grid-column: 2;
+  }
+  .serviceColumns > :nth-child(3) {
+    grid-column: 3;
+  }
+  .serviceColumns > :nth-child(4) {
+    grid-column: 4;
+  }
+  .serviceColumns > :nth-child(5) {
+    grid-column: 5;
+  }
+  .serviceColumns > :nth-child(6) {
+    grid-column: 6;
+  }
+  .serviceColumns > :nth-child(7) {
+    grid-column: 7;
+  }
+  .serviceColumns > :is(:first-child, :nth-child(2)),
+  .serviceColumns > :nth-child(4):has(select),
+  .serviceColumns > :nth-child(2) > .field {
+    display: grid;
+    grid-row: 1 / span 3;
+    grid-template-rows: subgrid;
+    align-self: stretch;
+  }
+  .serviceColumns select,
+  .serviceColumns input {
+    grid-row: 2;
+    align-self: end;
+    min-height: var(--field-height);
+  }
+  .serviceColumns > :first-child > small {
+    grid-row: 3;
+  }
+  .serviceColumns
+    > :is(:nth-child(3), :nth-child(4):not(:has(select)), :nth-child(5), :nth-child(6), :nth-child(7)) {
+    grid-row: 2;
+  }
+}
 @media (max-width: 70rem) {
   .sheet > .columns {
     display: none;

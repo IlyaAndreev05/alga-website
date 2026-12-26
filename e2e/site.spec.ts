@@ -166,3 +166,20 @@ test('Ноутбук следует за мышью за пределами ил
   await page.mouse.move(21, 351);
   await expect.poll(pitch).toBe('');
 });
+
+test('Поля строки услуг имеют общий нижний край при ошибке количества', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/calculator/');
+  await page.getByRole('combobox', { name: 'Услуга 1' }).selectOption({ label: 'ОТК' });
+  const row = page.locator('#s08 [role="rowgroup"]').first();
+  const quantity = row.locator('input');
+  await expect(quantity).toHaveAttribute('aria-invalid', 'true');
+  for (const value of ['2', '0']) {
+    await quantity.fill(value);
+    const bottoms = await row
+      .locator('input, select')
+      .evaluateAll((fields) => fields.map((field) => field.getBoundingClientRect().bottom));
+    expect(bottoms).toHaveLength(3);
+    expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(1);
+  }
+});

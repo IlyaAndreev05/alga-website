@@ -96,7 +96,8 @@
 .thumb span {
   position: relative;
   width: 5.25rem;
-  aspect-ratio: 1;
+  height: 5.25rem;
+  flex: none;
 }
 .thumb img {
   display: block;
@@ -181,6 +182,7 @@
     flex-direction: row-reverse;
   }
   .thumb span {
+    height: 4rem;
     width: 4rem;
   }
   .caption p {
@@ -196,7 +198,7 @@
     line-height: var(--leading-tight);
   }
   .thumb span {
-    flex-shrink: 0;
+    height: 3rem;
     width: 3rem;
   }
 }
