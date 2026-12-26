@@ -33,3 +33,16 @@ test('Границы формы совпадают с лицевой сторо�
     expect(form.x + form.width).toBeLessThanOrEqual(width);
   }
 });
+test('Контакты, реакция Алмаза и экскурсия', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('header a[href="tel:+79534816249"]')).toBeVisible();
+  await expect(page.locator('footer a[href="tel:+79053725465"]')).toBeVisible();
+  await page.locator('#s01 input[name=contact]').fill('lead@example.test');
+  await expect(page.locator('#s01 picture + div')).toHaveCSS('opacity', '1');
+  await expect(page.locator('#s21 video[preload="none"]')).toHaveCount(3);
+  await page
+    .locator('#s10')
+    .getByRole('button', { name: /Акты по ЭДО/ })
+    .click();
+  await expect(page.locator('#s10')).toContainText('Направляем акты');
+});

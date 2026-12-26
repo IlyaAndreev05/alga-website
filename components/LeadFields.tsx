@@ -4,7 +4,7 @@ import { useId, useRef, useState } from 'react';
 import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 import { site } from '@/config/site';
 import { publicPath } from '@/lib/paths';
-import { contactType, maskContact, validVersion, type Lead } from '@/lib/forms';
+import { contactType, maskContact, leadsEnabled, type Lead } from '@/lib/forms';
 import { FormErrors, InputField } from './FormField';
 import { Button } from './ui/Action';
 
@@ -18,7 +18,7 @@ const sources = {
 } as const;
 
 export type LeadSource = keyof typeof sources;
-type State = 'idle' | 'pending' | 'success' | 'error' | 'disabled';
+type State = 'idle' | 'pending' | 'success' | 'error' | 'disabled' | 'draft';
 
 export function useLeadRequest(source: LeadSource, reset: () => void, intent?: 'contract') {
   const request =
@@ -27,16 +27,46 @@ export function useLeadRequest(source: LeadSource, reset: () => void, intent?: '
       : sources[source];
   const prefix = useId();
   const version = process.env.NEXT_PUBLIC_LEADS_CONSENT_VERSION || '';
-  const enabled = process.env.NEXT_PUBLIC_LEADS_ENABLED === '1' && validVersion(version);
-  const [state, setState] = useState<State>(enabled ? 'idle' : 'disabled');
+  const flag = process.env.NEXT_PUBLIC_LEADS_ENABLED;
+  const enabled = leadsEnabled(flag, version);
+  const discover = (!flag || flag === '1') && !version;
+  const local = process.env.NEXT_PUBLIC_STATIC_EXPORT === '1' && (enabled || discover);
+  const [draft, setDraft] = useState<string>();
+  const [state, setState] = useState<State>(enabled || discover ? 'idle' : 'disabled');
   const pending = useRef(false);
   const attempt = useRef<{ payload: string; key: string } | null>(null);
 
   async function send({ contact, consent }: Lead, details: string) {
-    if (!enabled || pending.current) return;
+    if (pending.current) return;
+    function prepareDraft() {
+      const subject = 'АЛГА — ' + request.block;
+      const body = [
+        request.cta,
+        'Для связи: ' + contact,
+        details,
+        'Согласен на обработку персональных данных для ответа на обращение.',
+      ]
+        .filter(Boolean)
+        .join('\r\n');
+      setDraft(
+        `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+      );
+      setState('draft');
+    }
+    if (local) return prepareDraft();
+    if (!enabled && !discover) return;
     pending.current = true;
     setState('pending');
     try {
+      let consentVersion = version;
+      if (discover) {
+        const settings = await fetch(publicPath('/api/leads/'), {
+          method: 'OPTIONS',
+          cache: 'no-store',
+        });
+        consentVersion = settings.headers.get('X-Consent-Version') || '';
+        if (!settings.ok || !leadsEnabled(flag, consentVersion)) return prepareDraft();
+      }
       const payload = JSON.stringify({
         form_id: source,
         ...request,
@@ -45,7 +75,7 @@ export function useLeadRequest(source: LeadSource, reset: () => void, intent?: '
         contact_type: contactType(contact),
         contact,
         consent,
-        consent_version: version,
+        consent_version: consentVersion,
         website: '',
       });
       if (attempt.current?.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
@@ -57,6 +87,7 @@ export function useLeadRequest(source: LeadSource, reset: () => void, intent?: '
         },
         body: payload,
       });
+      if ([404, 405, 503].includes(response.status)) return prepareDraft();
       if (response.status !== 202) throw new Error('not accepted');
       reset();
       attempt.current = null;
@@ -72,15 +103,17 @@ export function useLeadRequest(source: LeadSource, reset: () => void, intent?: '
     prefix,
     send,
     state,
-    cta: request.cta,
+    draft,
+    cta: local ? 'Подготовить письмо' : request.cta,
     onChange() {
-      if (state === 'success' || state === 'error') setState('idle');
+      if (state === 'draft') setDraft(undefined);
+      if (state !== 'disabled' && state !== 'pending') setState('idle');
     },
   };
 }
 
 type FieldsProps = {
-  request: Pick<ReturnType<typeof useLeadRequest>, 'prefix' | 'state' | 'cta'>;
+  request: Pick<ReturnType<typeof useLeadRequest>, 'prefix' | 'state' | 'cta'> & { draft?: string };
   contact: UseFormRegisterReturn<'contact'>;
   consent: UseFormRegisterReturn<'consent'>;
   errors: FieldErrors<Lead>;
@@ -157,12 +190,19 @@ export function LeadFields({
       >
         {pending ? 'Отправляем…' : cta}
       </Button>
-      {showStatus && <LeadStatus state={state} />}
+      {showStatus && <LeadStatus state={state} draft={request.draft} />}
     </>
   );
 }
 
-export function LeadStatus({ state }: { state: State }) {
+export function LeadStatus({ state, draft }: { state: State; draft?: string }) {
+  if (state === 'draft' && draft)
+    return (
+      <p role="status" className="form-status" data-state="draft">
+        Заявка ещё не отправлена. <a href={draft}>Открыть черновик</a>. Проверьте текст и нажмите
+        «Отправить» в почтовом приложении. Если оно не открылось, напишите на {site.email}.
+      </p>
+    );
   if (state === 'idle' || state === 'pending') return null;
   return (
     <p role="status" className="form-status" data-state={state}>
@@ -171,7 +211,7 @@ export function LeadStatus({ state }: { state: State }) {
       ) : (
         <>
           {state === 'disabled'
-            ? 'Онлайн-заявки временно недоступны.'
+            ? 'Для связи с командой используйте телефон или почту.'
             : 'Не удалось отправить заявку. Попробуйте ещё раз.'}{' '}
           Позвоните <a href={site.phoneHref}>{site.phone}</a> или напишите{' '}
           <a href={`mailto:${site.email}`}>{site.email}</a>.

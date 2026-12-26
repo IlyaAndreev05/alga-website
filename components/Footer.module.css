@@ -99,15 +99,18 @@
   width: 3rem;
   height: 3rem;
   border-radius: var(--radius-circle);
-  border: var(--stroke) solid var(--paper);
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: var(--shadow);
+  background: var(--glass-surface);
+  color: var(--glass-link);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  transition:
+    color var(--motion-fast) var(--ease),
+    background-color var(--motion-fast) var(--ease);
 }
-.top:hover {
-  background: var(--paper);
-  color: var(--ink);
-  border-color: var(--ink);
+.top:is(:hover, :focus-visible) {
+  color: var(--paper);
+  background: color-mix(in srgb, var(--glass-surface) 75%, var(--night));
 }
 .top:focus-visible {
   outline-color: var(--orange);

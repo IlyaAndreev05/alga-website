@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import nodemailer from 'nodemailer';
-import { leadSchema, mailbox, contactType, validVersion } from '../../../lib/forms.ts';
+import { leadSchema, mailbox, contactType, leadsEnabled } from '../../../lib/forms.ts';
 
-// POST only: Next skips this route on static export. force-static would hide request headers.
+// No GET: Next skips this route on static export. force-static would hide request headers.
 const forms = ['hero', 'partners', 'final', 'packaging', 'calculator', 'first'];
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const response = (status: number) => new Response(null, { status });
@@ -106,9 +106,25 @@ async function deliver(
   }
 }
 
+function currentConsent() {
+  const { NEXT_PUBLIC_LEADS_CONSENT_VERSION: version = '', NEXT_PUBLIC_LEADS_ENABLED: flag } =
+    process.env;
+  return leadsEnabled(flag, version) ? version : null;
+}
+export function OPTIONS() {
+  const version = currentConsent();
+  return new Response(null, {
+    status: version ? 204 : 503,
+    headers: {
+      Allow: 'OPTIONS, POST',
+      'Cache-Control': 'no-store',
+      ...(version ? { 'X-Consent-Version': version } : {}),
+    },
+  });
+}
 export async function POST(request: Request) {
-  const version = process.env.NEXT_PUBLIC_LEADS_CONSENT_VERSION || '';
-  if (process.env.NEXT_PUBLIC_LEADS_ENABLED !== '1' || !validVersion(version)) return response(503);
+  const version = currentConsent();
+  if (!version) return response(503);
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json')
     return response(415);
   const key = request.headers.get('idempotency-key');

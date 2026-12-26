@@ -9,7 +9,13 @@ import Image from 'next/image';
 export default function S01() {
   return (
     <Section id="s01" className={`${styles.hero} ${styles.main}`}>
-      <div data-frame="" className={styles.frame}>
+      <div
+        data-frame=""
+        className={styles.frame}
+        style={
+          { '--portrait-backdrop': `url("${publicPath('/images/carry.webp')}")` } as React.CSSProperties
+        }
+      >
         <Container data-intro="" className={styles.intro}>
           <Heading level={1}>
             {site.offer.map((line) => (
@@ -38,6 +44,16 @@ export default function S01() {
               decoding="async"
             />
           </picture>
+          <div
+            className={`${styles.base} ${styles.approval}`}
+            aria-hidden="true"
+            style={
+              {
+                '--desktop-up': `url("${publicPath('/images/packing-up.webp')}")`,
+                '--mobile-up': `url("${publicPath('/images/carry-up.webp')}")`,
+              } as React.CSSProperties
+            }
+          />
           <div className={styles.contact}>
             <LeadForm source="hero" />
           </div>

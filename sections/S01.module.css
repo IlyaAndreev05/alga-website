@@ -1,7 +1,7 @@
 .hero:global(.section) {
   isolation: isolate;
   overflow: clip;
-  padding-block: var(--nav-height) 0;
+  padding-block: 0;
   background: var(--night);
   color: var(--paper);
 }
@@ -11,17 +11,23 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  min-height: max(46.25rem, calc(100svh - var(--nav-height)));
-  max-width: 90rem;
-  margin-inline: auto;
+  /* The photo and form share a single uncropped coordinate system. */
+  --landscape-width: clamp(68.75rem, 150svh, 132vw);
+  --photo-inset: max(0rem, calc((100% - max(90rem, var(--landscape-width))) / 2));
+  --content-inset: calc((100% - var(--container)) / 2);
 }
 .frame > * {
   grid-area: 1/1;
 }
 .intro:global(.wrap) {
   z-index: var(--layer-content);
-  width: min(42%, 38.75rem);
-  margin-inline: calc((100% - var(--container)) / 2) 0;
+  width: min(
+    42%,
+    38.75rem,
+    calc(100% - var(--photo-inset) - var(--content-inset) - var(--landscape-width) * 0.455)
+  );
+  margin-inline: var(--content-inset) 0;
+  padding-top: var(--nav-height);
   text-shadow: var(--hero-shadow);
 }
 .intro h1 {
@@ -43,9 +49,9 @@
   position: relative;
   align-self: start;
   justify-self: end;
-  width: clamp(68.75rem, 74vw, 80rem);
-  margin-top: calc(var(--s4) - var(--nav-height));
-  padding-bottom: var(--s3);
+  width: var(--landscape-width);
+  min-height: calc(var(--landscape-width) * 1024 / 1536);
+  margin-inline-end: var(--photo-inset);
   display: flow-root;
 }
 .base {
@@ -54,10 +60,11 @@
   width: 100%;
   aspect-ratio: 1536 / 1024;
   object-fit: contain;
+  mask-image: linear-gradient(to right, transparent, var(--ink) 14%);
 }
 @media (width > 90rem) {
   .base {
-    mask-image: linear-gradient(to left, transparent, var(--ink) 4%);
+    mask-image: linear-gradient(to right, transparent, var(--ink) 14%, var(--ink) 96%, transparent);
   }
 }
 /* packing.webp, 1536 × 1024. The visible front face runs from (881, 552) to (1472, 964). */
@@ -71,13 +78,17 @@
 .contact form {
   width: 100%;
   aspect-ratio: var(--face-ratio);
+  background: var(--hero-panel);
 }
 .contact form:has([role='alert']) {
   aspect-ratio: auto;
+  background: var(--cardboard);
 }
 .contact > form + [role='status'] {
-  margin-top: var(--s1);
-  padding: var(--s1) var(--space-sm);
+  margin-top: var(--space-xs);
+  padding-inline: var(--s1);
+  text-align: center;
+  line-height: var(--leading-tight);
   color: var(--paper);
   background: var(--night);
   border-radius: var(--radius-sm);
@@ -85,7 +96,7 @@
 @media (max-width: 64rem) {
   .frame {
     display: block;
-    min-height: 0;
+    padding-top: var(--nav-height);
     position: relative;
   }
   .intro:global(.wrap) {
@@ -95,10 +106,11 @@
     padding-top: var(--s1);
   }
   .stage {
-    --portrait-width: clamp(43rem, 85vw, 51rem);
+    --portrait-width: clamp(43rem, 97svh, min(85vw, 60rem));
     --anchor: 50%;
     --crop: 0.05;
     width: 100%;
+    min-height: calc(var(--portrait-width) * 1.01);
     margin: 0;
     overflow: hidden;
   }
@@ -109,7 +121,7 @@
     max-width: none;
     aspect-ratio: 1122 / 1402;
     transform: translateX(-50%);
-    mask-image: linear-gradient(transparent 3%, var(--ink) 9%);
+    mask-image: linear-gradient(transparent 4%, var(--ink) 9%);
   }
   /* carry.webp, 1122 × 1402. Front face from (319, 805) to (805, 1106). */
   .contact {
@@ -138,6 +150,11 @@
   .main {
     --portrait-width: min(222vw, clamp(43rem, 83svh, 51rem));
   }
+  .main .frame {
+    background:
+      linear-gradient(to bottom, color-mix(in srgb, var(--night) 22%, transparent), var(--night) 34%),
+      var(--portrait-backdrop) top left / 340% auto no-repeat;
+  }
   .main .stage {
     --portrait-width: inherit;
   }
@@ -152,6 +169,9 @@
   }
 }
 @media (43.75rem <= width <= 64rem) {
+  .main .frame {
+    padding-top: 0;
+  }
   .main .intro:global(.wrap) {
     position: absolute;
     top: 48%;
@@ -162,8 +182,29 @@
   }
   .stage {
     --anchor: 73%;
+    --crop: 0;
+    min-height: calc(var(--portrait-width) * 1.04);
   }
   .base {
     mask-image: linear-gradient(to right, transparent, var(--ink) 27%);
+  }
+}
+
+.stage .approval {
+  bottom: auto;
+  pointer-events: none;
+  background-size: 100% 100%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
+  background-image: var(--desktop-up);
+}
+.stage:has(input[name='contact']:not(:placeholder-shown)) .approval {
+  opacity: 1;
+}
+@media (max-width: 64rem) {
+  .stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
+    background-image: var(--mobile-up);
   }
 }

@@ -29,52 +29,14 @@
   text-wrap: balance;
   font-size: var(--sub);
 }
-.labels,
-.bars li {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: baseline;
-  gap: var(--s1);
-}
-.labels {
-  color: var(--muted);
-  font-size: var(--small);
-  line-height: var(--leading-tight);
-}
-.labels span:last-child,
-.bars strong {
-  text-align: right;
-}
-.bars {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-.bars li {
-  position: relative;
-  padding-bottom: var(--s2);
-}
-.bars li + li {
-  margin-top: var(--s2);
-}
-.bars strong {
-  font-size: var(--sub);
-  font-weight: var(--weight-semibold);
-}
-.bars i,
-.bars li::before {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: var(--s1);
-  border-radius: var(--radius-sm);
-  background: var(--orange);
-}
-.bars li::before {
-  content: '';
+.sheet hr {
+  border: none;
+  border-top: var(--stroke-strong) solid var(--line);
   width: 100%;
-  background: var(--line);
+}
+.sheet a:last-child {
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
 }
 .sheet p {
   color: var(--muted);

@@ -4,10 +4,7 @@ import { words } from '@/config/content/S20';
 
 import s from './S20.module.css';
 
-const format = new Intl.NumberFormat('ru-RU');
-const monthlyVolumes = [1000, 5000, 10000];
-const savingPerItem = 2;
-
+import Link from 'next/link';
 function Cargo() {
   return (
     <svg className={s.cargo} viewBox="0 0 510 176" aria-hidden="true">
@@ -47,26 +44,13 @@ export default function S20() {
           <Cargo />
         </div>
         <div className={s.sheet}>
-          <Heading level={3}>
-            {words.sample} {savingPerItem} {words.perItem}
-          </Heading>
-          <div className={s.labels}>
-            <span>{words.volume}</span>
-            <span>{words.savings}</span>
-          </div>
-          <ul className={s.bars}>
-            {monthlyVolumes.map((volume) => (
-              <li key={volume}>
-                <span>{format.format(volume)}</span>
-                <strong>
-                  {format.format(volume * savingPerItem)} {words.currency}
-                </strong>
-                <i aria-hidden style={{ width: `${(100 * volume) / Math.max(...monthlyVolumes)}%` }} />
-              </li>
-            ))}
-          </ul>
-          <Text tone="small">{words.note}</Text>
+          <Heading level={3}>{words.volume}</Heading>
+          <Text>{words.terms}</Text>
           <ContactButton>{words.button}</ContactButton>
+          <hr />
+          <Heading level={3}>{words.friend}</Heading>
+          <Text>{words.reward}</Text>
+          <Link href="/partners">{words.more} →</Link>
         </div>
       </Container>
     </Section>

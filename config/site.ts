@@ -1,13 +1,28 @@
-// Точка входа редактора. Порядок исходной главной сохранён.
+// Точка входа редактора. Контакты и последовательность разделов главной.
+const city = 'Казань';
+const street = 'Горьковское шоссе, 28';
 const phone = '+7 905 372-54-65';
+const headerPhone = '+7 953 481-62-49';
+const messenger = headerPhone.replace(/\D/g, '');
 export const site = {
   brand: 'АЛГА',
   descriptor: 'ФУЛФИЛМЕНТ ЦЕНТР',
   phone,
+  headerPhone,
+  headerPhoneHref: `tel:+${messenger}`,
+  telegram: `https://t.me/+${messenger}`,
+  whatsapp: `https://wa.me/${messenger}`,
+  manager: 'Айсылу',
+  postalCode: '420004',
+  schedule: 'без выходных',
+  avito:
+    'https://www.avito.ru/kazan/predlozheniya_uslug/fulfilment_fbsfbo_na_wb_i_ozon_pod_klyuch_ezhednevno_2180327291',
   phoneHref: `tel:${phone.replace(/[^+0-9]/g, '')}`,
   email: 'afc-kzn@yandex.ru',
   hours: '09:00–20:00',
-  address: 'Казань, Горьковское шоссе, 28',
+  city,
+  street,
+  address: city + ', ' + street,
   maps: 'https://yandex.ru/maps/-/CXEFnXks',
   twoGis: 'https://go.2gis.com/WdAGX',
   domains: ['alga-fulfillment.ru', 'algaful.ru', 'алга-фулфиллмент.рф'],
@@ -25,16 +40,21 @@ export const site = {
   order: [
     'S01',
     'S02',
-    'S03',
-    'S04',
-    'S05',
-    'S06',
-    'S07',
-    'S08',
-    'S09',
     'S10',
-    'S11',
+    'S25',
+    'S21',
+    'S23',
+    'S04',
+    'S08',
+    'S06',
+    'S20',
     'S12',
+    'S09',
+    'S22',
+    'S24',
+    'S05',
+    'S03',
+    'S11',
     'S13',
     'S14',
     'S15',
@@ -42,15 +62,10 @@ export const site = {
     'S17',
     'S18',
     'S19',
-    'S20',
-    'S21',
-    'S24',
-    'S22',
-    'S23',
-    'S25',
+    'S07',
     'S31',
-    'S32',
     'S30',
+    'S32',
   ] as const,
 };
 export const legalLinks = [

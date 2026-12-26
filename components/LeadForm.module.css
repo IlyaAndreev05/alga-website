@@ -9,7 +9,8 @@
   text-align: start;
 }
 .hero {
-  background: var(--hero-panel);
+  background: var(--cardboard);
+  color: var(--night);
   gap: var(--s1);
   border-radius: var(--radius-sm);
   align-content: space-evenly;
@@ -42,4 +43,15 @@
 }
 .hero button {
   font-weight: var(--weight-medium);
+}
+
+.hero :global(.form-field) label > span,
+.hero .consent b {
+  color: inherit;
+  font-weight: var(--weight-bold);
+}
+.hero :global(.form-field-error) {
+  background: var(--paper);
+  padding: var(--space-xs) var(--s1);
+  border-radius: var(--radius-sm);
 }

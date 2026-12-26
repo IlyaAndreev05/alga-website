@@ -25,10 +25,12 @@ export default function Arrival() {
             <p>{copy.intro}</p>
             <div className={styles.contacts}>
               <p>
-                <strong>{site.contactTitle}</strong>
+                <strong>
+                  {site.contactTitle} · {site.manager}
+                </strong>
               </p>
               <Text tone="small">
-                {site.hours} {navigation.cityTime}
+                {site.hours} {navigation.cityTime}, {site.schedule}
               </Text>
               <LinkButton variant="primary" href={site.phoneHref}>
                 <Phone aria-hidden size="var(--icon-md)" />
@@ -46,7 +48,9 @@ export default function Arrival() {
             </div>
             <figcaption className={styles.caption}>
               <strong className="kicker">{copy.address}</strong>
-              <p>{site.address}</p>
+              <p>
+                {site.postalCode}, {site.address}
+              </p>
               <MapLinks />
             </figcaption>
           </figure>

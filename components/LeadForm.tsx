@@ -45,7 +45,7 @@ export default function LeadForm({ source = 'hero', details = '', intent }: Prop
           consentClass={styles.consent}
         />
       </form>
-      {source === 'hero' && <LeadStatus state={request.state} />}
+      {source === 'hero' && <LeadStatus state={request.state} draft={request.draft} />}
     </>
   );
 }

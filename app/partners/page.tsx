@@ -1,4 +1,5 @@
 import { Heading, Container, Section, Grid, Stack, Card } from '@/components/ui/Primitives';
+import { words } from '@/config/content/S20';
 import LeadForm from '@/components/LeadForm';
 import { site } from '@/config/site';
 
@@ -11,7 +12,9 @@ export default function PartnersPage() {
         <Grid>
           <Stack>
             <Heading level={1}>Для партнёров</Heading>
-            <p>Приглашаем к сотрудничеству партнёров, которые рекомендуют АЛГА клиентам.</p>
+            <Heading level={2}>{words.friend}</Heading>
+            <p>{words.reward}</p>
+            <Heading level={2}>Партнёрская программа</Heading>
             <p>
               За привлечённых клиентов — вознаграждение на выбор: 10% от чека в течение 3 месяцев или 3%
               от чека в течение 6 месяцев. Порядок выплат согласовывается индивидуально.

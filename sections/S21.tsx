@@ -2,7 +2,9 @@
 import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
 import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
 import { Button } from '@/components/ui/Action';
-import { tour } from '@/config/content/S21';
+import Image from 'next/image';
+import { publicPath } from '@/lib/paths';
+import { tour, films } from '@/config/content/S21';
 
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -74,6 +76,7 @@ function Warehouse({ zone }: { zone: number }) {
 }
 
 export default function S21() {
+  const [diagram, setDiagram] = useState(false);
   const [zone, setZone] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
@@ -111,12 +114,64 @@ export default function S21() {
             {playing ? <Pause size="var(--icon-sm)" /> : <Play size="var(--icon-sm)" />}
             {playing ? tour.pause : started ? tour.resume : tour.start}
           </Button>
+          <Button variant="plain" onClick={() => setDiagram(!diagram)}>
+            {diagram ? 'Фото склада' : 'Схема склада'}
+          </Button>
         </div>
         <figure className={s.scene} data-playing={playing}>
           <Text tone="kicker">{tour.label}</Text>
-          <Warehouse zone={zone} key={zone} />
+          {diagram ? (
+            <Warehouse zone={zone} key={zone} />
+          ) : (
+            <div className={s.photos}>
+              {[
+                ['sorting', 'partners'],
+                ['shelf', 'scanner'],
+                ['wrap', 'packer'],
+              ][zone].map((name) => (
+                <Image
+                  key={name}
+                  unoptimized
+                  src={publicPath('/images/' + name + '.webp')}
+                  width={name === 'partners' ? 640 : 767}
+                  height={name === 'partners' ? 853 : 1150}
+                  alt=""
+                  loading="lazy"
+                />
+              ))}
+            </div>
+          )}
           <figcaption aria-live="polite">{tour.zones[zone][1]}</figcaption>
         </figure>
+      </Container>
+      <Container className={s.stories}>
+        <Heading level={3}>Один день на складе</Heading>
+        {films.map(({ file, title, text }) => (
+          <article key={file}>
+            <video
+              controls
+              playsInline
+              preload="none"
+              aria-label={title}
+              poster={publicPath('/video/' + file + '.webp')}
+              src={publicPath('/video/' + file + '.mp4')}
+              onPlay={(event) => {
+                const video = event.currentTarget;
+                video
+                  .closest('section')
+                  ?.querySelectorAll('video')
+                  .forEach((item) => {
+                    if (item !== video) item.pause();
+                  });
+              }}
+            />
+            <Heading level={4}>{title}</Heading>
+            <details>
+              <summary>Читать расшифровку</summary>
+              <p>{text}</p>
+            </details>
+          </article>
+        ))}
       </Container>
     </Section>
   );

@@ -5,7 +5,10 @@ const email =
 export const mailbox = (value: string) =>
   value.length <= 254 && value.split('@')[0].length <= 64 && email.test(value);
 
-export const validVersion = (value: string) => /^[A-Za-z0-9._-]{1,48}$/.test(value);
+const validVersion = (value: string) => /^[A-Za-z0-9._-]{1,48}$/.test(value);
+export function leadsEnabled(flag: string | undefined, version: string) {
+  return (!flag || flag === '1') && validVersion(version);
+}
 export const contactType = (value: string) => (value.includes('@') ? 'email' : 'phone');
 
 function validContact(value: string) {

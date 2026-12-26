@@ -71,3 +71,28 @@
     padding-inline: var(--s1);
   }
 }
+.screen {
+  position: relative;
+  margin: var(--s2) 5% var(--s4);
+  border: var(--stroke-strong) solid var(--muted);
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 100% -6% auto;
+  height: clamp(0.65rem, 1.3vw, 1.2rem);
+  background: linear-gradient(to bottom, var(--paper), var(--line) 45%, var(--muted));
+  border-radius: 0 0 8% 8% / 0 0 100% 100%;
+  box-shadow: 0 var(--s1) var(--s2) color-mix(in srgb, var(--ink) 15%, transparent);
+}
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: 100% 42% auto;
+  height: var(--space-xs);
+  background: var(--muted);
+  z-index: var(--layer-content);
+  border-radius: 0 0 var(--radius) var(--radius);
+}

@@ -6,7 +6,7 @@ const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
 if (base && !/^\/[a-zA-Z0-9_-]+$/.test(base)) throw new Error('Invalid project prefix');
 const next = fileURLToPath(new URL('../node_modules/next/dist/bin/next', import.meta.url));
 execFileSync(process.execPath, [next, 'build'], {
-  env: { ...process.env, STATIC_EXPORT: '1' },
+  env: { ...process.env, STATIC_EXPORT: '1', NEXT_PUBLIC_STATIC_EXPORT: '1' },
   stdio: 'inherit',
 });
 

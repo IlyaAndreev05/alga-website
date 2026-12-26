@@ -104,3 +104,48 @@ it('offers a direct phone link when online applications are disabled', () => {
     within(screen.getByRole('status')).getByRole('link', { name: /\+7/ }).getAttribute('href'),
   ).toMatch(/^tel:/);
 });
+
+it.each([undefined, '1'])(
+  'offers an explicit mail draft with no delivery claim (flag %s)',
+  async (flag) => {
+    vi.stubEnv('NEXT_PUBLIC_LEADS_ENABLED', flag);
+    if (!flag) vi.stubEnv('NEXT_PUBLIC_LEADS_CONSENT_VERSION', undefined);
+    const send = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
+    vi.stubGlobal('fetch', send);
+    render(<LeadForm source="calculator" intent="contract" details="Смета & упаковка + хранение" />);
+    const field = screen.getByRole('textbox');
+    fireEvent.change(field, { target: { value: 'user+test@example.org' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button'));
+    const link = await screen.findByRole('link', { name: 'Открыть черновик' });
+    const url = new URL(link.getAttribute('href')!);
+    expect(url.protocol).toBe('mailto:');
+    expect(url.searchParams.get('body')).toContain('user+test@example.org');
+    expect(url.searchParams.get('body')).toContain('Смета & упаковка + хранение');
+    expect(url.searchParams.get('subject')).toContain('договора');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][1].method).toBe(flag ? 'POST' : 'OPTIONS');
+    expect(screen.getByRole('status').textContent).toContain('не отправлена');
+    fireEvent.change(field, { target: { value: 'other@example.org' } });
+    expect(screen.queryByRole('status')).toBeNull();
+  },
+);
+it('discovers the server consent version before posting when built without public settings', async () => {
+  vi.stubEnv('NEXT_PUBLIC_LEADS_ENABLED', undefined);
+  vi.stubEnv('NEXT_PUBLIC_LEADS_CONSENT_VERSION', undefined);
+  const send = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(null, { status: 204, headers: { 'X-Consent-Version': 'runtime-v2' } }),
+    )
+    .mockResolvedValueOnce(new Response(null, { status: 202 }));
+  vi.stubGlobal('fetch', send);
+  render(<LeadForm />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'runtime@example.test' } });
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button'));
+  await screen.findByText('Заявка принята в обработку.');
+  expect(send.mock.calls[0][1].method).toBe('OPTIONS');
+  expect(send.mock.calls[0][1].body).toBeUndefined();
+  expect(JSON.parse(send.mock.calls[1][1].body).consent_version).toBe('runtime-v2');
+});

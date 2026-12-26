@@ -15,10 +15,10 @@ assert base.startswith(('http://127.0.0.1:', 'http://localhost:'))
 routes = [
     '', 'contacts/', 'prices/', 'warehouse-costs/', 'calculator/', 'calculator/?scheme=FBS',
     'fbo/', 'fbs/', 'packing/', 'storage/', 'documents/', 'privacy/', 'consent/', 'cookies/',
-    'partners/', 'blog/', 'blog/wb/', 'blog/alga/', 'blog/packing/', 'blog/ozon/',
+    'partners/', 'blog/', 'blog/sklad-kazan/', 'blog/wb/', 'blog/alga/', 'blog/packing/', 'blog/ozon/',
     'blog/kak-vybrat-fulfilment/', 'blog/sravnenie-fulfilmentov/',
 ]
-sections = [f's{i:02}' for i in range(1, 22)] + ['s24', 's22', 's23', 's25', 's31', 's32', 's30']
+sections = [f's{i:02}' for i in [1,2,10,25,21,23,4,8,6,20,12,9,22,24,5,3,11,13,14,15,16,17,18,19,7,31,30,32]]
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         assert page.locator('footer a[href="tel:+79053725465"]').count() == 1
         assert page.locator('footer a[href="mailto:afc-kzn@yandex.ru"]').count() == 1
         text = page.locator('body').inner_text().lower()
-        for word in ('описать словами', 'чат с менеджером', 'ильнур', 'айсылу', 'скопир', '8 800 555', 'рога и копыта'):
+        for word in ('описать словами', 'чат с менеджером', 'ильнур', 'скопир', '8 800 555', 'рога и копыта'):
             assert word not in text, (path, word)
         for width in (320, 390, 1366):
             page.set_viewport_size(dict(width=width, height=890))
@@ -76,7 +76,7 @@ with sync_playwright() as pw:
         if path == 'contacts/':
             assert page.locator('main a[href="tel:+79053725465"]').inner_text().strip() == '+7 905 372-54-65'
             assert page.locator('main a[href="mailto:afc-kzn@yandex.ru"]').inner_text().strip() == 'afc-kzn@yandex.ru'
-            assert page.get_by_text('Казань, Горьковское шоссе, 28', exact=True).count() == 1
+            assert page.get_by_text('420004, Казань, Горьковское шоссе, 28', exact=True).count() == 1
             expect(page.locator('main')).to_contain_text('09:00–20:00 по Москве')
         if path == 'prices/':
             anchors = page.locator('main [id]').evaluate_all('nodes => nodes.map(n => n.id)')

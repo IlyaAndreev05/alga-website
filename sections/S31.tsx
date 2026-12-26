@@ -14,7 +14,9 @@ export default function S31() {
           <Heading level={2} id="s31-title">
             {copy.locationTitle}
           </Heading>
-          <p>{site.address}</p>
+          <p>
+            {site.postalCode}, {site.address}
+          </p>
           <MapLinks />
           <LinkButton href="/contacts">
             {copy.locationCta}

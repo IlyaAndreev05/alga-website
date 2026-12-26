@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { createInterface } from 'node:readline';
 import test from 'node:test';
-import { POST } from '../app/api/leads/route.ts';
+import { POST, OPTIONS } from '../app/api/leads/route.ts';
 
 test('LeadForm → POST → оба SMTP-получателя', async (t) => {
   const messages = [];
@@ -64,6 +64,11 @@ test('LeadForm → POST → оба SMTP-получателя', async (t) => {
         }),
       )
     ).status;
+  process.env.NEXT_PUBLIC_LEADS_ENABLED = '0';
+  assert.equal(await send(crypto.randomUUID()), 503);
+  assert.equal(messages.length, 0);
+  delete process.env.NEXT_PUBLIC_LEADS_ENABLED;
+  assert.equal(OPTIONS().headers.get('X-Consent-Version'), 'v1');
   const key = crypto.randomUUID();
   for (const invalid of [
     { consent: false },
@@ -79,6 +84,7 @@ test('LeadForm → POST → оба SMTP-получателя', async (t) => {
   assert.equal(await send(key), 202);
   assert.equal(await send(key, { form_id: 'final' }), 409);
   assert.deepEqual(messages, [recipients]);
+  process.env.NEXT_PUBLIC_LEADS_ENABLED = '1';
   const retry = crypto.randomUUID();
   const changes = {
     form_id: 'calculator',

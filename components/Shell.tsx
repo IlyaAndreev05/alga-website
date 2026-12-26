@@ -3,7 +3,16 @@ import { IconButton, LinkButton } from '@/components/ui/Action';
 import { Container, Heading } from '@/components/ui/Primitives';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, Calculator, Menu, UserRound, X } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Calculator,
+  Menu,
+  MessageCircle,
+  Send,
+  UserRound,
+  X,
+} from 'lucide-react';
 import { site } from '@/config/site';
 import { navigation as copy } from '@/config/navigation';
 import { publicPath } from '@/lib/paths';
@@ -42,6 +51,11 @@ function Logo() {
   );
 }
 
+const messengers = [
+  { label: 'Telegram', href: site.telegram, Icon: Send },
+  { label: 'WhatsApp', href: site.whatsapp, Icon: MessageCircle },
+] as const;
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const shell = useRef<HTMLElement>(null);
@@ -52,7 +66,7 @@ export function Header() {
     const header = shell.current;
     if (!header) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const desktop = window.matchMedia('(min-width: 62.5625rem)');
+    const desktop = window.matchMedia('(width > 62.5rem)');
     const position = () =>
       Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
     let height = header.offsetHeight;
@@ -167,11 +181,28 @@ export function Header() {
               {label}
             </a>
           ))}
+          <div className={h.messengers}>
+            {messengers.map(({ label, href, Icon }) => (
+              <LinkButton
+                key={label}
+                variant="plain"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                title={label}
+                onClick={() => setOpen(false)}
+              >
+                <Icon size="var(--icon-md)" aria-hidden />
+                <span>{label}</span>
+              </LinkButton>
+            ))}
+          </div>
           {actions}
         </nav>
         <div className={h.tools}>
-          <a className={h.phone} href={site.phoneHref} onClick={() => setOpen(false)}>
-            <span>{site.phone}</span>
+          <a className={h.phone} href={site.headerPhoneHref} onClick={() => setOpen(false)}>
+            <span>{site.headerPhone}</span>
             <small>{site.hours}</small>
           </a>
           {actions}
@@ -265,7 +296,7 @@ export function Footer() {
                 {site.phone}
               </a>
               <p>
-                {site.hours} {copy.cityTime}
+                {site.hours} {copy.cityTime}, {site.schedule}
               </p>
               <a href={`mailto:${site.email}`}>{site.email}</a>
               <a
