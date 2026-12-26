@@ -10,17 +10,14 @@ test('Границы формы совпадают с лицевой сторо�
       await document.fonts.ready;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
-    const portrait = width <= 1024;
+
     await expect
       .poll(() => photo.evaluate((image: HTMLImageElement) => image.currentSrc))
-      .toContain(portrait ? 'carry.webp' : 'packing.webp');
+      .toContain('almaz.webp');
     const frame = await photo.boundingBox();
     const form = await lead.boundingBox();
     if (!frame || !form) throw new Error('Первый экран не виден');
-    // Source coordinates are measured against the original photographs.
-    const [left, top, right, bottom, sourceWidth] = portrait
-      ? [319, 805, 805, 1106, 1122]
-      : [881, 552, 1472, 964, 1536];
+    const [left, top, right, bottom, sourceWidth] = [748, 634, 1420, 1082, 1536];
     const scale = frame.width / sourceWidth;
     const offsets = [
       form.x - frame.x - left * scale,

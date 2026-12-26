@@ -12,9 +12,7 @@ export default function S01() {
       <div
         data-frame=""
         className={styles.frame}
-        style={
-          { '--portrait-backdrop': `url("${publicPath('/images/carry.webp')}")` } as React.CSSProperties
-        }
+        style={{ '--photo': `url("${publicPath('/images/almaz.webp')}")` } as React.CSSProperties}
       >
         <Container data-intro="" className={styles.intro}>
           <Heading level={1}>
@@ -26,19 +24,13 @@ export default function S01() {
         </Container>
         <div data-stage="" className={styles.stage}>
           <picture>
-            <source
-              width={1122}
-              height={1402}
-              media="(max-width: 64rem)"
-              srcSet={publicPath('/images/carry.webp')}
-            />
             <Image
               width={1536}
               height={1024}
               unoptimized
-              src={publicPath('/images/packing.webp')}
+              src={publicPath('/images/almaz.webp')}
               className={styles.base}
-              alt="Сотрудник склада рядом с коробкой"
+              alt="Алмаз за упаковочным столом на складе АЛГА"
               loading="eager"
               fetchPriority="high"
               decoding="async"
@@ -49,8 +41,7 @@ export default function S01() {
             aria-hidden="true"
             style={
               {
-                '--desktop-up': `url("${publicPath('/images/packing-up.webp')}")`,
-                '--mobile-up': `url("${publicPath('/images/carry-up.webp')}")`,
+                '--desktop-up': `url("${publicPath('/images/almaz-up.webp')}")`,
               } as React.CSSProperties
             }
           />

@@ -11,8 +11,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  /* The photo and form share a single uncropped coordinate system. */
-  --landscape-width: clamp(68.75rem, 150svh, 132vw);
+  /* Keep both poses at the same scale and position. */
+  --landscape-width: clamp(68.75rem, 137svh, 111vw);
   --photo-inset: max(0rem, calc((100% - max(90rem, var(--landscape-width))) / 2));
   --content-inset: calc((100% - var(--container)) / 2);
 }
@@ -50,9 +50,10 @@
   align-self: start;
   justify-self: end;
   width: var(--landscape-width);
-  min-height: calc(var(--landscape-width) * 1024 / 1536);
+  min-height: calc(var(--landscape-width) * 1122 / 1536);
   margin-inline-end: var(--photo-inset);
   display: flow-root;
+  overflow: clip;
 }
 .base {
   position: absolute;
@@ -60,20 +61,39 @@
   width: 100%;
   aspect-ratio: 1536 / 1024;
   object-fit: contain;
-  mask-image: linear-gradient(to right, transparent, var(--ink) 14%);
+}
+@media (width > 64rem) {
+  .stage {
+    mask-image: linear-gradient(to right, transparent, var(--ink) 14%);
+  }
 }
 @media (width > 90rem) {
-  .base {
+  .stage {
     mask-image: linear-gradient(to right, transparent, var(--ink) 14%, var(--ink) 96%, transparent);
   }
 }
-/* packing.webp, 1536 × 1024. The visible front face runs from (881, 552) to (1472, 964). */
+/* Both photos use the same 1536 × 1024 frame. Extend the plain
+   cardboard below the hands so the front is exactly 672 × 448.
+   The portrait and tabletop retain their original proportions. */
+.stage::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--landscape-width) * 860 / 1536);
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1536 / 262;
+  background: var(--photo) center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent, var(--ink) 30%);
+  z-index: var(--layer-content);
+  pointer-events: none;
+}
 .contact {
   position: relative;
-  left: calc(100% * 881 / 1536);
-  width: calc(100% * 591 / 1536);
-  margin-top: calc(100% * 552 / 1536);
-  --face-ratio: 591 / 412;
+  z-index: var(--layer-content);
+  left: calc(100% * 748 / 1536);
+  width: calc(100% * 672 / 1536);
+  margin-top: calc(100% * 634 / 1536);
+  --face-ratio: 3 / 2;
 }
 .contact form {
   width: 100%;
@@ -106,29 +126,11 @@
     padding-top: var(--s1);
   }
   .stage {
-    --portrait-width: clamp(43rem, 97svh, min(85vw, 60rem));
-    --anchor: 50%;
-    --crop: 0.05;
-    width: 100%;
-    min-height: calc(var(--portrait-width) * 1.01);
-    margin: 0;
-    overflow: hidden;
+    --landscape-width: min(217vw, 75rem);
+    margin-inline: 0;
   }
   .base {
-    top: calc(var(--portrait-width) * var(--crop) * -1);
-    left: var(--anchor);
-    width: var(--portrait-width);
-    max-width: none;
-    aspect-ratio: 1122 / 1402;
-    transform: translateX(-50%);
-    mask-image: linear-gradient(transparent 4%, var(--ink) 9%);
-  }
-  /* carry.webp, 1122 × 1402. Front face from (319, 805) to (805, 1106). */
-  .contact {
-    --face-ratio: 486 / 301;
-    left: calc(var(--anchor) + var(--portrait-width) * (319 / 1122 - 0.5));
-    width: calc(var(--portrait-width) * 486 / 1122);
-    margin-top: calc(var(--portrait-width) * (805 / 1122 - var(--crop)));
+    mask-image: linear-gradient(transparent, var(--ink) 9%);
   }
   .contact form {
     gap: var(--space-xs);
@@ -147,49 +149,40 @@
   }
 }
 @media (width < 43.75rem) {
-  .main {
-    --portrait-width: min(222vw, clamp(43rem, 83svh, 51rem));
+  .stage {
+    justify-self: normal;
+    left: calc(50% - var(--landscape-width) * 1084 / 1536);
   }
   .main .frame {
     background:
-      linear-gradient(to bottom, color-mix(in srgb, var(--night) 22%, transparent), var(--night) 34%),
-      var(--portrait-backdrop) top left / 340% auto no-repeat;
-  }
-  .main .stage {
-    --portrait-width: inherit;
+      linear-gradient(to bottom, transparent, var(--night) 44%),
+      var(--photo) top left / 340% auto no-repeat;
   }
   .offerCaption {
-    position: absolute;
-    top: calc(100% + var(--portrait-width) * 0.604);
-    left: 50%;
-    transform: translate(-50%, -100%);
-    width: min(100%, 21rem);
-    margin: 0;
-    text-align: center;
+    margin-block: var(--s2) 0;
   }
 }
 @media (43.75rem <= width <= 64rem) {
   .main .frame {
+    display: grid;
     padding-top: 0;
   }
   .main .intro:global(.wrap) {
-    position: absolute;
-    top: 48%;
-    left: 4%;
-    transform: translateY(-50%);
-    width: 43%;
-    padding: 0;
+    width: 42%;
+    margin-inline: 4% 0;
+    padding-top: var(--nav-height);
   }
   .stage {
-    --anchor: 73%;
-    --crop: 0;
-    min-height: calc(var(--portrait-width) * 1.04);
+    --landscape-width: 110vw;
+    margin-inline: 0 -4vw;
+    margin-top: var(--s4);
   }
   .base {
-    mask-image: linear-gradient(to right, transparent, var(--ink) 27%);
+    mask-image:
+      linear-gradient(to right, transparent, var(--ink) 14%), linear-gradient(transparent, var(--ink) 8%);
+    mask-composite: intersect;
   }
 }
-
 .stage .approval {
   bottom: auto;
   pointer-events: none;
@@ -202,9 +195,4 @@
 }
 .stage:has(input[name='contact']:not(:placeholder-shown)) .approval {
   opacity: 1;
-}
-@media (max-width: 64rem) {
-  .stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
-    background-image: var(--mobile-up);
-  }
 }
