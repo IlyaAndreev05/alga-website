@@ -20,11 +20,9 @@ const sources = {
 export type LeadSource = keyof typeof sources;
 type State = 'idle' | 'pending' | 'success' | 'error' | 'disabled' | 'draft';
 
-export function useLeadRequest(source: LeadSource, reset: () => void, intent?: 'contract') {
+export function useLeadRequest(source: LeadSource, reset: () => void, intent?: 'estimate') {
   const request =
-    intent === 'contract'
-      ? { block: 'Запрос договора по смете', cta: 'Запросить договор' }
-      : sources[source];
+    intent === 'estimate' ? { block: 'Обсуждение сметы', cta: 'Отправить смету' } : sources[source];
   const prefix = useId();
   const version = process.env.NEXT_PUBLIC_LEADS_CONSENT_VERSION || '';
   const flag = process.env.NEXT_PUBLIC_LEADS_ENABLED;

@@ -35,7 +35,7 @@ function leadDetails(input: CalculationInput, result: CalculationResult, text: s
   ].join('\n');
 }
 
-function ContractRequest({ details }: { details: string }) {
+function EstimateRequest({ details }: { details: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useId();
@@ -47,7 +47,7 @@ function ContractRequest({ details }: { details: string }) {
         aria-haspopup="dialog"
         onClick={() => ref.current?.showModal()}
       >
-        Обсудить договор
+        Обсудить смету
       </Button>
       <dialog
         ref={ref}
@@ -62,8 +62,8 @@ function ContractRequest({ details }: { details: string }) {
         >
           <X aria-hidden size="var(--icon-md)" />
         </IconButton>
-        <h2 id={heading}>Обсудить договор</h2>
-        <LeadForm source="calculator" intent="contract" details={details} />
+        <h2 id={heading}>Обсудить смету</h2>
+        <LeadForm source="calculator" intent="estimate" details={details} />
       </dialog>
     </>
   );
@@ -126,7 +126,7 @@ export function EstimateActions({ input, result, standalone }: Props) {
       {standalone ? (
         <LeadForm source="calculator" details={details} />
       ) : (
-        <ContractRequest details={details} />
+        <EstimateRequest details={details} />
       )}
     </>
   );

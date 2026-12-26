@@ -8,7 +8,7 @@ import styles from './LeadForm.module.css';
 
 type Props = { details?: string } & (
   | { source?: Exclude<LeadSource, 'packaging' | 'calculator'>; intent?: never }
-  | { source: 'calculator'; intent?: 'contract' }
+  | { source: 'calculator'; intent?: 'estimate' }
 );
 
 export default function LeadForm({ source = 'hero', details = '', intent }: Props) {
@@ -33,7 +33,7 @@ export default function LeadForm({ source = 'hero', details = '', intent }: Prop
         onChange={request.onChange}
         onSubmit={handleSubmit((values) => request.send(values, details))}
       >
-        {source !== 'final' && source !== 'first' && intent !== 'contract' && (
+        {source !== 'final' && source !== 'first' && intent !== 'estimate' && (
           <strong>{source === 'calculator' ? 'Обсудить расчёт' : 'Получить консультацию'}</strong>
         )}
         <LeadFields

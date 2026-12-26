@@ -112,7 +112,7 @@ it.each([undefined, '1'])(
     if (!flag) vi.stubEnv('NEXT_PUBLIC_LEADS_CONSENT_VERSION', undefined);
     const send = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
     vi.stubGlobal('fetch', send);
-    render(<LeadForm source="calculator" intent="contract" details="Смета & упаковка + хранение" />);
+    render(<LeadForm source="calculator" intent="estimate" details="Смета & упаковка + хранение" />);
     const field = screen.getByRole('textbox');
     fireEvent.change(field, { target: { value: 'user+test@example.org' } });
     fireEvent.click(screen.getByRole('checkbox'));
@@ -122,7 +122,7 @@ it.each([undefined, '1'])(
     expect(url.protocol).toBe('mailto:');
     expect(url.searchParams.get('body')).toContain('user+test@example.org');
     expect(url.searchParams.get('body')).toContain('Смета & упаковка + хранение');
-    expect(url.searchParams.get('subject')).toContain('договора');
+    expect(url.searchParams.get('subject')).toContain('сметы');
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][1].method).toBe(flag ? 'POST' : 'OPTIONS');
     expect(screen.getByRole('status').textContent).toContain('не отправлена');

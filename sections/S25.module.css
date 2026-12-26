@@ -99,8 +99,8 @@
   gap: var(--s1) var(--s3);
 }
 .contract:global(.btn.hot) {
-  --hover-bg: color-mix(in srgb, var(--accent-text) 85%, var(--ink));
-  background: var(--accent-text);
+  --hover-bg: color-mix(in srgb, var(--orange-on-white-text) 85%, var(--ink));
+  background: var(--orange-on-white-text);
   color: var(--paper);
 }
 .contract:global(.btn.hot):hover {

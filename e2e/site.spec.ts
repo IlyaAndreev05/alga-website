@@ -39,7 +39,7 @@ test('Клавиатура и расчёт FBS', async ({ page }) => {
   await expect(page.locator('#s08 aside')).toContainText(/32,43\s?₽/);
   await page.locator('#s08 input[id$="-weekly"]').fill('3001');
   await expect(page.locator('#s08 aside')).toContainText(/309\s?250\s?₽/);
-  await expect(page.getByRole('button', { name: 'Обсудить договор' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Обсудить смету' })).toHaveCount(0);
   if (test.info().project.name === 'chromium') {
     for (const [name, extension, magic] of [
       ['PNG', 'png', '89504e47'],
@@ -82,13 +82,13 @@ test('Шапка остаётся на месте до конца первого
   await page.evaluate(() => window.scrollTo({ top: window.innerHeight + 400, behavior: 'instant' }));
   await expect(header).not.toBeInViewport();
 });
-test('Договор по смете на главной', async ({ page }) => {
+test('Обсуждение сметы на главной', async ({ page }) => {
   await page.goto('/');
   const calc = page.locator('#s08');
   await calc.getByRole('button', { name: 'Косметика · FBS' }).click();
-  const request = calc.getByRole('button', { name: 'Обсудить договор', exact: true });
+  const request = calc.getByRole('button', { name: 'Обсудить смету', exact: true });
   await request.click();
-  const dialog = page.getByRole('dialog', { name: 'Обсудить договор' });
+  const dialog = page.getByRole('dialog', { name: 'Обсудить смету' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('textbox')).toHaveCount(1);
   await page.keyboard.press('Escape');
