@@ -59,3 +59,7 @@
     gap: var(--s2);
   }
 }
+.terms {
+  margin-block: var(--s3);
+  max-width: 48ch;
+}

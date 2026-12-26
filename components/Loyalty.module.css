@@ -1,0 +1,36 @@
+.program {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+.program ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+.program li {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr auto;
+  gap: var(--space-xs);
+  align-items: center;
+  padding-block: var(--s1);
+  border-top: var(--stroke) solid var(--line);
+}
+.program strong {
+  padding: var(--space-xs) var(--s1);
+  border-radius: var(--radius-pill);
+  background: var(--orange);
+  color: var(--ink);
+  font-size: var(--body);
+}
+@media (width<24rem) {
+  .program li {
+    grid-template-columns: 1fr auto;
+  }
+  .program strong {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}

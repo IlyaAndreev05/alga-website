@@ -1,3 +1,4 @@
+import { Loyalty } from '@/components/Loyalty';
 import { Heading, Container, Section, Grid, Stack, Card } from '@/components/ui/Primitives';
 import { words } from '@/config/content/S20';
 import LeadForm from '@/components/LeadForm';
@@ -12,6 +13,7 @@ export default function PartnersPage() {
         <Grid>
           <Stack>
             <Heading level={1}>Для партнёров</Heading>
+            <Loyalty level={2} />
             <Heading level={2}>{words.friend}</Heading>
             <p>{words.reward}</p>
             <Heading level={2}>Партнёрская программа</Heading>

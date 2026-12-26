@@ -1,3 +1,4 @@
+import { Loyalty } from '@/components/Loyalty';
 import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
 import { ContactButton } from '@/components/ContactButton';
 import { words } from '@/config/content/S20';
@@ -42,11 +43,11 @@ export default function S20() {
           <Heading level={2}>{words.title}</Heading>
           <p className={s.copy}>{words.copy}</p>
           <Cargo />
+          <p className={s.terms}>{words.terms}</p>
+          <ContactButton>{words.button}</ContactButton>
         </div>
         <div className={s.sheet}>
-          <Heading level={3}>{words.volume}</Heading>
-          <Text>{words.terms}</Text>
-          <ContactButton>{words.button}</ContactButton>
+          <Loyalty level={3} />
           <hr />
           <Heading level={3}>{words.friend}</Heading>
           <Text>{words.reward}</Text>

@@ -46,3 +46,15 @@ test('Контакты, реакция Алмаза и экскурсия', asyn
     .click();
   await expect(page.locator('#s10')).toContainText('Направляем акты');
 });
+
+test('На главной и у партнёров одинаковые уровни лояльности', async ({ page }) => {
+  for (const path of ['/', '/partners/']) {
+    await page.goto(path);
+    const tiers = page.getByRole('region', { name: 'Программа лояльности' }).locator('li');
+    await expect(tiers).toHaveText([
+      /Уровень 1\s*от 100\s000 ₽\s*3%/,
+      /Уровень 2\s*от 200\s000 ₽\s*5%/,
+      /Уровень 3\s*от 500\s000 ₽\s*7%/,
+    ]);
+  }
+});
