@@ -15,7 +15,7 @@
   margin-top: calc(-1 * var(--s2));
 }
 .controls button:disabled {
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
   cursor: default;
 }
 .grid p:last-child {
@@ -35,8 +35,8 @@
 }
 .row input {
   width: 5em;
-  border-radius: var(--s1);
-  padding: 0.25rem var(--s1);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--s1);
   min-width: 0;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -46,7 +46,7 @@
   width: 100%;
   margin: 0;
   accent-color: var(--ink);
-  height: 2.75rem;
+  height: var(--target);
   cursor: grab;
 }
 .sheet {
@@ -60,13 +60,13 @@
 .chart {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: clamp(0.1875rem, 0.5vw, 0.5rem);
+  gap: clamp(var(--space-xs), 0.5vw, var(--s1));
 }
 .chart i {
   aspect-ratio: 1.04;
   background: var(--box);
   border-radius: 7%;
-  transition: background 0.25s;
+  transition: background var(--motion-normal) var(--ease);
   display: flex;
   justify-content: center;
 }

@@ -1,14 +1,14 @@
 .section {
-  --desk: #dce8e1;
-  --sheet: #fffdf7;
+  --desk: var(--art-desk);
+  --sheet: var(--paper);
   --file: var(--orange);
-  --peach: #ffb978;
-  --tape: #f9dfa4;
-  --text: #192929;
+  --peach: var(--art-peach);
+  --tape: var(--art-tape);
+  --text: var(--ink);
   --rule: color-mix(in srgb, var(--text) 16%, transparent);
   background: var(--desk);
   color: var(--text);
-  padding: clamp(2.75rem, 5vw, 4.5rem) 0;
+  padding: var(--grid-gap) 0;
   overflow: clip;
 }
 .stack {
@@ -21,11 +21,11 @@
 .stack::after {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: var(--layer-below);
   inset: 0 -2%;
   transform: rotate(3deg);
   background: var(--peach);
-  box-shadow: 0 0.625rem 1.5rem var(--rule);
+  box-shadow: var(--shadow);
 }
 .stack::after {
   transform: rotate(-5deg);
@@ -34,8 +34,8 @@
 .sheet {
   position: relative;
   background: var(--sheet);
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-  box-shadow: 0 0.875rem 2.75rem var(--rule);
+  padding: var(--card-padding);
+  box-shadow: var(--shadow);
 }
 .sheet::before {
   content: '';
@@ -45,13 +45,14 @@
   left: 50%;
   top: 0;
   transform: translate(-45%, -55%) rotate(7deg);
-  background: repeating-linear-gradient(90deg, transparent 0 0.125rem, var(--tape) 0.1875rem),
+  background:
+    repeating-linear-gradient(90deg, transparent 0 0.125rem, var(--tape) 0.1875rem),
     color-mix(in srgb, var(--tape) 72%, transparent);
-  box-shadow: 0 0.125rem 0.375rem var(--rule);
+  box-shadow: var(--shadow);
 }
 .header {
   font-size: var(--small);
-  line-height: 1.2;
+  line-height: var(--leading-tight);
   letter-spacing: 0.08em;
   font-weight: var(--weight-semibold);
   text-transform: uppercase;
@@ -60,22 +61,32 @@
   display: flex;
   gap: var(--s2);
   align-items: center;
-  border-bottom: 0.0625rem dashed color-mix(in srgb, var(--text) 35%, transparent);
+  border-bottom: var(--stroke) dashed color-mix(in srgb, var(--text) 35%, transparent);
   padding-bottom: var(--s2);
 }
 .barcode {
   margin-left: auto;
   width: 22%;
   height: var(--s4);
-  background: repeating-linear-gradient(90deg, currentColor 0 0.125rem, transparent 0.125rem 0.3125rem,
-    currentColor 0.3125rem 0.375rem, transparent 0.375rem 0.5625rem, currentColor 0.5625rem 0.875rem, transparent 0.875rem 1rem,
-    currentColor 1rem 1.1875rem, transparent 1.1875rem 1.25rem, currentColor 1.25rem 1.3125rem, transparent 1.3125rem 1.5rem);
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 0.125rem,
+    transparent 0.125rem 0.3125rem,
+    currentColor 0.3125rem 0.375rem,
+    transparent 0.375rem 0.5625rem,
+    currentColor 0.5625rem 0.875rem,
+    transparent 0.875rem 1rem,
+    currentColor 1rem 1.1875rem,
+    transparent 1.1875rem 1.25rem,
+    currentColor 1.25rem 1.3125rem,
+    transparent 1.3125rem 1.5rem
+  );
 }
 .sheet h2 {
   margin-block: var(--s3) var(--s1);
-  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-size: var(--sub);
   text-wrap: balance;
-  line-height: 1.08;
+  line-height: var(--leading-title);
 }
 .actions,
 .link {
@@ -88,10 +99,10 @@
   gap: var(--s1) var(--s3);
 }
 .link {
-  min-height: 2.75rem;
+  min-height: var(--target);
   gap: var(--s1);
   text-decoration: underline;
-  text-underline-offset: 0.25rem;
+  text-underline-offset: var(--space-xs);
   font-size: var(--small);
   font-weight: var(--weight-semibold);
 }

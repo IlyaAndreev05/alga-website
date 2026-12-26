@@ -1,4 +1,6 @@
 'use client';
+import { Button } from '@/components/ui/Action';
+import { Heading } from '@/components/ui/Primitives';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -53,13 +55,31 @@ export default function AnalyticsChoice() {
       for (const control of controls) {
         if (node.contains(control) || control.contains(node)) continue;
         const box = control.getBoundingClientRect();
-        if (!box.width || !box.height || box.right <= rect.left || box.left >= rect.right || box.top >= rect.bottom || box.bottom <= rect.top - lift) continue;
+        if (
+          !box.width ||
+          !box.height ||
+          box.right <= rect.left ||
+          box.left >= rect.right ||
+          box.top >= rect.bottom ||
+          box.bottom <= rect.top - lift
+        )
+          continue;
         let pinned = false;
-        for (let parent: HTMLElement | null = control; parent && parent !== document.body; parent = parent.parentElement) {
+        for (
+          let parent: HTMLElement | null = control;
+          parent && parent !== document.body;
+          parent = parent.parentElement
+        ) {
           const mode = getComputedStyle(parent).position;
-          if (mode === 'fixed' || mode === 'sticky') { pinned = true; break; }
+          if (mode === 'fixed' || mode === 'sticky') {
+            pinned = true;
+            break;
+          }
         }
-        if (pinned || control.matches(':focus, form button, output, [role="status"], [data-analytics-obstacle]')) {
+        if (
+          pinned ||
+          control.matches(':focus, form button, output, [role="status"], [data-analytics-obstacle]')
+        ) {
           lift = Math.max(lift, rect.bottom - box.top + 12);
         }
       }
@@ -104,26 +124,53 @@ export default function AnalyticsChoice() {
 
   const available = state !== 'disabled' && state !== 'blocked';
   return (
-    <div className={s.root} data-analytics-ignore="" >
-      <button ref={trigger} type="button" className={s.settings} aria-expanded={open}
-        aria-controls={open ? id : undefined} onClick={() => manual ? close() : setManual(true)}>
+    <div className={s.root} data-analytics-ignore="">
+      <Button
+        variant="plain"
+        ref={trigger}
+        className={s.settings}
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => (manual ? close() : setManual(true))}
+      >
         {text.settings}
-      </button>
+      </Button>
       {open && (
-        <section id={id} ref={panel} tabIndex={-1} aria-labelledby={`${id}-title`}
+        <section
+          id={id}
+          ref={panel}
+          tabIndex={-1}
+          aria-labelledby={`${id}-title`}
           className={`${s.panel} ${manual ? s.manual : s.automatic}`}
-          onKeyDown={(event) => { if (event.key === 'Escape') close(); }}>
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') close();
+          }}
+        >
           <div className={s.heading}>
-            <h2 id={`${id}-title`}>{text.title}</h2>
-            <button type="button" className={s.close} onClick={close}>{text.close}</button>
+            <Heading level={2} id={`${id}-title`}>
+              {text.title}
+            </Heading>
+            <Button variant="plain" className={s.close} onClick={close}>
+              {text.close}
+            </Button>
           </div>
           <p role="status">{text[state]}</p>
           {available && analytics.webvisor && <p>{text.recording}</p>}
-          <a className={s.details} href={publicPath('/cookies')} rel="noreferrer">{text.more}</a>
+          <a className={s.details} href={publicPath('/cookies')} rel="noreferrer">
+            {text.more}
+          </a>
           {available && (
             <div className={s.actions}>
-              {state !== 'allowed' && <button type="button" onClick={() => choose(true)}>{text.accept}</button>}
-              {state !== 'denied' && <button type="button" onClick={() => choose(false)}>{state === 'allowed' ? text.withdraw : text.reject}</button>}
+              {state !== 'allowed' && (
+                <Button variant="plain" onClick={() => choose(true)}>
+                  {text.accept}
+                </Button>
+              )}
+              {state !== 'denied' && (
+                <Button variant="plain" onClick={() => choose(false)}>
+                  {state === 'allowed' ? text.withdraw : text.reject}
+                </Button>
+              )}
             </div>
           )}
         </section>

@@ -5,7 +5,7 @@
 .grid {
   display: grid;
   grid-template-columns: 1.13fr 1fr;
-  gap: clamp(var(--s4), 6vw, 6rem);
+  gap: var(--grid-gap);
   align-items: center;
 }
 .grid > * {
@@ -17,9 +17,9 @@
   gap: var(--s4);
 }
 .text h1 {
-  font-size: clamp(2.625rem, 5.5vw, 5.25rem);
+  font-size: var(--display);
   overflow-wrap: anywhere;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--tracking-title);
 }
 .text p {
   max-width: 48ch;
@@ -37,7 +37,7 @@
 .path a:hover,
 .links a:hover {
   text-decoration: underline;
-  text-underline-offset: 0.3125rem;
+  text-underline-offset: var(--space-xs);
 }
 .art {
   position: relative;
@@ -71,7 +71,7 @@
   gap: var(--s1);
   background: var(--paper);
   padding: var(--s2) var(--s3);
-  box-shadow: 0 0.625rem 1.5rem color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: var(--shadow);
   transform: rotate(-6deg);
 }
 .label strong {
@@ -95,10 +95,10 @@
   grid-template-columns: 0.87fr 1.13fr;
 }
 .guide details {
-  border-top: 0.0625rem solid var(--line);
+  border-top: var(--stroke) solid var(--line);
 }
 .guide details:last-child {
-  border-bottom: 0.0625rem solid var(--line);
+  border-bottom: var(--stroke) solid var(--line);
 }
 .guide summary {
   list-style: none;
@@ -114,7 +114,7 @@
 }
 .guide summary svg {
   flex: none;
-  transition: transform 0.2s;
+  transition: transform var(--motion-fast) var(--ease);
 }
 .guide details[open] svg {
   transform: rotate(45deg);
@@ -132,7 +132,7 @@
   font-weight: var(--weight-semibold);
 }
 .links a {
-  min-height: 2.75rem;
+  min-height: var(--target);
   gap: var(--s1);
 }
 @media (max-width: 50rem) {
@@ -151,7 +151,7 @@
     left: 4%;
     bottom: 5%;
     padding: var(--s2);
-    gap: 0.25rem;
+    gap: var(--space-xs);
   }
   .label::after {
     height: 1rem;

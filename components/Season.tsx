@@ -1,4 +1,5 @@
 'use client';
+import { IconButton } from '@/components/ui/Action';
 import { labels } from '@/config/content/Season';
 
 import { useEffect, useState, type CSSProperties } from 'react';
@@ -33,8 +34,7 @@ export function Lights() {
 
   return (
     <>
-      <button
-        type="button"
+      <IconButton
         className={styles.tree}
         aria-label={labels.garland}
         aria-pressed={active}
@@ -58,7 +58,10 @@ export function Lights() {
             d="M12 16q5 5 13 5M24 24q-7 6-15 6"
           />
           <g className={styles.bulbs}>
-            <path fill="var(--gold)" d="m18 0 1.8 4 4.5.5-3.4 3 .9 4.4-3.8-2.2-3.8 2.2.9-4.4-3.4-3 4.5-.5Z" />
+            <path
+              fill="var(--gold)"
+              d="m18 0 1.8 4 4.5.5-3.4 3 .9 4.4-3.8-2.2-3.8 2.2.9-4.4-3.4-3 4.5-.5Z"
+            />
             <g fill="var(--orange)">
               <circle cx="19" cy="19.5" r="2.4" />
               <circle cx="11" cy="30" r="2.4" />
@@ -68,10 +71,10 @@ export function Lights() {
             <circle cx="16" cy="34" r="1.8" fill="var(--milk)" />
           </g>
         </svg>
-      </button>
-      <div className="festoon" data-lit={active} aria-hidden="true">
+      </IconButton>
+      <div className={styles.festoon} data-lit={active} aria-hidden="true">
         {Array.from({ length: 4 }, (_, j) => (
-          <span key={j} className="wire">
+          <span key={j} className={styles.wire}>
             <svg viewBox="0 0 200 32" preserveAspectRatio="none">
               <path
                 d="M0 0Q100 44 200 0"

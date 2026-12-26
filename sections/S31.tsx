@@ -1,29 +1,25 @@
-import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { MapLinks } from '@/components/MapLinks';
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { LinkButton } from '@/components/ui/Action';
+import { ArrowRight } from 'lucide-react';
 import { site } from '@/config/site';
 import { arrival as copy } from '@/config/navigation';
 import styles from './S31.module.css';
-import arrivalStyles from '@/app/contacts/arrival.module.css';
 
 export default function S31() {
   return (
-    <section id="s31" className="section" aria-labelledby="s31-title">
-      <div className={`wrap ${styles.grid}`}>
+    <Section id="s31" aria-labelledby="s31-title">
+      <Container className={styles.grid}>
         <div className={styles.copy}>
-          <h2 id="s31-title">{copy.locationTitle}</h2>
+          <Heading level={2} id="s31-title">
+            {copy.locationTitle}
+          </Heading>
           <p>{site.address}</p>
-          <nav className={arrivalStyles.links} aria-label={copy.maps}>
-            <a className="btn light" href={site.maps} rel="noreferrer">
-              {copy.yandex} <ArrowUpRight aria-hidden size={18} />
-            </a>
-            <a className="btn light" href={site.twoGis} rel="noreferrer">
-              {copy.twoGis} <ArrowUpRight aria-hidden size={18} />
-            </a>
-          </nav>
-          <Link className="btn" href="/contacts">
+          <MapLinks />
+          <LinkButton href="/contacts">
             {copy.locationCta}
-            <ArrowRight aria-hidden size={20} />
-          </Link>
+            <ArrowRight aria-hidden size="var(--icon-md)" />
+          </LinkButton>
         </div>
         <figure>
           <div className={styles.scene}>
@@ -65,7 +61,7 @@ export default function S31() {
             </svg>
           </div>
         </figure>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

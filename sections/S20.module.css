@@ -19,7 +19,7 @@
 }
 .sheet {
   background: var(--milk);
-  padding: clamp(1.25rem, 3vw, 2.5rem);
+  padding: var(--card-padding);
   gap: var(--s3);
   border-radius: var(--radius);
   display: grid;
@@ -39,7 +39,7 @@
 .labels {
   color: var(--muted);
   font-size: var(--small);
-  line-height: 1.25;
+  line-height: var(--leading-tight);
 }
 .labels span:last-child,
 .bars strong {
@@ -68,7 +68,7 @@
   left: 0;
   bottom: 0;
   height: var(--s1);
-  border-radius: var(--s1);
+  border-radius: var(--radius-sm);
   background: var(--orange);
 }
 .bars li::before {

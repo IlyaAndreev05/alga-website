@@ -1,784 +1,169 @@
-@font-face {
-  font-family: AlgaCondensed;
-  src: url(../public/images/condensed.woff2) format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
 .hero:global(.section) {
-  background: var(--orange);
-  padding-block: 0;
+  isolation: isolate;
   overflow: clip;
+  padding-block: var(--nav-height) 0;
+  background: var(--night);
+  color: var(--paper);
 }
+
+/* Both cells contribute height. Validation messages may extend below the photograph. */
 .frame {
-  position: relative;
-  max-width: 96rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: max(46.25rem, calc(100svh - var(--nav-height)));
+  max-width: 90rem;
   margin-inline: auto;
-  container-type: inline-size;
+}
+.frame > * {
+  grid-area: 1/1;
 }
 .intro:global(.wrap) {
-  position: absolute;
-  top: 2cqw;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 44%;
-  z-index: 1;
-  text-align: center;
+  z-index: var(--layer-content);
+  width: min(42%, 38.75rem);
+  margin-inline: calc((100% - var(--container)) / 2) 0;
+  text-shadow: var(--hero-shadow);
 }
 .intro h1 {
-  font:
-    700 4.75cqw/0.96 AlgaCondensed,
-    sans-serif;
-  letter-spacing: -0.035em;
+  font: var(--weight-bold) var(--hero-title) / 0.96 var(--font-poster);
+  letter-spacing: var(--tracking-title);
   text-transform: uppercase;
-  color: var(--ink);
 }
 .intro h1 span {
   display: block;
 }
-.intro h1 span:first-child {
-  color: var(--paper);
-}
-.intro p {
-  margin: 1.4cqw auto 0;
-  width: 70%;
-  font-size: min(var(--body), 1.56cqw);
-  line-height: 1.25;
+.offerCaption {
+  font-weight: var(--weight-regular);
+  color: var(--hero-caption);
+  line-height: var(--leading-tight);
   text-wrap: balance;
+  margin-block: var(--s3) var(--s2);
 }
 .stage {
-  --box-asset: var(--box-image);
   position: relative;
-  aspect-ratio: 3/2;
+  align-self: start;
+  justify-self: end;
+  width: clamp(68.75rem, 74vw, 80rem);
+  margin-top: calc(var(--s4) - var(--nav-height));
+  padding-bottom: var(--s3);
+  display: flow-root;
 }
-.stage img {
+.base {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
-  pointer-events: none;
-  user-select: none;
-  transition: opacity 0.22s ease-out;
+  aspect-ratio: 1536 / 1024;
+  object-fit: contain;
 }
-.smile,
-.up {
-  opacity: 0;
-}
-.stage:focus-within .smile,
-.stage[data-ready='true'] .up {
-  opacity: 1;
-}
-@media (hover: hover) {
-  .stage:hover .smile {
-    opacity: 1;
+@media (width > 90rem) {
+  .base {
+    mask-image: linear-gradient(to left, transparent, var(--ink) 4%);
   }
 }
-.label {
-  position: absolute;
-  left: 50%;
-  top: max(70%, calc(55% + 6.875rem));
-  transform: translate(-50%, -50%);
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(6rem, 1fr);
-  gap: var(--s2) var(--s1);
-  width: clamp(20rem, 42%, 33.125rem);
-  padding: clamp(var(--s2), 1.8cqw, var(--s4));
-  font-size: var(--small);
-  text-align: left;
-}
-.label strong,
-.label button {
-  grid-column: 1/-1;
-}
-.label strong {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--body);
-}
-.label strong::after {
-  content: '';
-  width: 26%;
-  height: var(--s3);
-  background: repeating-linear-gradient(
-    to right,
-    var(--ink) 0 0.125rem,
-    transparent 0.125rem 0.25rem,
-    var(--ink) 0.25rem 0.3125rem,
-    transparent 0.3125rem 0.4375rem,
-    var(--ink) 0.4375rem 0.6875rem,
-    transparent 0.6875rem 0.75rem,
-    var(--ink) 0.75rem 0.8125rem,
-    transparent 0.8125rem 1rem
-  );
-}
-.label label {
-  font-weight: var(--weight-medium);
-}
-.label input:not([type=checkbox]) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  margin-top: calc(var(--s1) / 2);
-  border-radius: var(--s1);
-  padding: var(--s1);
-  min-height: 2.75rem;
-  color: var(--ink);
-  font: inherit;
-  font-size: max(1rem, var(--small));
-}
-.label input::placeholder {
-  color: var(--muted);
-}
-.label button {
-  padding-inline: var(--s1);
-  justify-content: center;
-}
-@media (max-width: 58.75rem) {
-  .intro:global(.wrap) {
-    padding-top: var(--s3);
-  }
-  .intro:global(.wrap) {
-    position: static;
-    transform: none;
-    width: 94%;
-  }
-  .intro h1 {
-    font-size: 10.6cqw;
-  }
-  .intro p {
-    width: 95%;
-    font-size: max(1rem, var(--small));
-    margin-block: var(--s2);
-  }
-  .stage {
-    width: 115%;
-    left: -7.5%;
-  }
-  .label {
-    top: 77%;
-  }
-  .label {
-    width: min(88vw, 20rem);
-    gap: var(--s1);
-  }
-}
-@media (max-width: 35.625rem) {
-  .hero:global(.section) {
-    padding-bottom: max(var(--s3), calc(14.6875rem - 33vw));
-  }
-  .stage::after {
-    content: '';
-    position: absolute;
-    top: 94%;
-    left: 0;
-    right: 0;
-    height: 9.0625rem;
-    background: var(--box-asset) center bottom / 100% 3500%;
-  }
-  .label {
-    z-index: 2;
-    width: 49vw;
-    left: 49.3%;
-    padding-inline: 0;
-    top: 57%;
-    transform: translateX(-50%);
-    grid-template-columns: 1fr minmax(0, 0.68fr);
-  }
-  .label strong::after {
-    width: 19%;
-    height: 1rem;
-  }
-  .label strong {
-    font-size: var(--small);
-  }
-  .label label {
-    min-width: 0;
-  }
-  .label button {
-    font-size: var(--small);
-    padding: 0.5rem 0.25rem;
-    gap: 0;
-  }
-  .label button svg {
-    display: none;
-  }
-}
-.up {
-  clip-path: polygon(0 0, 14% 0, 14% 38%, 27% 38%, 27% 100%, 0 100%);
-}
-.stage[data-ready='true'] .smile {
-  opacity: 1;
-}
-@media (min-width: 58.8125rem) {
-  .frame {
-    max-width: min(96rem, max(69.375rem, 147svh));
-  }
-  .stage {
-    margin-inline: auto;
-  }
-  .intro p {
-    font-size: min(var(--body), 1.4cqw);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stage img {
-    transition: none;
-  }
-}
-.stage img {
-  mask-image: linear-gradient(transparent, var(--ink) 8%);
-}
-@media (max-width: 35.625rem) {
-  .stage img {
-    mask-image: linear-gradient(transparent, var(--ink) 9%, var(--ink) 78%, transparent 100%);
-  }
-  .stage::after {
-    top: 72%;
-    left: 25.85%;
-    right: 27.35%;
-    height: 15rem;
-    background-size: 330% 41.25rem;
-    mask-image: linear-gradient(transparent, var(--ink) 12%);
-  }
-  .label {
-    width: 49vw;
-    padding-top: var(--s2);
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  }
-  .label strong {
-    font-weight: var(--weight-bold);
-  }
-  .label strong::after {
-    width: 16%;
-  }
-}
-@media (max-width: 22.8125rem) {
-  .label strong::after {
-    display: none;
-  }
-  .label button {
-    line-height: 1.05;
-  }
-}
-@media (min-width: 58.8125rem) {
-  .stage img {
-    mask-image:
-      linear-gradient(transparent, var(--ink) 8%),
-      linear-gradient(to right, transparent, var(--ink) 1.1%, var(--ink) 98.9%, transparent);
-    mask-composite: intersect;
-  }
-}
-.smile {
-  clip-path: inset(0 0 62% 0);
-}
-
-.key {
-  position: absolute;
-}
-.hero[data-scene] {
-  isolation: isolate;
-  position: relative;
-}
-.hero[data-warehouse]::before {
-  content: '';
-  position: absolute;
-  inset: -0.3125rem;
-  background:
-    var(--light) center / cover,
-    var(--warehouse) center / cover;
-  filter: blur(0.125rem);
-  z-index: -1;
-}
-.hero[data-scene] .stage img {
-  filter: url(#studio-key);
-}
-.hero[data-scene='day'] {
-  --warehouse: url(../public/images/day.webp);
-  --light: radial-gradient(ellipse 32% 38% at 50% 25%, var(--paper) 10%, transparent 95%);
-}
-.hero[data-scene='day'] .intro h1 span:first-child {
-  color: var(--stage);
-}
-.hero[data-scene='night'] {
-  --warehouse: url(../public/images/night.webp);
-  --light: radial-gradient(ellipse 33% 44% at 50% 24%, var(--ink), transparent);
-}
-.hero[data-scene='night'] .intro,
-.hero[data-scene='night'] .intro h1 {
-  color: var(--paper);
-}
-.hero[data-scene='night'] .intro h1 span:first-child {
-  color: var(--orange);
-}
-.hero[data-scene='brand'] {
-  --warehouse: url(../public/images/brand.webp);
-  --light: linear-gradient(transparent, transparent);
-}
-@media (max-width: 58.75rem) {
-  .hero[data-scene='day'] {
-    --light: linear-gradient(var(--paper) 5%, color-mix(in srgb, var(--paper) 88%, transparent) 34%, transparent 55%);
-  }
-  .hero[data-scene='night'] {
-    --light: linear-gradient(var(--ink), color-mix(in srgb, var(--ink) 80%, transparent) 35%, transparent 56%);
-  }
-  .hero[data-warehouse]::before {
-    background-size:
-      cover,
-      100% 100%;
-  }
-  .hero[data-scene='brand'] {
-    --light: linear-gradient(var(--stage) 12%, color-mix(in srgb, var(--stage) 94%, transparent) 35%, transparent 58%);
-  }
-}
-
-/* Hide the resting arm behind the gesture, including the space it vacates. */
-.stage[data-ready='true'] .base {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 27% 100%, 27% 38%, 0 38%);
-}
-@media (max-width: 35.625rem) {
-  .hero[data-warehouse]::after {
-    content: '';
-    position: absolute;
-    inset: 56% 0 0;
-    z-index: -1;
-    background: linear-gradient(transparent, var(--ink) 70%);
-  }
-}
-
-.main {
-  position: relative;
-  isolation: isolate;
-}
-.waves {
-  position: absolute;
-  inset: var(--nav-height) 0 0;
-  width: 100%;
-  height: calc(100% - var(--nav-height));
-  pointer-events: none;
-}
-.motion {
-  position: absolute;
-  left: var(--s2);
-  bottom: var(--s2);
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  color: var(--paper);
-}
-.motion svg {
-  width: 1.125rem;
-  fill: currentColor;
-}
-.main .frame::before {
-  content: '';
-  position: absolute;
-  top: -19%;
-  left: 20%;
-  width: 60%;
-  height: 96%;
-  background: radial-gradient(ellipse, var(--stage) 52%, transparent 76%);
-}
-@media (max-width: 58.75rem) {
-  .main .intro:global(.wrap) {
-    position: relative;
-    inset: auto;
-  }
-}
-.main .intro h1,
-.main .intro h1 span {
-  color: var(--paper);
-}
-.main .intro h1 {
-  font-size: 4.4cqw;
-}
-.main .base {
-  mask: url(../public/images/duo-silhouette.svg) center / 100% 100% no-repeat;
-}
-.main .smile {
-  clip-path: none;
-  mask-image: url(../public/images/duo-silhouette.svg), linear-gradient(#000 32%, transparent 40%);
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  mask-composite: intersect;
-}
-.main .up {
-  /* Cover the cutout in the resting pose, then blend over intact fabric. */
-  clip-path: none;
-  mask-image: linear-gradient(to right, #000 27%, transparent 31%),
-    linear-gradient(transparent 31%, #000 38%);
-  mask-composite: intersect;
-  filter: url(#studio-key);
-}
+/* packing.webp, 1536 × 1024. The visible front face runs from (881, 552) to (1472, 964). */
 .contact {
-  position: absolute;
-  top: 76%;
-  left: 49.25%;
-  width: min(39%, 24.375rem);
-  transform: translate(-50%, -50%);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: end;
-  gap: var(--s1);
-  font-size: var(--small);
-  font-weight: var(--weight-semibold);
-  z-index: 1;
-}
-.contact strong {
-  grid-column: 1/-1;
-  text-align: center;
-  font-size: var(--sub);
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-}
-.contact label:nth-of-type(2) {
-  text-transform: lowercase;
-}
-.contact input:not([type=checkbox]) {
-  text-transform: none;
-  display: block;
-  width: 100%;
-  margin-top: 0.25rem;
-  border-radius: var(--s1);
-  padding: var(--s1);
-  min-height: 2.75rem;
-  font-size: 1rem;
-  font-weight: var(--weight-regular);
-}
-.contact input::placeholder {
-  color: color-mix(in srgb, var(--ink) 70%, transparent);
-}
-.contact button {
-  font-size: var(--body);
-}
-.contact small {
-  position: absolute;
-  top: calc(100% + 0.375rem);
-  width: 100%;
-  font-size: 0.875rem;
-}
-@media (max-width: 58.75rem) {
-  .main .intro h1 {
-    font-size: 9.4cqw;
-  }
-  .main .frame::before {
-    width: 127%;
-    left: -13.5%;
-    height: 68%;
-  }
-  .main .stage {
-    margin-top: 0;
-  }
-  .contact {
-    width: 42%;
-    top: 75%;
-    gap: var(--s1);
-  }
-}
-@media (max-width: 46.25rem) {
-  .waves {
-    mask-image: linear-gradient(var(--ink) 57%, transparent 76%);
-  }
-  .main .frame::before {
-    width: 146%;
-    left: -23%;
-    height: 76%;
-  }
-  .main.hero {
-    padding-bottom: 0;
-  }
-  .main .stage {
-    width: 137%;
-    left: -17.5%;
-    /* Keep a fixed form area below the front edge of the lid. */
-    margin-bottom: calc(16.5rem - 41.1vw);
-  }
-  .main .stage::before,
-  .main .stage::after {
-    content: '';
-    position: absolute;
-    left: 49.25%;
-    transform: translateX(-50%);
-    width: 96vw;
-    background: var(--box-asset) center bottom / 330% 56.25rem;
-  }
-  .main .stage::before {
-    top: 47.5%;
-    z-index: 1;
-    height: 7.6%;
-    clip-path: polygon(10% 0, 24% 0, 16.6% 100%, 84% 100%, 81% 48%, 78% 0, 90% 0, 100% 100%, 0 100%);
-    filter: brightness(1.19);
-  }
-  .main .stage::after {
-    top: 55%;
-    height: 16.5625rem;
-    mask-image: none;
-    box-shadow: inset 0 0.125rem 0.1875rem rgb(68 34 12 / 32%);
-  }
-  .contact {
-    top: calc(55% + 0.75rem);
-    width: min(76vw, 24.375rem);
-    transform: translateX(-50%);
-    gap: 0.25rem;
-  }
-  .main .motion {
-    top: calc(var(--nav-height) + 35vw);
-    bottom: auto;
-    left: var(--s1);
-  }
-  .contact strong {
-    font-size: clamp(1rem, 5vw, 1.375rem);
-  }
-  .contact button {
-    margin-top: var(--s1);
-    padding: var(--s1) 0.25rem;
-    min-height: 2.875rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .motion {
-    display: none;
-  }
-}
-
-@media (max-width: 35rem) {
-  .stage {
-    --box-asset: var(--box-small);
-  }
-}
-
-.main .intro .offerCaption {
-  width: 100%;
-  color: var(--paper);
-  font-weight: var(--weight-semibold);
-}
-.contact :global(.direct-contact){color:var(--ink);background:white;border-radius:1rem;padding:clamp(0.625rem,1.3vw,1.25rem);text-align:center;justify-items:center;gap:0.375rem}
-.contact :global(.direct-contact .btn){width:100%;padding-inline:0.375rem;min-height:2.75rem;font-size:clamp(0.9375rem,1.3vw,1.25rem)}
-
-/* Full-bleed photograph from the box journey, with the form over the box. */
-.main:global(.section) {
-  --stage: #071518;
-  padding-top: var(--nav-height);
-  background: #071518;
-}
-.main .frame {
-  display: flex;
-  align-items: center;
-  max-width: none;
-  min-height: max(46.25rem, calc(100svh - var(--nav-height)));
-}
-.main .intro:global(.wrap) {
   position: relative;
-  z-index: 2;
-  inset: auto;
-  transform: none;
-  width: min(45%, 38.75rem);
-  margin: 0 0 0 max(2vw, calc((100vw - 90rem) / 2));
-  padding: var(--s3);
-  text-align: left;
+  left: calc(100% * 881 / 1536);
+  width: calc(100% * 591 / 1536);
+  margin-top: calc(100% * 552 / 1536);
+  --face-ratio: 591 / 412;
 }
-.main .intro h1 {
-  font-size: clamp(2.2rem, 3.4vw, 3.5rem);
+.contact form {
+  width: 100%;
+  aspect-ratio: var(--face-ratio);
 }
-.main .intro p {
-  margin-bottom: var(--s2);
+.contact form:has([role='alert']) {
+  aspect-ratio: auto;
 }
-.main .frame::before,
-.main .stage::before,
-.main .stage::after {
-  content: none;
+.contact > form + [role='status'] {
+  margin-top: var(--s1);
+  padding: var(--s1) var(--space-sm);
+  color: var(--paper);
+  background: var(--night);
+  border-radius: var(--radius-sm);
 }
-.main .stage {
-  position: absolute;
-  top: calc(-1 * var(--nav-height) + 2rem);
-  left: auto;
-  right: 0;
-  width: max(68.75rem, min(74vw, 150svh));
-  height: auto;
-  margin: 0;
-  aspect-ratio: 3 / 2;
-}
-.main .stage .base {
-  object-fit: cover;
-  object-position: center bottom;
-  mask: none;
-  clip-path: none;
-}
-.main .contact {
-  top: 53.5%;
-  left: 77%;
-  width: min(34%, 21.25rem);
-  transform: translateX(-50%);
-}
-.main .waves {
-  z-index: 1;
-  opacity: .06;
-}
-.main .motion {
-  z-index: 3;
-}
-@media (max-width: 46.25rem) {
-  .main .frame {
-    display: block;
-    min-height: 47.5rem;
-  }
-  .main .intro:global(.wrap) {
-    width: 100%;
-    margin: 0;
-    padding: var(--s3) var(--s2) var(--s2);
-    text-shadow: 0 0.0625rem 0.5rem #000;
-  }
-  .main .intro h1 {
-    font-size: clamp(2.2rem, 9vw, 4rem);
-  }
-  .main .stage {
-    inset: calc(-1 * var(--nav-height)) 0 0;
-    width: 100%;
-    height: auto;
-    aspect-ratio: auto;
-  }
-  .main .stage .base {
-    object-position: 70% center;
-  }
-  .main .stage::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: auto;
-    height: auto;
-    transform: none;
-    z-index: 1;
-    background: linear-gradient(#071518 0%, rgb(7 21 24 / 88%) 25%, transparent 52%);
-    clip-path: none;
-    filter: none;
-    pointer-events: none;
-  }
-  .main .contact {
-    top: 76%;
-    left: 57%;
-    width: min(72%, 21.25rem);
-    transform: translate(-50%, -50%);
-  }
-}
-
-/* Portrait: the front of the box spans x 28–72%, y 57–79%. */
 @media (max-width: 64rem) {
-  .main .frame {
+  .frame {
     display: block;
     min-height: 0;
-  }
-  .main .intro:global(.wrap) {
-    width: 100%;
-    margin: 0;
-    padding: 0.875rem 1rem 0;
-    text-shadow: 0 0.0625rem 0.5rem #000;
-  }
-  .main .intro h1 {
-    font-size: clamp(1.625rem, 7vw, 2.25rem);
-  }
-  .main .stage {
-    --portrait-width: clamp(42.5rem, 86vw, 47.5rem);
-    --anchor: 50%;
     position: relative;
-    inset: auto;
+  }
+  .intro:global(.wrap) {
+    position: relative;
+    width: var(--container);
+    margin-inline: auto;
+    padding-top: var(--s1);
+  }
+  .stage {
+    --portrait-width: clamp(43rem, 85vw, 51rem);
+    --anchor: 50%;
+    --crop: 0.05;
     width: 100%;
-    min-height: calc(var(--portrait-width) * .98);
     margin: 0;
-    aspect-ratio: auto;
     overflow: hidden;
   }
-  .main .stage::before,
-  .main .stage::after {
-    content: none;
-  }
-  .main .stage picture {
-    position: absolute;
-    top: calc(var(--portrait-width) * -.05);
+  .base {
+    top: calc(var(--portrait-width) * var(--crop) * -1);
     left: var(--anchor);
     width: var(--portrait-width);
-    height: calc(var(--portrait-width) * 1402 / 1122);
+    max-width: none;
+    aspect-ratio: 1122 / 1402;
     transform: translateX(-50%);
+    mask-image: linear-gradient(transparent 3%, var(--ink) 9%);
   }
-  .main .stage .base {
-    object-fit: fill;
-    mask: none;
+  /* carry.webp, 1122 × 1402. Front face from (319, 805) to (805, 1106). */
+  .contact {
+    --face-ratio: 486 / 301;
+    left: calc(var(--anchor) + var(--portrait-width) * (319 / 1122 - 0.5));
+    width: calc(var(--portrait-width) * 486 / 1122);
+    margin-top: calc(var(--portrait-width) * (805 / 1122 - var(--crop)));
   }
-  .main .contact {
-    position: relative;
-    top: auto;
-    left: var(--anchor);
-    width: min(calc(100% - 1.5rem), calc(var(--portrait-width) * .412));
-    margin: calc(var(--portrait-width) * .803 - 6.2rem) 0 0;
-    transform: translateX(-50%);
+  .contact form {
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
   }
-  .main .contact form {
-    gap: 0.1875rem;
-    padding: 0.1875rem 0.5rem;
+  .contact :global(.form-field) {
+    gap: var(--space-xs);
   }
-  .main .contact form strong {
-    font-size: 1.125rem;
-    line-height: 1.25rem;
+  .contact label {
+    line-height: var(--leading-tight);
   }
-  .main .contact form label:last-of-type {
-    font-size: 0.8125rem;
-    line-height: 0.9375rem;
-  }
-  .main .contact form button {
-    min-height: 2.75rem;
-    height: 2.75rem;
-    padding: 0.25rem 0.5rem;
-  }
-  .main .intro p {
-    margin: 0.5rem 0 0;
+  .contact form button,
+  .contact form input:not([type='checkbox']) {
+    min-height: var(--target);
+    padding: var(--space-xs) var(--s1);
   }
 }
-@media (max-width: 43.6875rem) {
-  .main .intro:global(.wrap) {
-    position: relative;
-    padding-top: 0.375rem;
-  }
-  .main .intro h1 {
-    font-size: clamp(1.5rem, 6.5vw, 2rem);
-    line-height: .96;
-    margin-bottom: 0;
-  }
-  .main .intro p {
-    position: absolute;
-    z-index: 4;
-    top: calc(100% + 25rem);
-    left: 50%;
-    transform: translate(-50%, -100%);
-    width: min(94%, 20.625rem);
-    text-align: center;
-    color: white;
-    text-shadow: 0 0.0625rem 0.3125rem #000;
+@media (width < 43.75rem) {
+  .main {
+    --portrait-width: min(222vw, clamp(43rem, 83svh, 51rem));
   }
   .main .stage {
-    --portrait-width: 41.25rem;
-    min-height: 40.375rem;
+    --portrait-width: inherit;
   }
-  .main .stage .base {
-    mask-image: linear-gradient(transparent 3%, black 9%);
+  .offerCaption {
+    position: absolute;
+    top: calc(100% + var(--portrait-width) * 0.604);
+    left: 50%;
+    transform: translate(-50%, -100%);
+    width: min(100%, 21rem);
+    margin: 0;
+    text-align: center;
   }
 }
-@media (min-width: 43.75rem) and (max-width: 64rem) {
-  .main .frame {
-    background: #071518;
-  }
+@media (43.75rem <= width <= 64rem) {
   .main .intro:global(.wrap) {
     position: absolute;
     top: 48%;
-    left: 3%;
+    left: 4%;
     transform: translateY(-50%);
     width: 43%;
     padding: 0;
   }
-  .main .stage {
+  .stage {
     --anchor: 73%;
   }
-  .main .stage .base {
-    mask-image: linear-gradient(to right, transparent, black 27%);
+  .base {
+    mask-image: linear-gradient(to right, transparent, var(--ink) 27%);
   }
 }

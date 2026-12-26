@@ -1,26 +1,26 @@
 .tree {
-  --pine: #38956d;
-  --gold: #ffd35a;
+  --pine: var(--art-pine);
+  --gold: var(--art-gold);
   flex: 0 0 2.5rem;
   width: 2.5rem;
-  height: 2.75rem;
+  height: var(--target);
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
 }
 .tree svg {
   width: 2rem;
   transform-origin: 50% 90%;
 }
 .tree[aria-pressed='true'] {
-  --pine: #44bd88;
+  --pine: var(--art-pine-lit);
 }
 .tree[aria-pressed='true'] .bulbs {
   filter: drop-shadow(0 0 0.1875rem var(--gold)) brightness(1.2);
 }
 @media (prefers-reduced-motion: no-preference) {
   .tree svg {
-    transition: transform 180ms ease-out;
+    transition: transform var(--motion-fast) var(--ease);
   }
   .tree:is(:hover, :focus-visible) svg {
     transform: rotate(-7deg);
@@ -52,5 +52,108 @@
   }
   75% {
     rotate: 4deg;
+  }
+}
+
+.festoon {
+  --lamp-rose: var(--art-lamp-rose);
+  --lamp-gold: var(--art-lamp-gold);
+  --lamp-mint: var(--art-lamp-mint);
+  --lamp-sky: var(--art-lamp-sky);
+  --lamp-lilac: var(--art-lamp-lilac);
+  --wire: var(--art-wire);
+  position: absolute;
+  inset: auto 3.8% 0;
+  top: calc(100% - 0.125rem);
+  height: clamp(1.375rem, 2.1vw, 2rem);
+  pointer-events: none;
+  display: flex;
+  transform-origin: top;
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform 0.65s 0.22s ease-in-out,
+    opacity 0.18s 0.7s;
+}
+.festoon[data-lit='true'] {
+  transform: scaleY(1);
+  opacity: 1;
+  transition:
+    transform 0.75s 0.12s cubic-bezier(0.27, 0.75, 0.32, 1),
+    opacity 0.16s;
+}
+.wire {
+  flex: 1;
+  position: relative;
+  color: var(--wire);
+}
+.wire svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wire i {
+  position: absolute;
+  transform-origin: 50% 0;
+  width: 0.4375rem;
+  height: 0.75rem;
+  background: var(--cardboard);
+  border-top: 0.25rem solid var(--wire);
+  border-radius: var(--stroke) var(--stroke) 50% 50%;
+  transition:
+    background 0.14s,
+    box-shadow 0.14s;
+  translate: -50% 0;
+}
+[data-lit='true'] .wire i {
+  color: hsl(calc(var(--order) * 137deg) 100% 65%);
+  background: currentColor;
+  box-shadow:
+    0 0.125rem 0.3125rem currentColor,
+    0 0.125rem 0.8125rem 0.1875rem currentColor;
+  transition-delay: calc(0.58s + var(--order) * 0.044s);
+  animation:
+    hang 1.15s 0.16s ease-out,
+    lamp-colors 10s linear calc(var(--order) * -3.8s) infinite;
+}
+@keyframes lamp-colors {
+  0%,
+  100% {
+    color: var(--lamp-rose);
+  }
+  20% {
+    color: var(--lamp-gold);
+  }
+  40% {
+    color: var(--lamp-mint);
+  }
+  60% {
+    color: var(--lamp-sky);
+  }
+  80% {
+    color: var(--lamp-lilac);
+  }
+}
+@keyframes hang {
+  0% {
+    rotate: -16deg;
+  }
+  40% {
+    rotate: 12deg;
+  }
+  70% {
+    rotate: -5deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@media (max-width: 46.25rem) {
+  .wire:nth-child(n + 3) {
+    display: none;
+  }
+  .festoon {
+    inset-inline: 9%;
   }
 }

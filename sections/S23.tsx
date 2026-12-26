@@ -1,32 +1,50 @@
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { LinkButton } from '@/components/ui/Action';
 import { copy } from '@/config/content/S23';
 import { ArrowUpRight, Maximize2 } from 'lucide-react';
+import Image from 'next/image';
 import { publicPath } from '@/lib/paths';
 import { site } from '@/lib/siteInfo';
 import s from './S23.module.css';
 
 export default function S23() {
   return (
-    <section id="s23" className="section" aria-labelledby="stock-heading">
-      <div className={`wrap ${s.grid}`}>
+    <Section id="s23" aria-labelledby="stock-heading">
+      <Container className={s.grid}>
         <div className={s.intro}>
-          <h2 id="stock-heading">{copy.title}</h2>
+          <Heading level={2} id="stock-heading">
+            {copy.title}
+          </Heading>
           <p>{copy.intro}</p>
           <div className={s.links}>
-            <a className="btn" href={site.account}>{copy.login}<ArrowUpRight size={19} aria-hidden /></a>
+            <LinkButton href={site.account}>
+              {copy.login}
+              <ArrowUpRight size="var(--icon-md)" aria-hidden />
+            </LinkButton>
             <a href={copy.source}>{copy.guide}</a>
           </div>
         </div>
         <figure className={s.screen}>
           <figcaption>
             <span>{copy.caption}</span>
-            <a href={copy.homepage}>{copy.product}<ArrowUpRight size={17} aria-hidden /></a>
+            <a href={copy.homepage}>
+              {copy.product}
+              <ArrowUpRight size="var(--icon-sm)" aria-hidden />
+            </a>
           </figcaption>
           <a href={publicPath(copy.image)} target="_blank" rel="noopener" aria-label={copy.zoom}>
-            <img src={publicPath(copy.image)} alt={copy.alt} loading="lazy" width="1164" height="635" />
-            <Maximize2 size={20} aria-hidden />
+            <Image
+              unoptimized
+              src={publicPath(copy.image)}
+              alt={copy.alt}
+              loading="lazy"
+              width="1164"
+              height="635"
+            />
+            <Maximize2 size="var(--icon-md)" aria-hidden />
           </a>
         </figure>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

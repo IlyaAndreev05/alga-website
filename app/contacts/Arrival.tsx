@@ -1,7 +1,11 @@
 'use client';
+import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
+import { MapLinks } from '@/components/MapLinks';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
+import { LinkButton } from '@/components/ui/Action';
 
 import { useState } from 'react';
-import { ArrowUpRight, Car, Mail, Phone, Truck } from 'lucide-react';
+import { Car, Mail, Phone, Truck } from 'lucide-react';
 import { site } from '@/config/site';
 import { arrival as copy, navigation } from '@/config/navigation';
 import styles from './arrival.module.css';
@@ -13,21 +17,25 @@ export default function Arrival() {
   const selected = copy.vehicles[vehicle] ?? copy.vehicles[0];
   return (
     <>
-      <section className="section">
-        <div className={`wrap ${styles.grid}`}>
+      <Section>
+        <Container className={styles.grid}>
           <div className={styles.intro}>
             <div className="kicker">{copy.label}</div>
-            <h1>{copy.title}</h1>
+            <Heading level={1}>{copy.title}</Heading>
             <p>{copy.intro}</p>
             <div className={styles.contacts}>
-              <p><strong>{site.contactTitle}</strong></p>
-              <p className="small">{site.hours} {navigation.cityTime}</p>
-              <a className="btn hot" href={site.phoneHref}>
-                <Phone aria-hidden size={20} />
+              <p>
+                <strong>{site.contactTitle}</strong>
+              </p>
+              <Text tone="small">
+                {site.hours} {navigation.cityTime}
+              </Text>
+              <LinkButton variant="primary" href={site.phoneHref}>
+                <Phone aria-hidden size="var(--icon-md)" />
                 {site.phone}
-              </a>
+              </LinkButton>
               <a className={styles.email} href={`mailto:${site.email}`}>
-                <Mail aria-hidden size={20} />
+                <Mail aria-hidden size="var(--icon-md)" />
                 {site.email}
               </a>
             </div>
@@ -39,33 +47,25 @@ export default function Arrival() {
             <figcaption className={styles.caption}>
               <strong className="kicker">{copy.address}</strong>
               <p>{site.address}</p>
-              <nav className={styles.links} aria-label={copy.maps}>
-                <a className="btn light" href={site.maps} rel="noreferrer">
-                  {copy.yandex} <ArrowUpRight aria-hidden size={18} />
-                </a>
-                <a className="btn light" href={site.twoGis} rel="noreferrer">
-                  {copy.twoGis} <ArrowUpRight aria-hidden size={18} />
-                </a>
-              </nav>
+              <MapLinks />
             </figcaption>
           </figure>
-        </div>
-      </section>
-      <section className={`section ${styles.driver}`}>
-        <div className={`wrap ${styles.grid}`}>
+        </Container>
+      </Section>
+      <Section className={styles.driver}>
+        <Container className={styles.grid}>
           <div className={styles.intro}>
-            <h2>{copy.driver}</h2>
-            <div role="group" aria-label={copy.vehicle} className={styles.options}>
-              {copy.vehicles.map(({ title }, i) => {
-                const Icon = icons[i] ?? Truck;
-                return (
-                  <button type="button" key={title} aria-pressed={i === vehicle} onClick={() => select(i)}>
-                    <Icon size={20} aria-hidden />
-                    {title}
-                  </button>
-                );
-              })}
-            </div>
+            <Heading level={2}>{copy.driver}</Heading>
+            <ChoiceGroup
+              className={styles.options}
+              label={copy.vehicle}
+              options={copy.vehicles.map(({ title }) => title)}
+              value={vehicle}
+              onChange={select}
+              icons={icons.map((Icon) => (
+                <Icon key={Icon.displayName} size="var(--icon-md)" aria-hidden />
+              ))}
+            />
           </div>
           <ol className={styles.steps} aria-live="polite" aria-atomic="true">
             {selected.questions.map((question, i) => (
@@ -75,8 +75,8 @@ export default function Arrival() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+        </Container>
+      </Section>
     </>
   );
 }

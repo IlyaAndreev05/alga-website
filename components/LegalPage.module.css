@@ -5,14 +5,14 @@
 .back {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: var(--target);
   gap: var(--s1);
   font-size: var(--small);
 }
 .page h1 {
   margin-block: var(--s3) var(--s6);
-  font-size: clamp(1.5rem, 5vw, 4.5rem);
-  letter-spacing: -0.035em;
+  font-size: var(--title);
+  letter-spacing: var(--tracking-title);
   font-weight: var(--weight-bold);
 }
 .grid {
@@ -27,7 +27,7 @@
 }
 .grid nav a {
   padding: var(--s2);
-  border-left: 0.1875rem solid transparent;
+  border-left: var(--stroke-strong) solid transparent;
 }
 .grid nav [aria-current] {
   background: var(--paper);
@@ -38,13 +38,13 @@
   display: grid;
   gap: var(--s4);
   max-width: 70ch;
-  line-height: 1.55;
+  line-height: var(--leading-prose);
 }
 .body h2,
 .summary {
   font-size: var(--sub);
-  letter-spacing: -0.025em;
-  line-height: 1.24;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
   font-weight: var(--weight-semibold);
 }
 .summary {
@@ -61,7 +61,7 @@
 .page a:hover {
   text-decoration: underline;
   text-decoration-color: var(--orange);
-  text-underline-offset: 0.25rem;
+  text-underline-offset: var(--space-xs);
 }
 @media (max-width: 50rem) {
   .grid {

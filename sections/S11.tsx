@@ -1,7 +1,8 @@
 'use client';
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/Action';
+import { ContactButton } from '@/components/ContactButton';
 import { copy, issues } from '@/config/content/S11';
-
-import { site } from '@/config/site';
 
 import { useState } from 'react';
 import { Check } from 'lucide-react';
@@ -12,16 +13,19 @@ export default function S11() {
   const tasks = issues.filter((_, index) => selected.includes(index)).map(([, task]) => task);
 
   return (
-    <section id="s11" className="section" aria-labelledby="s11-title">
-      <div className={`wrap ${styles.layout}`}>
+    <Section id="s11" aria-labelledby="s11-title">
+      <Container className={styles.layout}>
         <div>
-          <h2 id="s11-title">{copy.title}</h2>
+          <Heading level={2} id="s11-title">
+            {copy.title}
+          </Heading>
           <p className={styles.intro}>{copy.intro}</p>
           <div className={styles.options} role="group" aria-label={copy.label}>
             {issues.map(([label], index) => (
-              <button
+              <Button
+                variant="plain"
                 key={label}
-                type="button"
+
                 aria-pressed={selected.includes(index)}
                 onClick={() =>
                   setSelected((current) =>
@@ -29,19 +33,19 @@ export default function S11() {
                   )
                 }
               >
-                <Check size={18} strokeWidth={3} aria-hidden />
+                <Check size="var(--icon-sm)" aria-hidden />
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
         <div className={styles.sheet}>
-          <h3>{copy.plan}</h3>
+          <Heading level={3}>{copy.plan}</Heading>
           <div aria-live="polite" aria-atomic="true" className={styles.tasks}>
             {tasks.length ? (
               tasks.map((task) => (
                 <p key={task}>
-                  <Check aria-hidden size={24} strokeWidth={3} />
+                  <Check aria-hidden size="var(--icon-md)" />
                   {task}
                 </p>
               ))
@@ -49,11 +53,9 @@ export default function S11() {
               <p>{copy.label}</p>
             )}
           </div>
-          <a className="btn" href={site.phoneHref}>
-              {copy.action}
-            </a>
+          <ContactButton>{copy.action}</ContactButton>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

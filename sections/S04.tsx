@@ -1,18 +1,19 @@
-'use client';
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { ContactButton } from '@/components/ContactButton';
 import { offer, tag } from '@/config/content/S04';
 
-import { site } from '@/config/site';
-
-import { ArrowUpRight, Scissors } from 'lucide-react';
+import { Scissors } from 'lucide-react';
 import styles from './S04.module.css';
 
 export default function S04() {
   return (
-    <section id="s04" className="section" aria-labelledby="trial-heading">
-      <div className="wrap">
+    <Section id="s04" aria-labelledby="trial-heading">
+      <Container>
         <div className={styles.ticket}>
           <div className={styles.main}>
-            <h2 id="trial-heading">{offer.title}</h2>
+            <Heading level={2} id="trial-heading">
+              {offer.title}
+            </Heading>
             {offer.reason && (
               <p className={styles.reason}>
                 <strong>{offer.why}</strong> {offer.reason}
@@ -20,17 +21,15 @@ export default function S04() {
             )}
           </div>
           <div className={styles.stub}>
-            <Scissors className={styles.cut} size={30} aria-hidden />
+            <Scissors className={styles.cut} size="var(--icon-lg)" aria-hidden />
             <div className={styles.label} aria-hidden>
               <span className={styles.bars} />
               <span className="kicker">{tag}</span>
             </div>
-            <a className="btn" href={site.phoneHref}>
-              {offer.button}
-            </a>
+            <ContactButton>{offer.button}</ContactButton>
           </div>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

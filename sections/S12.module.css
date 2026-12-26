@@ -22,14 +22,14 @@
 .ticket {
   grid-area: 1/2/3/3;
   display: grid;
-  padding: clamp(1.25rem, 3vw, 2.625rem);
+  padding: var(--card-padding);
   background: var(--paper);
   transform: rotate(3deg);
-  border-radius: var(--s2);
-  box-shadow: 0 0.75rem 1.5rem color-mix(in srgb, var(--ink) 15%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
 }
 .ticket p {
-  border-top: 0.125rem dashed var(--line);
+  border-top: var(--stroke-strong) dashed var(--line);
   padding-top: var(--s3);
   font-weight: var(--weight-semibold);
   text-wrap: balance;
@@ -46,8 +46,15 @@
 .barcode {
   height: 1.75rem;
   width: 30%;
-  background: repeating-linear-gradient(90deg, currentColor 0 0.125rem, transparent 0.125rem 0.375rem,
-    currentColor 0.375rem 0.4375rem, transparent 0.4375rem 0.5625rem, currentColor 0.5625rem 0.875rem, transparent 0.875rem 1rem);
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 0.125rem,
+    transparent 0.125rem 0.375rem,
+    currentColor 0.375rem 0.4375rem,
+    transparent 0.4375rem 0.5625rem,
+    currentColor 0.5625rem 0.875rem,
+    transparent 0.875rem 1rem
+  );
 }
 .route {
   display: grid;

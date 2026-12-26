@@ -1,4 +1,6 @@
 'use client';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/Action';
 import { copy } from '@/config/content/S19';
 
 import { InputField } from '@/components/FormField';
@@ -19,22 +21,25 @@ export default function S19() {
   const filled = Math.round((packed / peak) * cells.length);
 
   return (
-    <section className="section ym-hide-content" id="s19">
-      <div className={`wrap ${styles.grid}`}>
+    <Section className="ym-hide-content" id="s19">
+      <Container className={styles.grid}>
         <div className={styles.controls}>
-          <h2>{copy.title}</h2>
+          <Heading level={2}>{copy.title}</Heading>
           <p>{copy.intro}</p>
-          <InputField label={copy.capacity} error={valid ? undefined : copy.error} className="ym-disable-keys"
-              inputMode="numeric"
-              maxLength={5}
-              value={capacity}
-              onChange={(event) => {
-                if (/^\d*$/.test(event.target.value)) {
-                  setCapacity(event.target.value);
-                  setRangeEnd(Math.max(500, peak));
-                }
-              }}
-            />
+          <InputField
+            label={copy.capacity}
+            error={valid ? undefined : copy.error}
+            className="ym-disable-keys"
+            inputMode="numeric"
+            maxLength={5}
+            value={capacity}
+            onChange={(event) => {
+              if (/^\d*$/.test(event.target.value)) {
+                setCapacity(event.target.value);
+                setRangeEnd(Math.max(500, peak));
+              }
+            }}
+          />
           <div>
             <label htmlFor="shift-peak" className={styles.row}>
               {copy.peak}
@@ -50,9 +55,7 @@ export default function S19() {
               className={`ym-disable-keys ${styles.slider}`}
             />
           </div>
-          <button
-            type="button"
-            className="btn"
+          <Button
             aria-describedby="shift-growth"
             onClick={() => {
               const next = Math.ceil(peak * 1.5);
@@ -62,11 +65,11 @@ export default function S19() {
             disabled={peak >= 999999}
           >
             {copy.button}
-            <TrendingUp aria-hidden size={22} />
-          </button>
-          <p className="small" id="shift-growth">
+            <TrendingUp aria-hidden size="var(--icon-md)" />
+          </Button>
+          <Text tone="small" id="shift-growth">
             {copy.scenario}
-          </p>
+          </Text>
         </div>
         <div className={styles.sheet}>
           <div className={styles.chart} aria-hidden>
@@ -87,9 +90,9 @@ export default function S19() {
               <b className="display">{valid ? remaining : '—'}</b>
             </span>
           </output>
-          <p className="small">{copy.note}</p>
+          <Text tone="small">{copy.note}</Text>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

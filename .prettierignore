@@ -1,0 +1,9 @@
+.next
+out
+storybook-static
+reports
+playwright-report
+test-results
+public
+next-env.d.ts
+package-lock.json

@@ -1,5 +1,5 @@
 .footer {
-  --caption: color-mix(in srgb, var(--paper) 76%, var(--ink));
+  --footer-caption: color-mix(in srgb, var(--paper) 76%, var(--ink));
   background: var(--ink);
   color: var(--paper);
   font-size: var(--small);
@@ -20,9 +20,9 @@
   gap: var(--s1);
   min-width: 0;
 }
-.main h3 {
+.main h2 {
   font-size: var(--body);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-tight);
   font-weight: var(--weight-semibold);
   margin-bottom: var(--s1);
 }
@@ -30,12 +30,12 @@
 .main nav a,
 .legal,
 .domains {
-  color: var(--caption);
+  color: var(--footer-caption);
 }
 .main nav a,
 .legal > a,
 .account {
-  padding-block: 0.25rem;
+  padding-block: var(--space-xs);
 }
 .identity :global(.btn) {
   margin-top: var(--s2);
@@ -46,8 +46,8 @@
 .phone {
   font-size: var(--sub);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-title);
   white-space: nowrap;
 }
 .account {
@@ -81,28 +81,28 @@
   gap: var(--s1) var(--s4);
   padding-top: var(--s3);
   margin-top: var(--s4);
-  border-top: 0.0625rem solid color-mix(in srgb, var(--ink) 75%, var(--paper));
+  border-top: var(--stroke) solid color-mix(in srgb, var(--ink) 75%, var(--paper));
 }
-.main a:where(:hover, :focus-visible):not(:global(.btn), :global(.logo)),
+.main a:where(:hover, :focus-visible):not(:global(.btn), [aria-label]),
 .legal > a:where(:hover, :focus-visible) {
   color: var(--paper);
   text-decoration: underline;
-  text-underline-offset: 0.25rem;
+  text-underline-offset: var(--space-xs);
 }
 .top {
   position: fixed;
-  z-index: 15;
+  z-index: var(--layer-floating);
   right: max(var(--s2), env(safe-area-inset-right));
   bottom: calc(var(--s2) + env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
   width: 3rem;
   height: 3rem;
-  border-radius: 50%;
-  border: 0.0625rem solid var(--paper);
+  border-radius: var(--radius-circle);
+  border: var(--stroke) solid var(--paper);
   background: var(--ink);
   color: var(--paper);
-  box-shadow: 0 0.125rem 0.5rem color-mix(in srgb, var(--ink) 20%, transparent);
+  box-shadow: var(--shadow);
 }
 .top:hover {
   background: var(--paper);

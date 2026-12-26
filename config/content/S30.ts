@@ -1,6 +1,5 @@
 export const title = 'Возможно, вы хотели спросить';
 export const ask = 'Задать свой вопрос';
-export const general = 'Вопрос о поставке';
 export const topics = [
   [
     'Можно ли привезти товар прямо от поставщика?',

@@ -1,0 +1,14 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin-top: var(--s1);
+}
+.links a {
+  padding-inline: var(--s2);
+  font-size: var(--small);
+}
+.links a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+}

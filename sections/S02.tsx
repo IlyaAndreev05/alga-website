@@ -1,4 +1,5 @@
-import { tariffs } from '@/config/tariffs';
+import { Accordion, Container, Heading, Section } from '@/components/ui/Primitives';
+import { tariffGroups } from '@/lib/tariffGroups';
 import { title, services, catalogLabel } from '@/config/content/S02';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
@@ -73,9 +74,9 @@ function Rack() {
       <g fill="none" stroke="var(--line)" strokeWidth="4">
         <path d="M198 82 248 185M248 59 198 207M198 143 248 122" />
       </g>
-      {[0, 62].map(y => (
+      {[0, 62].map((y) => (
         <g key={y} transform={`translate(0 ${y})`}>
-          {[0, 1, 2].map(i => (
+          {[0, 1, 2].map((i) => (
             <g key={i} transform={`translate(${55 + 45 * i} ${31 + 17 * i}) scale(.72)`}>
               <Box />
             </g>
@@ -119,16 +120,24 @@ function Film() {
   );
 }
 
-const artwork = {Pallet, Parcel, Rack, Film};
+const artwork = { Pallet, Parcel, Rack, Film };
 
 export default function S02() {
   return (
-    <section id="s02" className={`section ${s.services}`} aria-labelledby="services-title">
-      <div className="wrap">
-        <h2 id="services-title">{title}</h2>
+    <Section id="s02" className={s.services} aria-labelledby="services-title">
+      <Container>
+        <Heading level={2} id="services-title">
+          {title}
+        </Heading>
         <div className={s.options}>
           {services.map(({ href, name, task, art }) => (
-            <Link className={s.option} data-goal="service_select" data-service={href.slice(1)} href={href} key={href}>
+            <Link
+              className={s.option}
+              data-goal="service_select"
+              data-service={href.slice(1)}
+              href={href}
+              key={href}
+            >
               <svg className={s.art} viewBox="0 0 300 230" aria-hidden="true">
                 <ellipse
                   cx="150"
@@ -137,30 +146,28 @@ export default function S02() {
                   ry="15"
                   fill="var(--ink)"
                   opacity=".1"
-                  style={{ filter: 'blur(0.375rem)' }}
+                  filter="blur(var(--space-xs))"
                 />
-                <g className={s.item}>
-                  {artwork[art]()}
-                </g>
+                <g className={s.item}>{artwork[art]()}</g>
               </svg>
               <div className={s.caption}>
-                <h3>
+                <Heading level={3}>
                   {name}
                   <ArrowUpRight aria-hidden="true" size="1em" />
-                </h3>
+                </Heading>
                 <p>{task}</p>
               </div>
             </Link>
           ))}
         </div>
-        <details className={s.directory}>
-          <summary>{catalogLabel}</summary>
-          {Array.from(new Set(tariffs.operations.map(row => row.group))).map(group => {
-            const first = tariffs.operations.find(row => row.group === group)!;
-            return <Link key={group} href={'/prices#group-'+first.id.toLowerCase()}>{group}</Link>;
-          })}
-        </details>
-      </div>
-    </section>
+        <Accordion className={s.directory} title={catalogLabel}>
+          {tariffGroups.map(({ name, anchor }) => (
+            <Link key={anchor} href={'/prices#' + anchor}>
+              {name}
+            </Link>
+          ))}
+        </Accordion>
+      </Container>
+    </Section>
   );
 }

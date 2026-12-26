@@ -24,11 +24,11 @@
 }
 .options ul {
   margin: 0;
-  padding-inline-start: 1.15em;
+  padding-inline-start: var(--s3);
 }
 .options li {
   padding-block: var(--s2);
-  border-bottom: 0.0625rem solid var(--line);
+  border-bottom: var(--stroke) solid var(--line);
 }
 .options li::marker {
   color: var(--orange);

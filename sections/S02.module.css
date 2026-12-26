@@ -44,7 +44,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .item {
-    transition: transform 0.24s ease-out;
+    transition: transform var(--motion-normal) var(--ease);
   }
   .option:is(:focus-visible, :hover) .item {
     transform: translateY(-0.625rem);
@@ -68,7 +68,7 @@
     padding-block: var(--s3);
   }
   .option + .option {
-    border-top: 0.0625rem solid var(--line);
+    border-top: var(--stroke) solid var(--line);
   }
   .art {
     width: 36%;
@@ -94,4 +94,18 @@
   }
 }
 
-.directory{margin-top:1.5rem;padding:1.25rem 0;border-top:0.0625rem solid var(--line)}.directory summary{cursor:pointer;font-weight:var(--weight-semibold)}.directory a{display:inline-block;margin:1rem 1.5rem 0 0;text-decoration:underline;text-underline-offset:0.25rem}
+.directory {
+  margin-top: var(--s3);
+  padding: var(--s3) 0;
+  border-top: var(--stroke) solid var(--line);
+}
+.directory summary {
+  cursor: pointer;
+  font-weight: var(--weight-semibold);
+}
+.directory a {
+  display: inline-block;
+  margin: var(--s2) var(--s3) 0 0;
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+}

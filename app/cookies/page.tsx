@@ -11,5 +11,10 @@ export const metadata = {
 };
 
 export default function Cookies() {
-  return <LegalPage path="/cookies" page={{ ...page, sources: [...page.sources, { href: `mailto:${site.email}`, text: site.email }] }} />;
+  return (
+    <LegalPage
+      path="/cookies"
+      page={{ ...page, sources: [...page.sources, { href: `mailto:${site.email}`, text: site.email }] }}
+    />
+  );
 }

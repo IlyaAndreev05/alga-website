@@ -1,16 +1,14 @@
-'use client';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
+import { ContactButton } from '@/components/ContactButton';
 import { words } from '@/config/content/S20';
 
-import { site } from '@/config/site';
-
-import { ArrowUpRight } from 'lucide-react';
 import s from './S20.module.css';
 
 const format = new Intl.NumberFormat('ru-RU');
 const monthlyVolumes = [1000, 5000, 10000];
 const savingPerItem = 2;
 
-function Container() {
+function Cargo() {
   return (
     <svg className={s.cargo} viewBox="0 0 510 176" aria-hidden="true">
       <path d="M5 118 396 85 505 127 111 175Z" fill="currentColor" opacity=".18" />
@@ -19,7 +17,13 @@ function Container() {
       <g transform="translate(107,69) skewY(-5.55)">
         <rect width="390" height="92" fill="var(--ink)" />
         {Array.from({ length: 31 }, (_, i) => (
-          <path key={i} d={`M${9 + i * 12.3} 5v81`} stroke="var(--muted)" strokeWidth="5" opacity=".52" />
+          <path
+            key={i}
+            d={`M${9 + i * 12.3} 5v81`}
+            stroke="var(--muted)"
+            strokeWidth="5"
+            opacity=".52"
+          />
         ))}
         <text x="21" y="71" fontSize="var(--title)" fontWeight="700" fill="var(--milk)">
           {words.brand}
@@ -35,34 +39,36 @@ function Container() {
 
 export default function S20() {
   return (
-    <section id="s20" className={`section ${s.band}`}>
-      <div className={`wrap ${s.grid}`}>
+    <Section id="s20" className={s.band}>
+      <Container className={s.grid}>
         <div>
-          <h2>{words.title}</h2>
+          <Heading level={2}>{words.title}</Heading>
           <p className={s.copy}>{words.copy}</p>
-          <Container />
+          <Cargo />
         </div>
         <div className={s.sheet}>
-          <h3>{words.sample} {savingPerItem} {words.perItem}</h3>
+          <Heading level={3}>
+            {words.sample} {savingPerItem} {words.perItem}
+          </Heading>
           <div className={s.labels}>
             <span>{words.volume}</span>
             <span>{words.savings}</span>
           </div>
           <ul className={s.bars}>
-            {monthlyVolumes.map(volume => (
+            {monthlyVolumes.map((volume) => (
               <li key={volume}>
                 <span>{format.format(volume)}</span>
-                <strong>{format.format(volume * savingPerItem)} {words.currency}</strong>
-                <i aria-hidden style={{ width: `${100 * volume / Math.max(...monthlyVolumes)}%` }} />
+                <strong>
+                  {format.format(volume * savingPerItem)} {words.currency}
+                </strong>
+                <i aria-hidden style={{ width: `${(100 * volume) / Math.max(...monthlyVolumes)}%` }} />
               </li>
             ))}
           </ul>
-          <p className="small">{words.note}</p>
-          <a className="btn" href={site.phoneHref}>
-              {words.button}
-            </a>
+          <Text tone="small">{words.note}</Text>
+          <ContactButton>{words.button}</ContactButton>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

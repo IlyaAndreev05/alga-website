@@ -23,7 +23,11 @@ for (const [route, target] of Object.entries({
   writeFileSync(
     dir + '/index.html',
     '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex">' +
-      '<title>АЛГА</title><meta http-equiv="refresh" content="0;url=' + target + '">' +
-      '<a href="' + target + '">Перейти</a></html>',
+      '<title>АЛГА</title><meta http-equiv="refresh" content="0;url=' +
+      target +
+      '">' +
+      '<a href="' +
+      target +
+      '">Перейти</a></html>',
   );
 }

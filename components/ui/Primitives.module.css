@@ -1,0 +1,50 @@
+.stack,
+.grid,
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s3);
+}
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  padding: var(--card-padding);
+  border-radius: var(--radius);
+}
+.divider {
+  margin: 0;
+  border: none;
+  border-block-start: var(--stroke) solid var(--line);
+}
+.muted {
+  color: var(--muted);
+}
+.badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: var(--space-xs) var(--s1);
+  border-radius: var(--radius-pill);
+  background: var(--orange);
+  color: var(--ink);
+  font-size: var(--small);
+  font-weight: var(--weight-medium);
+}
+.alert {
+  border-inline-start: var(--stroke-strong) solid currentColor;
+  background: var(--page);
+  color: var(--ink);
+  padding: var(--s2);
+}
+.alert[data-tone='error'] {
+  color: var(--error);
+}
+.alert[data-tone='success'] {
+  color: var(--success);
+  background: var(--paper);
+}

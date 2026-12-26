@@ -39,8 +39,8 @@
   border: var(--s1) solid var(--cardboard);
   padding: 3%;
   transform: rotate(-5deg);
-  box-shadow: 0 var(--s2) var(--s4) color-mix(in srgb, var(--ink) 18%, transparent);
-  transition: transform 0.35s;
+  box-shadow: var(--shadow);
+  transition: transform var(--motion-slow) var(--ease);
   overflow: hidden;
 }
 .box[data-open='true'] {
@@ -58,7 +58,7 @@
   transform: scale(1.25);
 }
 .missing {
-  border: 0.0625rem dashed var(--milk);
+  border: var(--stroke) dashed var(--milk);
 }
 .lid {
   position: absolute;
@@ -67,7 +67,7 @@
   place-items: center;
   background:
     linear-gradient(90deg, transparent 42%, var(--orange) 42% 58%, transparent 58%), var(--cardboard);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-slow) var(--ease);
 }
 .lid::before {
   content: '';

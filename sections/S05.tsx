@@ -1,33 +1,31 @@
-'use client';
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { ContactButton } from '@/components/ContactButton';
 import { words, tasks } from '@/config/content/S05';
-
-import { site } from '@/config/site';
 
 import styles from './S05.module.css';
 
 export default function S05() {
-
   return (
-    <section id="s05" className={`section ${styles.dark}`} aria-labelledby="s05-title">
-      <div className={`wrap ${styles.layout}`}>
+    <Section id="s05" className={styles.dark} aria-labelledby="s05-title">
+      <Container className={styles.layout}>
         <div className={styles.story}>
-          <h2 id="s05-title">
+          <Heading level={2} id="s05-title">
             {words.lead} <span>{words.question}</span>
-          </h2>
+          </Heading>
           <p>{words.body}</p>
         </div>
         <div className={styles.options}>
-          <h3 id="s05-tasks">{words.title}</h3>
+          <Heading level={3} id="s05-tasks">
+            {words.title}
+          </Heading>
           <ul aria-labelledby="s05-tasks">
             {tasks.map((task) => (
               <li key={task}>{task}</li>
             ))}
           </ul>
-          <a className="btn hot" href={site.phoneHref}>
-              {words.discuss}
-            </a>
+          <ContactButton variant="primary">{words.discuss}</ContactButton>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

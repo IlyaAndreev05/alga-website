@@ -1,3 +1,4 @@
+import bundleAnalyzer from '@next/bundle-analyzer';
 import type { NextConfig } from 'next';
 const redirects = [
   ['/articles', '/blog/'],
@@ -11,11 +12,13 @@ const config: NextConfig = {
   ...(exporting ? { output: 'export', images: { unoptimized: true } } : {}),
   devIndicators: false,
   trailingSlash: true,
-  redirects: exporting ? undefined : async () =>
-    redirects.map(([source, destination]) => ({
-      source: source + '/',
-      destination,
-      permanent: false,
-    })),
+  redirects: exporting
+    ? undefined
+    : async () =>
+        redirects.map(([source, destination]) => ({
+          source: source + '/',
+          destination,
+          permanent: false,
+        })),
 };
-export default config;
+export default bundleAnalyzer({ enabled: process.env.ANALYZE === 'true', openAnalyzer: false })(config);

@@ -28,10 +28,10 @@
 }
 .shirt,
 .parcel {
-  transition: transform 0.45s ease-in-out;
+  transition: transform var(--motion-slow) var(--ease);
 }
 .label {
-  transition: opacity 0.25s ease;
+  transition: opacity var(--motion-normal) var(--ease);
 }
 .steps {
   display: grid;
@@ -41,7 +41,7 @@
 }
 .steps button {
   min-height: 3rem;
-  border-bottom: 0.1875rem solid var(--line);
+  border-bottom: var(--stroke-strong) solid var(--line);
   font-weight: var(--weight-semibold);
 }
 .steps button:hover {

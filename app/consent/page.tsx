@@ -11,5 +11,10 @@ export const metadata = {
 };
 
 export default function Consent() {
-  return <LegalPage path="/consent" page={{ ...page, sources: [...page.sources, { href: `mailto:${site.email}`, text: site.email }] }} />;
+  return (
+    <LegalPage
+      path="/consent"
+      page={{ ...page, sources: [...page.sources, { href: `mailto:${site.email}`, text: site.email }] }}
+    />
+  );
 }

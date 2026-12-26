@@ -42,10 +42,10 @@
 }
 @keyframes roll {
   from {
-    transform: translateX(-104px);
+    transform: translateX(-6.5rem);
   }
   to {
-    transform: translateX(55px);
+    transform: translateX(3.4375rem);
   }
 }
 .zones {
@@ -57,7 +57,7 @@
   font-weight: var(--weight-semibold);
   min-height: 3rem;
   flex: 1;
-  border-bottom: 0.1875rem solid var(--line);
+  border-bottom: var(--stroke-strong) solid var(--line);
 }
 .zones button:hover,
 .zones button[aria-pressed='true'] {

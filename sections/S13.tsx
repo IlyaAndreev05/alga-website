@@ -1,4 +1,6 @@
 'use client';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/Action';
 import { topic, title, example, label, steps } from '@/config/content/S13';
 
 import { useState } from 'react';
@@ -12,11 +14,13 @@ export default function S13() {
   const current = steps[step];
   const last = step === steps.length - 1;
   return (
-    <section className="section" id="s13" aria-labelledby="s13-heading">
-      <div className={`wrap ${styles.layout}`}>
+    <Section id="s13" aria-labelledby="s13-heading">
+      <Container className={styles.layout}>
         <div className={styles.heading}>
-          <p className="kicker">{topic}</p>
-          <h2 id="s13-heading">{title}</h2>
+          <Text tone="kicker">{topic}</Text>
+          <Heading level={2} id="s13-heading">
+            {title}
+          </Heading>
         </div>
         <figure className={styles.stage}>
           <figcaption className="kicker">{example}</figcaption>
@@ -38,15 +42,19 @@ export default function S13() {
         </figure>
         <div className={styles.controls}>
           <div aria-live="polite" aria-atomic="true">
-            <h3>{current.count}</h3>
+            <Heading level={3}>{current.count}</Heading>
             <p>{current.copy}</p>
           </div>
-          <button type="button" className="btn" onClick={() => setStep(last ? 0 : step + 1)}>
+          <Button onClick={() => setStep(last ? 0 : step + 1)}>
             {current.button}
-            {last ? <RotateCcw size={19} aria-hidden /> : <ArrowRight size={19} aria-hidden />}
-          </button>
+            {last ? (
+              <RotateCcw size="var(--icon-md)" aria-hidden />
+            ) : (
+              <ArrowRight size="var(--icon-md)" aria-hidden />
+            )}
+          </Button>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

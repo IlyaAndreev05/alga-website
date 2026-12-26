@@ -1,4 +1,6 @@
 'use client';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
+import { Button, IconButton } from '@/components/ui/Action';
 import { t, routes } from '@/config/content/S17';
 import { InputControl } from '@/components/FormField';
 
@@ -22,44 +24,40 @@ export default function S17() {
     if (/^\d{0,5}$/.test(value)) setCounts((old) => old.map((n, k) => (i === k ? value : n)));
   }
   return (
-    <section id="s17" className="section ym-hide-content">
-      <div className={`wrap ${s.grid}`}>
+    <Section id="s17" className="ym-hide-content">
+      <Container className={s.grid}>
         <div className={s.intro}>
-          <h2>{t.title}</h2>
+          <Heading level={2}>{t.title}</Heading>
           <p>{t.copy}</p>
-          <button
-            className="btn"
-            aria-controls="s17-controls"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
+          <Button aria-controls="s17-controls" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? t.hide : t.button}
-          </button>
+          </Button>
           <div hidden={!open} id="s17-controls" className={s.controls}>
             {[t.total, ...routes.map((r) => r.name)].map((name, i) => (
               <div className={s.row} key={name}>
                 <label htmlFor={`box-${i}`}>{name}</label>
-                <button
+                <IconButton
                   aria-label={`${t.remove} · ${name}`}
                   disabled={!Number(counts[i])}
                   onClick={() => update(i, String(Number(counts[i]) - 1))}
                 >
-                  <Minus size={18} />
-                </button>
-                <InputControl className="ym-disable-keys"
+                  <Minus size="var(--icon-sm)" />
+                </IconButton>
+                <InputControl
+                  className="ym-disable-keys"
                   id={`box-${i}`}
                   inputMode="numeric"
                   value={counts[i]}
                   onChange={(e) => update(i, e.target.value)}
                   onBlur={() => update(i, String(Number(counts[i])))}
                 />
-                <button
+                <IconButton
                   aria-label={`${t.add} · ${name}`}
                   disabled={Number(counts[i]) === 99999}
                   onClick={() => update(i, String(Number(counts[i]) + 1))}
                 >
-                  <Plus size={18} />
-                </button>
+                  <Plus size="var(--icon-sm)" />
+                </IconButton>
               </div>
             ))}
           </div>
@@ -110,10 +108,10 @@ export default function S17() {
           <ShipmentLift allocation={assigned ? allocation.join(',') : ''} />
           <figcaption>
             <strong aria-live="polite">{status}</strong>
-            <p className="small">{t.note}</p>
+            <Text tone="small">{t.note}</Text>
           </figcaption>
         </figure>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

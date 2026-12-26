@@ -26,7 +26,7 @@
 .pallet::before {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: var(--layer-below);
   inset: 0 2%;
   --beam: linear-gradient(
     90deg,
@@ -48,8 +48,8 @@
   isolation: isolate;
   overflow: clip;
   background: var(--face);
-  border: 0.0625rem solid var(--edge);
-  border-radius: 0.25rem;
+  border: var(--stroke) solid var(--edge);
+  border-radius: var(--radius-xs);
   box-shadow:
     inset 0 0.125rem color-mix(in srgb, var(--milk) 60%, transparent),
     inset 0 -0.125rem color-mix(in srgb, var(--edge) 25%, transparent),
@@ -67,7 +67,7 @@
   width: 100%;
   height: 18.75rem;
   mask-image: linear-gradient(var(--ink) 35%, transparent);
-  z-index: -1;
+  z-index: var(--layer-below);
   color: var(--timber);
   pointer-events: none;
 }
@@ -83,9 +83,9 @@
   gap: var(--s2);
   font-size: var(--sub);
   font-weight: var(--weight-semibold);
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  outline-offset: -0.25rem;
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-tight);
+  outline-offset: calc(-1 * var(--space-xs));
 }
 
 .board button::before,
@@ -118,11 +118,11 @@
   flex: none;
   width: clamp(2rem, 3vw, 2.75rem);
   height: auto;
-  padding: 0.25rem;
+  padding: var(--space-xs);
   transition:
     transform var(--travel),
-    background 0.2s;
-  border-radius: 50%;
+    background var(--motion-fast) var(--ease);
+  border-radius: var(--radius-circle);
 }
 
 @media (hover: hover) {
@@ -145,7 +145,7 @@
   grid-template-rows: 0fr;
   transition:
     grid-template-rows var(--travel),
-    opacity 160ms;
+    opacity var(--motion-fast) var(--ease);
   opacity: 0;
 }
 

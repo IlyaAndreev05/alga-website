@@ -1,0 +1,18 @@
+.details {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-sm);
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-medium);
+}
+.details a:not(:global(.btn)) {
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+}
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-md);
+  padding: var(--s3);
+  width: fit-content;
+}

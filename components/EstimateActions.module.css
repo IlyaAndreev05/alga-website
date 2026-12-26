@@ -1,0 +1,23 @@
+.save {
+  display: grid;
+  gap: var(--s1);
+  font-size: var(--small);
+}
+.save strong {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
+  gap: var(--s1);
+}
+.actions :global(.btn) {
+  min-height: var(--target);
+  padding-inline: var(--s1);
+  --hover-bg: var(--accent-soft);
+}
+.save [role='status']:empty {
+  display: none;
+}

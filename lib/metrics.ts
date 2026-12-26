@@ -7,24 +7,73 @@ export type GoalId = (typeof eventIds)[number];
 export type AnalyticsState = 'disabled' | 'undecided' | 'allowed' | 'denied' | 'blocked';
 type Choice = { allowed: boolean; at: number; counter: number; version: string };
 type Listener = (state: AnalyticsState) => void;
-type Tag = ((counter: number, method: string, ...args: unknown[]) => void) & { a?: IArguments[]; l?: number };
+type Tag = ((counter: number, method: string, ...args: unknown[]) => void) & {
+  a?: unknown[][];
+  l?: number;
+};
 type Host = Window & { ym?: Tag };
 
 const routes = {
-  '/blog/packing': 'blog_packing', '/blog/wb':'blog_wb', '/blog/ozon':'blog_ozon', '/blog/alga':'blog_alga',
-  '/': 'home', '/calculator': 'calculator', '/services': 'services', '/fbo': 'fbo', '/fbs': 'fbs',
-  '/services/fbo': 'fbo', '/services/fbs': 'fbs', '/contacts': 'contacts', '/warehouse-costs': 'warehouse', '/storage':'storage', '/prices':'prices', '/packing':'packing', '/blog':'blog', '/documents':'documents',
-  '/cases': 'cases', '/about': 'about', '/faq': 'faq', '/privacy': 'privacy', '/cookies': 'cookies', '/consent': 'consent',
+  '/blog/packing': 'blog_packing',
+  '/blog/wb': 'blog_wb',
+  '/blog/ozon': 'blog_ozon',
+  '/blog/alga': 'blog_alga',
+  '/': 'home',
+  '/calculator': 'calculator',
+  '/services': 'services',
+  '/fbo': 'fbo',
+  '/fbs': 'fbs',
+  '/services/fbo': 'fbo',
+  '/services/fbs': 'fbs',
+  '/contacts': 'contacts',
+  '/warehouse-costs': 'warehouse',
+  '/storage': 'storage',
+  '/prices': 'prices',
+  '/packing': 'packing',
+  '/blog': 'blog',
+  '/documents': 'documents',
+  '/cases': 'cases',
+  '/about': 'about',
+  '/faq': 'faq',
+  '/privacy': 'privacy',
+  '/cookies': 'cookies',
+  '/consent': 'consent',
 } as const;
 const dictionary = {
   page_id: Object.values(routes),
-  section_id: site.order.map(id => id.toLowerCase()),
+  section_id: site.order.map((id) => id.toLowerCase()),
   service: ['fbo', 'fbs', 'storage', 'packing', 'delivery', 'fulfillment', 'labeling', 'returns'],
   scheme: ['fbo', 'fbs'],
-  cta_id: ['calculator', 'contacts', 'services', 'account', 'phone', 'email', 'messenger', 'route', 'estimate'],
-  placement: ['header', 'hero', 'menu', 'mobile', 'footer', 'contacts', 'calculator', 'services', 'warehouse', 'cases', 'faq'],
+  cta_id: [
+    'calculator',
+    'contacts',
+    'services',
+    'account',
+    'phone',
+    'email',
+    'messenger',
+    'route',
+    'estimate',
+  ],
+  placement: [
+    'header',
+    'hero',
+    'menu',
+    'mobile',
+    'footer',
+    'contacts',
+    'calculator',
+    'services',
+    'warehouse',
+    'cases',
+    'faq',
+  ],
   step_id: ['scheme', 'parameters', 'services', 'result'],
-  form_id: [], combination_id: [], experiment_id: [], variant_id: [], error_code: [],
+  form_id: [],
+  combination_id: [],
+  experiment_id: [],
+  variant_id: [],
+  error_code: [],
 } as const;
 export type GoalParams = Partial<{ [K in keyof typeof dictionary]: (typeof dictionary)[K][number] }>;
 const validGoals = new Set<string>(eventIds);
@@ -47,7 +96,7 @@ let bound = false;
 
 function route(path: string): keyof typeof routes | null {
   const clean = path.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
-  return Object.prototype.hasOwnProperty.call(routes, clean) ? clean as keyof typeof routes : null;
+  return Object.prototype.hasOwnProperty.call(routes, clean) ? (clean as keyof typeof routes) : null;
 }
 
 function read(): Choice | null {
@@ -56,12 +105,27 @@ function read(): Choice | null {
     const raw = window.localStorage.getItem(key);
     if (!raw) return null;
     let item: Partial<Choice> | null;
-    try { item = JSON.parse(raw) as Partial<Choice> | null; } catch { item = null; }
+    try {
+      item = JSON.parse(raw) as Partial<Choice> | null;
+    } catch {
+      item = null;
+    }
     const now = Date.now();
-    if (item && item.counter === analytics.id && item.version === analytics.version && typeof item.allowed === 'boolean' &&
-      typeof item.at === 'number' && Number.isSafeInteger(item.at) && item.at <= now && now - item.at < lifetime) return item as Choice;
+    if (
+      item &&
+      item.counter === analytics.id &&
+      item.version === analytics.version &&
+      typeof item.allowed === 'boolean' &&
+      typeof item.at === 'number' &&
+      Number.isSafeInteger(item.at) &&
+      item.at <= now &&
+      now - item.at < lifetime
+    )
+      return item as Choice;
     window.localStorage.removeItem(key);
-  } catch { failedStorage = true; }
+  } catch {
+    failedStorage = true;
+  }
   return null;
 }
 
@@ -73,7 +137,9 @@ function clearIdentifiers() {
         const item = storage.key(index);
         if (item && /^_?ym(?:_|:)/i.test(item)) storage.removeItem(item);
       }
-    } catch { /* Browser settings can prevent access to individual stores. */ }
+    } catch {
+      /* Browser settings can prevent access to individual stores. */
+    }
   }
   try {
     const host = location.hostname.split('.');
@@ -90,18 +156,22 @@ function clearIdentifiers() {
     for (const entry of document.cookie.split(';')) {
       const name = entry.trim().split('=', 1)[0];
       if (!/^_ym_[a-z\d_-]+$/i.test(name)) continue;
-      for (const domain of domains) for (const value of paths) {
-        document.cookie = `${name}=; Max-Age=0; Path=${value}${domain}`;
-      }
+      for (const domain of domains)
+        for (const value of paths) {
+          document.cookie = `${name}=; Max-Age=0; Path=${value}${domain}`;
+        }
     }
-  } catch { /* Third-party and HttpOnly cookies are not accessible to this page. */ }
+  } catch {
+    /* Third-party and HttpOnly cookies are not accessible to this page. */
+  }
 }
 
 let endSections: (() => void) | undefined;
 function watchSections() {
   endSections?.();
-  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'))
-    .filter(node => dictionary.section_id.includes(node.id));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]')).filter(
+    (node) => dictionary.section_id.includes(node.id),
+  );
   if (!sections.length) return;
   const pending = new Map<HTMLElement, number>();
   const seen = new Set<HTMLElement>();
@@ -109,7 +179,11 @@ function watchSections() {
   function visible(node: HTMLElement) {
     if (document.hidden || !node.isConnected) return false;
     const r = node.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && Math.min(r.bottom, innerHeight) - Math.max(0, r.top) >= Math.min(innerHeight, r.height) / 2;
+    return (
+      r.width > 0 &&
+      r.height > 0 &&
+      Math.min(r.bottom, innerHeight) - Math.max(0, r.top) >= Math.min(innerHeight, r.height) / 2
+    );
   }
   function inspect() {
     frame = 0;
@@ -119,23 +193,28 @@ function watchSections() {
         window.clearTimeout(pending.get(node));
         pending.delete(node);
       } else if (!pending.has(node)) {
-        pending.set(node, window.setTimeout(() => {
-          pending.delete(node);
-          if (!visible(node)) return;
-          seen.add(node);
-          trackGoal('section_view', {section_id: node.id});
-        }, 1000));
+        pending.set(
+          node,
+          window.setTimeout(() => {
+            pending.delete(node);
+            if (!visible(node)) return;
+            seen.add(node);
+            trackGoal('section_view', { section_id: node.id });
+          }, 1000),
+        );
       }
     }
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(inspect); }
-  window.addEventListener('scroll', schedule, {passive: true});
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(inspect);
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
   document.addEventListener('visibilitychange', inspect);
   schedule();
   endSections = () => {
     window.cancelAnimationFrame(frame);
-    pending.forEach(timer => window.clearTimeout(timer));
+    pending.forEach((timer) => window.clearTimeout(timer));
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', schedule);
     document.removeEventListener('visibilitychange', inspect);
@@ -158,7 +237,11 @@ function stop(clear: boolean) {
   }
   if (bootstrap?.a) bootstrap.a.length = 0;
   if (active) {
-    try { host.ym?.(analytics.id, 'destruct'); } catch { /* Do not interrupt withdrawal. */ }
+    try {
+      host.ym?.(analytics.id, 'destruct');
+    } catch {
+      /* Do not interrupt withdrawal. */
+    }
   }
   if (host.ym === bootstrap) delete host.ym;
   bootstrap = undefined;
@@ -183,10 +266,16 @@ function hit() {
   if (!tag) return;
   const page = current;
   try {
-    tag(analytics.id, 'hit', publicPath(page), { referer: '', title: '', params: { page_id: routes[page] } });
+    tag(analytics.id, 'hit', publicPath(page), {
+      referer: '',
+      title: '',
+      params: { page_id: routes[page] },
+    });
     previous = page;
     watchSections();
-  } catch { /* A blocked tag must never break navigation. */ }
+  } catch {
+    /* A blocked tag must never break navigation. */
+  }
 }
 
 function start() {
@@ -198,7 +287,9 @@ function start() {
   policy.content = 'no-referrer';
   document.head.appendChild(policy);
   if (!host.ym) {
-    const queue: Tag = function () { queue.a?.push(arguments); };
+    const queue: Tag = (...args) => {
+      queue.a?.push(args);
+    };
     queue.a = [];
     queue.l = Date.now();
     bootstrap = queue;
@@ -209,18 +300,29 @@ function start() {
   tag.referrerPolicy = 'no-referrer';
   tag.async = true;
   tag.src = `https://mc.yandex.ru/metrika/tag.js?id=${analytics.id}`;
-  tag.onerror = () => { if (token === generation) stop(false); };
+  tag.onerror = () => {
+    if (token === generation) stop(false);
+  };
   tag.onload = () => {
     if (token !== generation || started || !permitted() || !host.ym || host.ym === bootstrap) return;
     try {
       host.ym(analytics.id, 'init', {
-        defer: true, ssr: true, sendTitle: false, webvisor: analytics.webvisor,
-        clickmap: false, trackLinks: false, accurateTrackBounce: false, trackHash: false,
-        url: publicPath(current || '/'), referrer: '',
+        defer: true,
+        ssr: true,
+        sendTitle: false,
+        webvisor: analytics.webvisor,
+        clickmap: false,
+        trackLinks: false,
+        accurateTrackBounce: false,
+        trackHash: false,
+        url: publicPath(current || '/'),
+        referrer: '',
       });
       started = true;
       hit();
-    } catch { stop(false); }
+    } catch {
+      stop(false);
+    }
   };
   document.head.appendChild(tag);
 }
@@ -234,11 +336,20 @@ export function recordPage(path: string) {
     return;
   }
   if (state !== 'allowed') return;
-  if (started) hit(); else start();
+  if (started) hit();
+  else start();
 }
 
 export function trackGoal(id: GoalId, params: GoalParams = {}) {
-  if (!configured || typeof window === 'undefined' || !started || !current || !validGoals.has(id) || !permitted()) return;
+  if (
+    !configured ||
+    typeof window === 'undefined' ||
+    !started ||
+    !current ||
+    !validGoals.has(id) ||
+    !permitted()
+  )
+    return;
   const clean: Record<string, string> = { page_id: routes[current] };
   for (const field of Object.keys(dictionary) as (keyof GoalParams)[]) {
     if (field === 'page_id') continue;
@@ -246,12 +357,27 @@ export function trackGoal(id: GoalId, params: GoalParams = {}) {
     const allowed: readonly string[] = dictionary[field];
     if (typeof value === 'string' && allowed.includes(value)) clean[field] = value;
   }
-  try { (window as Host).ym?.(analytics.id, 'reachGoal', id, clean); } catch { /* Optional analytics. */ }
+  try {
+    (window as Host).ym?.(analytics.id, 'reachGoal', id, clean);
+  } catch {
+    /* Optional analytics. */
+  }
 }
 
-const delegated = new Set<GoalId>(['faq_open', 'cta_click', 'service_select', 'estimate_download', 'phone_click', 'email_click', 'messenger_click', 'route_click', 'case_view']);
+const delegated = new Set<GoalId>([
+  'faq_open',
+  'cta_click',
+  'service_select',
+  'estimate_download',
+  'phone_click',
+  'email_click',
+  'messenger_click',
+  'route_click',
+  'case_view',
+]);
 function click(event: MouseEvent) {
-  if (!started || !event.isTrusted || event.defaultPrevented || !(event.target instanceof Element)) return;
+  if (!started || !event.isTrusted || event.defaultPrevented || !(event.target instanceof Element))
+    return;
   if (event.target.closest('[data-analytics-ignore]')) return;
   const control = event.target.closest<HTMLElement>('a[href], button, [role="button"]');
   if (!control || control.matches(':disabled, [aria-disabled="true"]')) return;
@@ -259,18 +385,47 @@ function click(event: MouseEvent) {
   if (control instanceof HTMLAnchorElement) {
     if (control.protocol === 'tel:') goal = 'phone_click';
     else if (control.protocol === 'mailto:') goal = 'email_click';
-    else if (['t.me', 'wa.me', 'api.whatsapp.com', 'max.ru'].includes(control.hostname)) goal = 'messenger_click';
-    else if (['go.2gis.com', '2gis.ru', 'yandex.ru', 'yandex.com', 'maps.app.goo.gl'].includes(control.hostname) &&
-      (control.hostname === 'go.2gis.com' || control.hostname === '2gis.ru' || control.hostname === 'maps.app.goo.gl' || control.pathname.startsWith('/maps'))) goal = 'route_click';
+    else if (['t.me', 'wa.me', 'api.whatsapp.com', 'max.ru'].includes(control.hostname))
+      goal = 'messenger_click';
+    else if (
+      ['go.2gis.com', '2gis.ru', 'yandex.ru', 'yandex.com', 'maps.app.goo.gl'].includes(
+        control.hostname,
+      ) &&
+      (control.hostname === 'go.2gis.com' ||
+        control.hostname === '2gis.ru' ||
+        control.hostname === 'maps.app.goo.gl' ||
+        control.pathname.startsWith('/maps'))
+    )
+      goal = 'route_click';
   }
-  if (!goal || !delegated.has(goal as GoalId) || (goal === 'case_view' && control.getAttribute('aria-expanded') === 'true')) return;
+  if (
+    !goal ||
+    !delegated.has(goal as GoalId) ||
+    (goal === 'case_view' && control.getAttribute('aria-expanded') === 'true')
+  )
+    return;
   const { ctaId, placement, service, scheme, sectionId } = control.dataset;
-  trackGoal(goal as GoalId, { cta_id: ctaId, placement, service, scheme, section_id: sectionId || control.closest('section')?.id } as GoalParams);
+  trackGoal(
+    goal as GoalId,
+    {
+      cta_id: ctaId,
+      placement,
+      service,
+      scheme,
+      section_id: sectionId || control.closest('section')?.id,
+    } as GoalParams,
+  );
 }
 
 function toggle(event: Event) {
   const detail = event.target;
-  if (started && detail instanceof HTMLDetailsElement && detail.open && detail.matches('[data-goal="faq_open"], [data-event="faq_open"], [data-faq]') && !detail.closest('[data-analytics-ignore]')) {
+  if (
+    started &&
+    detail instanceof HTMLDetailsElement &&
+    detail.open &&
+    detail.matches('[data-goal="faq_open"], [data-event="faq_open"], [data-faq]') &&
+    !detail.closest('[data-analytics-ignore]')
+  ) {
     trackGoal('faq_open');
   }
 }
@@ -284,7 +439,8 @@ function sync() {
   expires = choice ? choice.at + lifetime : 0;
   if (choice) timer = window.setTimeout(sync, Math.max(1, Math.min(expires - Date.now(), 2147483647)));
   if (state !== 'allowed') {
-    if (started || script || before === 'allowed' || (state === 'denied' && before !== 'denied')) stop(true);
+    if (started || script || before === 'allowed' || (state === 'denied' && before !== 'denied'))
+      stop(true);
   } else if (current) start();
   for (const listener of listeners) listener(state);
 }
@@ -299,7 +455,11 @@ export function saveChoice(allowed: boolean): AnalyticsState {
     if (window.localStorage.getItem(key) !== raw) throw new Error();
   } catch {
     failedStorage = true;
-    try { window.localStorage.removeItem(key); } catch { /* Remain blocked in this document. */ }
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      /* Remain blocked in this document. */
+    }
   }
   sync();
   return state;

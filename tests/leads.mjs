@@ -5,14 +5,14 @@ import { createInterface } from 'node:readline';
 import test from 'node:test';
 import { POST } from '../app/api/leads/route.ts';
 
-test('LeadForm → POST → оба SMTP-получателя', async t => {
+test('LeadForm → POST → оба SMTP-получателя', async (t) => {
   const messages = [];
   let rejectSecond = false;
-  const server = createServer(socket => {
+  const server = createServer((socket) => {
     const recipients = [];
     let data = false;
     socket.write('220 localhost\r\n');
-    createInterface({ input: socket, crlfDelay: Infinity }).on('line', line => {
+    createInterface({ input: socket, crlfDelay: Infinity }).on('line', (line) => {
       if (data) {
         if (line !== '.') return;
         messages.push(recipients);
@@ -33,23 +33,59 @@ test('LeadForm → POST → оба SMTP-получателя', async t => {
   t.after(() => server.close());
   const recipients = ['a@example.test', 'b@example.test'];
   Object.assign(process.env, {
-    SMTP_HOST: '127.0.0.1', SMTP_PORT: String(server.address().port), SMTP_SECURE: 'false', SMTP_USER: '', SMTP_PASSWORD: '',
-    LEADS_FROM: 'site@example.test', LEADS_TO: recipients.join(', '), NEXT_PUBLIC_LEADS_ENABLED: '1', NEXT_PUBLIC_LEADS_CONSENT_VERSION: 'v1',
+    SMTP_HOST: '127.0.0.1',
+    SMTP_PORT: String(server.address().port),
+    SMTP_SECURE: 'false',
+    SMTP_USER: '',
+    SMTP_PASSWORD: '',
+    LEADS_FROM: 'site@example.test',
+    LEADS_TO: recipients.join(', '),
+    NEXT_PUBLIC_LEADS_ENABLED: '1',
+    NEXT_PUBLIC_LEADS_CONSENT_VERSION: 'v1',
   });
-  const lead = { form_id: 'hero', path: '/', block: 'Первый экран', cta: 'Получить консультацию', contact_type: 'email',
-    contact: 'lead@example.test', consent: true, consent_version: 'v1', website: '' };
-  const send = async (key, changes = {}) => (await POST(new Request('http://localhost/api/leads/', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify({ ...lead, ...changes }),
-  }))).status;
+  const lead = {
+    form_id: 'hero',
+    path: '/',
+    block: 'Первый экран',
+    cta: 'Получить консультацию',
+    contact_type: 'email',
+    contact: 'lead@example.test',
+    consent: true,
+    consent_version: 'v1',
+    website: '',
+  };
+  const send = async (key, changes = {}) =>
+    (
+      await POST(
+        new Request('http://localhost/api/leads/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+          body: JSON.stringify({ ...lead, ...changes }),
+        }),
+      )
+    ).status;
   const key = crypto.randomUUID();
-  for (const invalid of [{ consent: false }, { consent_version: 'old' }, { website: 'bot' }, { details: 'x'.repeat(6001) },
-    { contact_type: 'phone' }, { form_id: 'other' }, { contact: 'bad' }]) assert.equal(await send(key, invalid), 400);
+  for (const invalid of [
+    { consent: false },
+    { consent_version: 'old' },
+    { website: 'bot' },
+    { details: 'x'.repeat(6001) },
+    { contact_type: 'phone' },
+    { form_id: 'other' },
+    { contact: 'bad' },
+  ])
+    assert.equal(await send(key, invalid), 400);
   assert.deepEqual(await Promise.all([send(key), send(key)]), [202, 202]);
   assert.equal(await send(key), 202);
   assert.equal(await send(key, { form_id: 'final' }), 409);
   assert.deepEqual(messages, [recipients]);
   const retry = crypto.randomUUID();
-  const changes = { form_id: 'calculator', details: 'Расчёт\r\n100', contact_type: 'phone', contact: '+7 (999) 123-45-67' };
+  const changes = {
+    form_id: 'calculator',
+    details: 'Расчёт\r\n100',
+    contact_type: 'phone',
+    contact: '+7 (999) 123-45-67',
+  };
   rejectSecond = true;
   assert.equal(await send(retry, changes), 502);
   rejectSecond = false;

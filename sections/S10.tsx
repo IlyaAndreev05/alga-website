@@ -1,4 +1,7 @@
 'use client';
+import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+
 import { copy, stops } from '@/config/content/S10';
 
 import Image from 'next/image';
@@ -10,9 +13,9 @@ export default function S10() {
   const stop = stops[index];
 
   return (
-    <section className={`section ${styles.section}`} id="s10">
-      <div className={`wrap ${styles.layout}`}>
-        <h2>{copy.title}</h2>
+    <Section className={styles.section} id="s10">
+      <Container className={styles.layout}>
+        <Heading level={2}>{copy.title}</Heading>
         <div className={styles.story}>
           <div className={styles.photo}>
             {stops.map((item, i) => (
@@ -25,11 +28,18 @@ export default function S10() {
                 style={{ objectPosition: item.position, opacity: index === i ? 1 : 0 }}
               />
             ))}
-            <h3>{copy.subject}</h3>
+            <Heading level={3}>{copy.subject}</Heading>
           </div>
           <div className={styles.content}>
             <p>{copy.intro}</p>
-            <div className={styles.steps} role="group" aria-label={copy.action}>
+            <ChoiceGroup
+              className={styles.steps}
+              label={copy.action}
+              options={stops.map((item) => item.label)}
+              value={index}
+              onChange={select}
+              controls="s10-detail"
+            >
               <div
                 className={styles.marker}
                 aria-hidden="true"
@@ -44,24 +54,13 @@ export default function S10() {
                   <path d="M59 37v9m2-10v9m3-10v9m1-9v9m3-10v9" stroke="var(--ink)" />
                 </svg>
               </div>
-              {stops.map((item, i) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  aria-pressed={i === index}
-                  aria-controls="s10-detail"
-                  onClick={() => select(i)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            </ChoiceGroup>
             <p id="s10-detail" aria-live="polite" aria-atomic="true" className={styles.detail}>
               {stop.detail}
             </p>
           </div>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

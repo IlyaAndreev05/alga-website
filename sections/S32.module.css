@@ -1,0 +1,22 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--s4);
+}
+.panel p {
+  margin-block: var(--s3);
+}
+.panel img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+.panel {
+  background: var(--orange);
+}
+@media (max-width: 47.5rem) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

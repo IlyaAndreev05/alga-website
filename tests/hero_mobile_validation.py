@@ -5,7 +5,7 @@ Example: python3 tests/hero_mobile_validation.py http://127.0.0.1:3100/
 import shutil
 import sys
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 base = sys.argv[1].rstrip('/') + '/'
 assert base.startswith(('http://127.0.0.1:', 'http://localhost:'))
@@ -39,18 +39,22 @@ def assert_unclipped(locator):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+    browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
     for width in (320, 390):
         page = browser.new_page(viewport={'width': width, 'height': 800})
         page.goto(base, wait_until='networkidle')
         form = page.locator('#s01 form')
         button = form.locator('button[type=submit]')
-        assert button.is_enabled(), 'Start the server with leads enabled and a valid consent version'
+        expect(button, 'Start the server with leads enabled and a valid consent version').to_be_enabled(timeout=60000)
         assert_unclipped(form.locator('input[name=contact]'))
         assert_unclipped(form.locator('input[name=consent]'))
         assert_unclipped(button)
         button.click()
-        errors = form.locator('[role=alert]')
+        summary = form.get_by_role('alert')
+        summary.wait_for()
+        assert summary.locator('a').count() == 2
+        assert_unclipped(summary)
+        errors = form.locator('.form-field-error')
         assert errors.count() == 2, errors.all_text_contents()
         for index in range(2):
             assert_unclipped(errors.nth(index))

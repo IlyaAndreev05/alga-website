@@ -9,8 +9,12 @@ export default function DialogBackdrop() {
       const dialog = event.target;
       if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return null;
       const rect = dialog.getBoundingClientRect();
-      return event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom ? dialog : null;
+      return event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+        ? dialog
+        : null;
     }
     function start(event: PointerEvent) {
       pressed = outside(event);

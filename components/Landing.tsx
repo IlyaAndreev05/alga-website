@@ -28,10 +28,39 @@ import S31 from '@/sections/S31';
 import S32 from '@/sections/S32';
 import { site } from '@/config/site';
 
-const sections = { S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S30, S31, S32 };
+const sections = {
+  S01,
+  S02,
+  S03,
+  S04,
+  S05,
+  S06,
+  S07,
+  S08,
+  S09,
+  S10,
+  S11,
+  S12,
+  S13,
+  S14,
+  S15,
+  S16,
+  S17,
+  S18,
+  S19,
+  S20,
+  S21,
+  S22,
+  S23,
+  S24,
+  S25,
+  S30,
+  S31,
+  S32,
+};
 
 export default function Landing() {
-  return site.order.map(id => {
+  return site.order.map((id) => {
     const Section = sections[id];
     return <Section key={id} />;
   });

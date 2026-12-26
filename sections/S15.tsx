@@ -1,10 +1,11 @@
+import { Container, Heading, Section } from '@/components/ui/Primitives';
 import { heading, intro, scene, layers, check } from '@/config/content/S15';
 import styles from './S15.module.css';
 
 export default function S15() {
   return (
-    <section id="s15" className="section">
-      <div className={`wrap ${styles.grid}`}>
+    <Section id="s15">
+      <Container className={styles.grid}>
         <svg
           className={styles.scene}
           viewBox="0 0 640 490"
@@ -34,23 +35,24 @@ export default function S15() {
             <path d="M121 67l20 20h358l20-20m-20 20v316l20 20m-20-20H141l-20 20m20-20V87" fill="none" />
           </g>
           <g>
-            <use href="#paper15"  />
+            <use href="#paper15" />
             <g transform="rotate(180 320 245)">
-              <use href="#paper15"  />
+              <use href="#paper15" />
             </g>
             <path
-
               d="M149 177l42-18 25 49-18 22 16 29-8 71-55-5 12-48-19-41 24-18zM144 236l54-6-35 47 43 53"
               fill="var(--cardboard)"
             />
             <path
-
               d="M465 189l34 19-16 35 15 38-20 57-40-26 12-65zM483 243l-40 56 35 39"
               fill="var(--cardboard)"
             />
           </g>
-          <g >
-            <path d="M358 203H399a42 42 0 0 1 0 84H358v-20h41a22 22 0 0 0 0-44H358Z" fill="var(--orange)" />
+          <g>
+            <path
+              d="M358 203H399a42 42 0 0 1 0 84H358v-20h41a22 22 0 0 0 0-44H358Z"
+              fill="var(--orange)"
+            />
             <circle cx="285" cy="245" r="94" fill="var(--orange)" />
             <circle cx="285" cy="245" r="82" fill="var(--paper)" />
             <path
@@ -62,23 +64,27 @@ export default function S15() {
             />
           </g>
           <g>
-            <path
-
-              d="M376 184h26a61 61 0 0 1 0 122h-26Q398 245 376 184Z"
-              fill="url(#bubbles15)"
-            />
+            <path d="M376 184h26a61 61 0 0 1 0 122h-26Q398 245 376 184Z" fill="url(#bubbles15)" />
           </g>
           <g fill="url(#bubbles15)">
-            <path  d="M285 116a129 129 0 0 0 0 258v-34a95 95 0 0 1 0-190Z" />
-            <path  d="M285 116a129 129 0 0 1 0 258v-34a95 95 0 0 0 0-190Z" />
+            <path d="M285 116a129 129 0 0 0 0 258v-34a95 95 0 0 1 0-190Z" />
+            <path d="M285 116a129 129 0 0 1 0 258v-34a95 95 0 0 0 0-190Z" />
           </g>
         </svg>
         <div>
-          <h2>{heading}</h2><p>{intro}</p>
-          <dl>{layers.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+          <Heading level={2}>{heading}</Heading>
+          <p>{intro}</p>
+          <dl>
+            {layers.map(([name, text]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
           <p>{check}</p>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

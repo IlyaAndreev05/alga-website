@@ -16,21 +16,27 @@ export function mountLogisticsGraph(board, copy) {
   const play = /** @type {HTMLButtonElement} */ (controls.querySelector('[data-play]'));
   const ids = /** @type {const} */ (['ozon', 'wb', 'market']);
   // The fourth, generic branch is static; the van still visits the three named marketplaces.
-  const targets = ids.map(id => {
+  const targets = ids.map((id) => {
     const path = /** @type {SVGPathElement} */ (graph.querySelector(`[data-route="${id}"]`));
     const card = /** @type {SVGElement} */ (graph.querySelector(`[data-market="${id}"]`));
     return { id, path, length: path.getTotalLength(), card };
   });
-  const receive = 2700, approach = 3500, loading = 4950, departure = 7100, travel = 2380, cycle = 10250;
+  const receive = 2700,
+    approach = 3500,
+    loading = 4950,
+    departure = 7100,
+    travel = 2380,
+    cycle = 10250;
   const clientLength = client.getTotalLength();
   /** @param {number} n */
-  const clamp = n => Math.min(1, Math.max(0, n));
+  const clamp = (n) => Math.min(1, Math.max(0, n));
   /** @param {number} n */
-  const ease = n => n * n * (3 - 2 * n);
+  const ease = (n) => n * n * (3 - 2 * n);
   /** @param {number} a @param {number} b @param {number} p */
   const mix = (a, b, p) => a + (b - a) * p;
   /** @param {Element} node @param {number} x @param {number} y */
-  const position = (node, x, y, extra = '') => node.setAttribute('transform', `translate(${x} ${y})${extra}`);
+  const position = (node, x, y, extra = '') =>
+    node.setAttribute('transform', `translate(${x} ${y})${extra}`);
   let elapsed = 0;
   let frame = 0;
   /** @type {number | null} */
@@ -60,7 +66,16 @@ export function mountLogisticsGraph(board, copy) {
   function draw() {
     const t = elapsed % cycle;
     const target = targets[Math.floor(elapsed / cycle)];
-    const step = t >= departure ? 'dispatch' : t >= loading ? 'load' : t >= approach ? 'approach' : t >= receive ? 'stock' : 'receive';
+    const step =
+      t >= departure
+        ? 'dispatch'
+        : t >= loading
+          ? 'load'
+          : t >= approach
+            ? 'approach'
+            : t >= receive
+              ? 'stock'
+              : 'receive';
     if (board.dataset.phase !== step) {
       board.dataset.phase = step;
     }
@@ -78,23 +93,26 @@ export function mountLogisticsGraph(board, copy) {
       } else if (incoming < 1660) {
         const p = (incoming - 690) / 970;
         // Steer around the warehouse label into the corresponding rack slot.
-        const bx = p < .55 ? mix(180, 122, ease(p / .55)) : mix(122, x, ease((p - .55) / .45));
-        const by = p < .35 ? mix(111, 115, p / .35) : mix(115, 157, ease((p - .35) / .65));
+        const bx = p < 0.55 ? mix(180, 122, ease(p / 0.55)) : mix(122, x, ease((p - 0.55) / 0.45));
+        const by = p < 0.35 ? mix(111, 115, p / 0.35) : mix(115, 157, ease((p - 0.35) / 0.65));
         position(box, bx, by);
       } else {
         const p = ease(load);
-        position(box, mix(x, 180, p), mix(157, 199 + i * 6.5, p), ` scale(${mix(1, .57, p)})`);
+        position(box, mix(x, 180, p), mix(157, 199 + i * 6.5, p), ` scale(${mix(1, 0.57, p)})`);
       }
     });
 
-    let x = 180, y = 211, angle = 0, opacity = 1;
+    let x = 180,
+      y = 211,
+      angle = 0,
+      opacity = 1;
     if (t < approach) opacity = 0;
     else if (t < loading) {
       // Yard movement is outside the cargo edges; no reverse route is drawn.
       const p = ease(clamp((t - approach) / 1250));
       x = mix(377, 180, p);
       y = mix(208, 211, p);
-      angle = 90 * (1 - ease(clamp((p - .71) / .29)));
+      angle = 90 * (1 - ease(clamp((p - 0.71) / 0.29)));
     } else if (t >= departure) {
       const offset = t - departure;
       if (offset < 450) {
@@ -109,7 +127,7 @@ export function mountLogisticsGraph(board, copy) {
         const after = target.path.getPointAtLength(distance + 1);
         x = point.x;
         y = point.y;
-        angle = Math.atan2(before.x - after.x, after.y - before.y) * 180 / Math.PI;
+        angle = (Math.atan2(before.x - after.x, after.y - before.y) * 180) / Math.PI;
         opacity = 1 - ease(clamp((offset - travel) / 400));
       }
     }
@@ -123,7 +141,8 @@ export function mountLogisticsGraph(board, copy) {
   function tick(now) {
     frame = 0;
     if (!canRun()) return;
-    if (last !== null) elapsed = (elapsed + Math.min(64, Math.max(0, now - last))) % (cycle * targets.length);
+    if (last !== null)
+      elapsed = (elapsed + Math.min(64, Math.max(0, now - last))) % (cycle * targets.length);
     last = now;
     draw();
     frame = requestAnimationFrame(tick);

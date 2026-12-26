@@ -1,69 +1,123 @@
 'use client';
 
-import { useState, useRef, type FormEvent } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { copy } from '@/config/content/S16';
-import { publicPath } from '@/lib/paths';
+import { packagingSchema, type Packaging } from '@/lib/forms';
 import Direct from '@/components/Direct';
 import { InputField } from '@/components/FormField';
+import { LeadFields, useLeadRequest } from '@/components/LeadFields';
+import { Container, Section } from '@/components/ui/Primitives';
 import PackingTape from './PackingTape';
 import s from './S16.module.css';
 
+const measures = [
+  ['length', 'Длина, см'],
+  ['width', 'Ширина, см'],
+  ['height', 'Высота, см'],
+  ['batch', 'Тираж, шт.'],
+] as const;
+
+function details(values: Packaging) {
+  return [
+    'Заявка на подбор упаковки',
+    `Ссылка на товар: ${values.link}`,
+    `Размеры, см: ${values.length} × ${values.width} × ${values.height}`,
+    `Тираж, шт.: ${values.batch}`,
+    `Хрупкий товар: ${values.fragile ? 'да' : 'нет'}`,
+    `Что важно защитить: ${values.protection || 'не указано'}`,
+  ].join('\n');
+}
+
 export default function S16() {
-  const [status, setStatus] = useState('');
-  const [busy, setBusy] = useState(false);
-  const attempt = useRef({ payload: '', key: '' });
-  async function prepareEmail(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const text = (name: string) => String(data.get(name) || '').trim();
-    const body = [
-      'Заявка на подбор упаковки',
-      `Ссылка на товар: ${text('link')}`,
-      `Размеры, см: ${text('length')} × ${text('width')} × ${text('height')}`,
-      `Тираж, шт.: ${text('batch')}`,
-      `Хрупкий товар: ${data.has('fragile') ? 'да' : 'нет'}`,
-      `Что важно защитить: ${text('protection') || 'не указано'}`,
-    ].join('\n');
-    const contact = text('contact');
-    const payload = JSON.stringify({ form_id: 'packaging', block: 'Подбор упаковки', cta: 'Отправить заявку на упаковку', contact, contact_type: contact.includes('@') ? 'email' : 'phone',
-      path: window.location.pathname, details: body, website: '', consent: data.has('consent'),
-      consent_version: process.env.NEXT_PUBLIC_LEADS_CONSENT_VERSION });
-    if (attempt.current.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
-    setBusy(true);
-    setStatus('');
-    try {
-      const response = await fetch(publicPath('/api/leads/'), { method: 'POST', headers: {
-        'Content-Type': 'application/json', 'Idempotency-Key': attempt.current.key,
-      }, body: payload });
-      if (response.status !== 202) {
-        setStatus(response.status === 400 ? 'Проверьте телефон или email и данные заявки.' : 'Не удалось отправить заявку. Попробуйте позже.');
-        return;
-      }
-      form.reset();
-      attempt.current = { payload: '', key: '' };
-      setStatus('Заявка принята в обработку.');
-    } catch { setStatus('Не удалось отправить заявку. Проверьте соединение.'); }
-    finally { setBusy(false); }
+  const {
+    register,
+    reset,
+    handleSubmit,
+    formState: { errors, isReady },
+  } = useForm({
+    resolver: zodResolver(packagingSchema),
+    defaultValues: {
+      contact: '',
+      consent: false,
+      link: '',
+      length: '',
+      width: '',
+      height: '',
+      batch: '',
+      protection: '',
+      fragile: false,
+    },
+  });
+  const request = useLeadRequest('packaging', reset);
+  const pending = request.state === 'pending';
+  function field(name: keyof Packaging) {
+    return {
+      ...register(name),
+      id: `${request.prefix}-${name}`,
+      readOnly: pending,
+      error: errors[name]?.message,
+    };
   }
 
-  return <section id="s16" className={`section ${s.band}`}>
-    <div className={`wrap ${s.grid}`}>
-      <div><h2>{copy.title}</h2><p>{copy.intro}</p><p>Пришлите ссылку на товар — покажем, как его упаковать, и подготовим задание на образец.</p><Direct /><PackingTape /></div>
-      <form className={s.sheet} onSubmit={prepareEmail}>
-        <h3>Задание на образец упаковки</h3>
-        <InputField nativeValidation label="Ссылка на общедоступную карточку товара" name="link" type="url" pattern="https?://.+" maxLength={1000} placeholder="https://…" required />
-        <div className={s.measures}>
-          {[['length', 'Длина, см'], ['width', 'Ширина, см'], ['height', 'Высота, см'], ['batch', 'Тираж, шт.']].map(([name, label]) => <InputField nativeValidation key={name} label={label} name={name} type="number" min={name === 'batch' ? 1 : 0.01} step={name === 'batch' ? 1 : 'any'} required />)}
+  return (
+    <Section id="s16" className={s.band}>
+      <Container className={s.grid}>
+        <div>
+          <h2>{copy.title}</h2>
+          <p>{copy.intro}</p>
+          <p>Пришлите ссылку на товар — покажем, как его упаковать, и подготовим задание на образец.</p>
+          <Direct />
+          <PackingTape />
         </div>
-        <InputField label="Что важно защитить?" name="protection" maxLength={200} placeholder="Например, ручку кружки" />
-        <label className={s.check}><input name="fragile" type="checkbox" /> Хрупкий товар</label>
-        <InputField nativeValidation label="Телефон или email" name="contact" maxLength={254} required autoComplete="off" />
-        <label className={s.check}><input name="consent" type="checkbox" required /><span>Согласен на <a href={publicPath('/consent/')}>обработку персональных данных</a> <b className={s.required}>*</b></span></label>
-        {status && <p role="status">{status}</p>}
-        <button type="submit" className="btn hot" disabled={busy || process.env.NEXT_PUBLIC_LEADS_ENABLED !== '1'}>{busy ? 'Отправляем…' : 'Отправить заявку на упаковку'}</button>
-      </form>
-    </div>
-  </section>;
+        <form
+          className={s.sheet}
+          method="post"
+          noValidate
+          onChange={request.onChange}
+          onSubmit={handleSubmit((values) => request.send(values, details(values)))}
+        >
+          <h3>Задание на образец упаковки</h3>
+          <InputField
+            {...field('link')}
+            label="Ссылка на общедоступную карточку товара"
+            type="url"
+            maxLength={1000}
+            placeholder="https://…"
+            required
+          />
+          <div className={s.measures}>
+            {measures.map(([name, label]) => (
+              <InputField
+                {...field(name)}
+                key={name}
+                label={label}
+                inputMode={name === 'batch' ? 'numeric' : 'decimal'}
+                maxLength={18}
+                required
+              />
+            ))}
+          </div>
+          <InputField
+            {...field('protection')}
+            label="Что важно защитить?"
+            maxLength={200}
+            placeholder="Например, ручку кружки"
+          />
+          <label className={s.check}>
+            <input {...register('fragile')} type="checkbox" disabled={pending} /> Хрупкий товар
+          </label>
+          <LeadFields
+            request={request}
+            ready={isReady}
+            contact={register('contact')}
+            consent={register('consent')}
+            errors={errors}
+            consentClass={s.check}
+            requiredClass={s.required}
+          />
+        </form>
+      </Container>
+    </Section>
+  );
 }

@@ -1,4 +1,7 @@
 'use client';
+import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { LinkButton } from '@/components/ui/Action';
 import { copy, situations } from '@/config/content/S06';
 import { SelectControl } from '@/components/FormField';
 
@@ -24,7 +27,8 @@ function Distribution() {
   return (
     <label className={css.split}>
       <span className="small">{copy.example}</span>
-      <input className="ym-disable-keys"
+      <input
+        className="ym-disable-keys"
         type="range"
         min={0}
         max={100}
@@ -46,30 +50,30 @@ export default function S06() {
   const [index, setIndex] = useState(0);
   const [person, question, cost, benefit, action] = situations[index];
   const Icon = icons[index];
-  function choose(next: number) {
-    setIndex(next);
-  }
+
   return (
-    <section className="section" id="s06" aria-labelledby="s06-title">
-      <div className="wrap">
-        <h2 id="s06-title">{copy.title}</h2>
+    <Section id="s06" aria-labelledby="s06-title">
+      <Container>
+        <Heading level={2} id="s06-title">
+          {copy.title}
+        </Heading>
         <p className={`lead ${css.intro}`}>{copy.copy}</p>
         <div className={css.grid}>
           <div>
             <span className="kicker">{copy.label}</span>
-            <div className={css.options} role="group" aria-label={copy.button}>
-              {situations.map(([name], i) => (
-                <button type="button" key={name} onClick={() => choose(i)} aria-pressed={i === index}>
-                  {name}
-                  <ArrowRight size={22} aria-hidden />
-                </button>
-              ))}
-            </div>
+            <ChoiceGroup
+              className={css.options}
+              label={copy.button}
+              options={situations.map(([name]) => name)}
+              value={index}
+              onChange={setIndex}
+              suffix={<ArrowRight size="var(--icon-md)" aria-hidden />}
+            />
             <label className={css.mobile}>
               <SelectControl
                 aria-label={copy.button}
                 value={index}
-                onChange={(event) => choose(Number(event.target.value))}
+                onChange={(event) => setIndex(Number(event.target.value))}
               >
                 {situations.map(([name], i) => (
                   <option key={name} value={i}>
@@ -83,20 +87,20 @@ export default function S06() {
           <div className={css.panel}>
             <div key={person} aria-live="polite" className={css.answer}>
               <Icon size={56} strokeWidth={1.6} aria-hidden />
-              <h3>{question}</h3>
+              <Heading level={3}>{question}</Heading>
               <p>{cost}</p>
               <p>
                 <strong>{benefit}</strong>
               </p>
             </div>
             {index === 5 && <Distribution />}
-            <a href="#s07" className="btn" onClick={() => choose(index)}>
+            <LinkButton href="#s07">
               {action}
-              <ArrowDown size={20} aria-hidden />
-            </a>
+              <ArrowDown size="var(--icon-md)" aria-hidden />
+            </LinkButton>
           </div>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

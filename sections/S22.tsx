@@ -1,4 +1,6 @@
 'use client';
+import { IconButton, Button } from '@/components/ui/Action';
+import { Section, Container } from '@/components/ui/Primitives';
 import { trackGoal } from '@/lib/metrics';
 import { labels } from '@/config/content/S22';
 
@@ -21,31 +23,35 @@ export default function S22() {
 
   useEffect(() => {
     if (!scene.current) return;
-    const observer = new IntersectionObserver((entries) => setVisible(entries[entries.length - 1].isIntersecting));
+    const observer = new IntersectionObserver((entries) =>
+      setVisible(entries[entries.length - 1].isIntersecting),
+    );
     observer.observe(scene.current);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <section id="s22" className={`section ${s.section}`}>
-      <div className={`wrap ${s.heading}`}>
+    <Section id="s22" className={s.section}>
+      <Container className={s.heading}>
         <h2>{labels.title}</h2>
         <p>{labels.intro}</p>
-        <button
+        <IconButton
           className={s.motion}
           aria-label={paused ? labels.resumeRows : labels.pauseRows}
           onClick={() => setPaused(!paused)}
         >
           {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
-        </button>
-      </div>
+        </IconButton>
+      </Container>
       <div ref={scene} className={s.scene} data-moving={visible && !paused}>
         <div className={s.names} aria-hidden="true">
           {rows.map((row) => (
             <div className={s.row} key={row}>
               {repeats.map((copy) => (
                 <div key={copy}>
-                  {labels.names.map((name) => <span key={name}>{name}</span>)}
+                  {labels.names.map((name) => (
+                    <span key={name}>{name}</span>
+                  ))}
                 </div>
               ))}
             </div>
@@ -59,7 +65,8 @@ export default function S22() {
           src={publicPath('/images/team.webp')}
           alt={labels.founders}
         />
-        <button
+        <Button
+          variant="plain"
           ref={trigger}
           className={s.play}
           aria-label={labels.watch}
@@ -71,9 +78,11 @@ export default function S22() {
             });
           }}
         >
-          <span className={s.icon}><Play fill="currentColor" aria-hidden /></span>
+          <span className={s.icon}>
+            <Play fill="currentColor" aria-hidden />
+          </span>
           <span>{labels.watch}</span>
-        </button>
+        </Button>
       </div>
       <dialog
         className={s.dialog}
@@ -87,9 +96,13 @@ export default function S22() {
           trigger.current?.focus({ preventScroll: true });
         }}
       >
-        <button className={s.close} aria-label={labels.close} onClick={() => dialog.current?.close()}>
-          <X />
-        </button>
+        <IconButton
+          className={s.close}
+          aria-label={labels.close}
+          onClick={() => dialog.current?.close()}
+        >
+          <X aria-hidden />
+        </IconButton>
         <video
           ref={video}
           onPlay={() => trackGoal('warehouse_video_start')}
@@ -101,6 +114,6 @@ export default function S22() {
           src={publicPath('/images/alga.mp4')}
         />
       </dialog>
-    </section>
+    </Section>
   );
 }

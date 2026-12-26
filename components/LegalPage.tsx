@@ -1,3 +1,4 @@
+import { Heading, Text } from '@/components/ui/Primitives';
 import { labels } from '@/config/content/LegalPage';
 import { ArrowLeft } from 'lucide-react';
 import { publicPath } from '@/lib/paths';
@@ -11,20 +12,27 @@ type Page = {
   sources: { href: string; text: string }[];
 };
 
-export default function LegalPage({ path, page }: {
+export default function LegalPage({
+  path,
+  page,
+}: {
   path: (typeof legalLinks)[number]['path'];
   page: Page;
 }) {
   return (
     <article className={`wrap ${s.page}`}>
       <a className={s.back} href={publicPath('/')}>
-        <ArrowLeft size={18} aria-hidden /> {labels.home}
+        <ArrowLeft size="var(--icon-sm)" aria-hidden /> {labels.home}
       </a>
-      <h1>{page.title}</h1>
+      <Heading level={1}>{page.title}</Heading>
       <div className={s.grid}>
         <nav aria-label={labels.nav}>
-          {legalLinks.map(link => (
-            <a key={link.path} href={publicPath(link.path)} aria-current={path === link.path ? 'page' : undefined}>
+          {legalLinks.map((link) => (
+            <a
+              key={link.path}
+              href={publicPath(link.path)}
+              aria-current={path === link.path ? 'page' : undefined}
+            >
               {link.text}
             </a>
           ))}
@@ -32,22 +40,28 @@ export default function LegalPage({ path, page }: {
         <div className={s.body}>
           <p className={s.summary}>{page.summary}</p>
           <section>
-            <h2>{labels.operator}</h2>
+            <Heading level={2}>{labels.operator}</Heading>
             {operator.confirmed && <p>{operator.name}</p>}
             {operator.address && <p>{operator.address}</p>}
             {operator.email && <a href={`mailto:${operator.email}`}>{operator.email}</a>}
-            {!operator.confirmed && <p className="small">{labels.pending}</p>}
+            {!operator.confirmed && <Text tone="small">{labels.pending}</Text>}
           </section>
-          {page.sections.map(section => (
+          {page.sections.map((section) => (
             <section key={section.title}>
-              <h2>{section.title}</h2>
-              {section.paragraphs.map(p => <p key={p}>{p}</p>)}
+              <Heading level={2}>{section.title}</Heading>
+              {section.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
             </section>
           ))}
           <section>
-            <h2>{labels.source}</h2>
+            <Heading level={2}>{labels.source}</Heading>
             {page.sources.map(({ href, text }) => (
-              <p key={href}><a href={href} rel="noreferrer">{text}</a></p>
+              <p key={href}>
+                <a href={href} rel="noreferrer">
+                  {text}
+                </a>
+              </p>
             ))}
           </section>
         </div>

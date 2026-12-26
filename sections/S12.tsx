@@ -1,17 +1,16 @@
-'use client';
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { ContactButton } from '@/components/ContactButton';
 import { copy } from '@/config/content/S12';
 
-import { site } from '@/config/site';
-
-import { ArrowRight, ArrowUpRight, PackageCheck, ReceiptText } from 'lucide-react';
+import { ArrowRight, PackageCheck, ReceiptText } from 'lucide-react';
 import styles from './S12.module.css';
 
 export default function S12() {
   return (
-    <section className={`section ${styles.section}`} id="s12">
-      <div className={`wrap ${styles.layout}`}>
+    <Section className={styles.section} id="s12">
+      <Container className={styles.layout}>
         <div className={styles.intro}>
-          <h2>{copy.title}</h2>
+          <Heading level={2}>{copy.title}</Heading>
           <p>{copy.body}</p>
         </div>
         <div className={styles.ticket} aria-hidden="true">
@@ -20,16 +19,20 @@ export default function S12() {
             <span className={styles.barcode} />
           </div>
           <div className={styles.route}>
-            <span><ReceiptText />{copy.from}</span>
-            <ArrowRight />
-            <span><PackageCheck />{copy.to}</span>
+            <span>
+              <ReceiptText size="var(--icon-lg)" />
+              {copy.from}
+            </span>
+            <ArrowRight size="var(--icon-lg)" />
+            <span>
+              <PackageCheck size="var(--icon-lg)" />
+              {copy.to}
+            </span>
           </div>
           <p>{copy.note}</p>
         </div>
-        <a className="btn" href={site.phoneHref}>
-              {copy.action}
-            </a>
-      </div>
-    </section>
+        <ContactButton>{copy.action}</ContactButton>
+      </Container>
+    </Section>
   );
 }

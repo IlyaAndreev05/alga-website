@@ -1,0 +1,88 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { useState } from 'react';
+import { Header, Footer } from '@/components/Shell';
+import { Button } from '@/components/ui/Action';
+import { Stack } from '@/components/ui/Primitives';
+import { main } from '@/config/content/S01';
+import { TypeWaves } from '@/sections/TypeWaves';
+import { Calculator, WarehouseCalculator } from '@/sections/S08';
+import ServiceCards from '@/sections/S02';
+import Conveyor from '@/sections/S09';
+import Timeline from '@/sections/S10';
+import RouteGraph from '@/sections/S17Home';
+import Video from '@/sections/S22';
+import Faq from '@/sections/S30';
+import ContactPanel from '@/sections/S32';
+import Rates from '@/components/Rates';
+import LeadDialog from '@/components/LeadDialog';
+
+const meta = {
+  title: 'Сайт/Составные блоки',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'Настоящие блоки сайта. Проверьте на узком экране меню, навигацию по этапам, управление анимацией и итоговую стоимость. При системном ограничении движения декоративная анимация останавливается.',
+      },
+    },
+  },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Navigation: Story = {
+  render: () => (
+    <>
+      <Header />
+      <ContactPanel />
+      <Footer />
+    </>
+  ),
+};
+export const Services: Story = { render: () => <ServiceCards /> };
+export const Prices: Story = { render: () => <Rates /> };
+export const Estimate: Story = { render: () => <Calculator standalone /> };
+export const EstimateAndContract: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Версия главной страницы. Выберите услугу, проверьте стоимость и сохраните смету. Кнопка «Обсудить договор» открывает форму с деталями расчёта.',
+      },
+    },
+  },
+  render: () => <Calculator initialScheme="FBS" />,
+};
+export const Compare: Story = { render: () => <WarehouseCalculator /> };
+export const Gallery: Story = { render: () => <Timeline /> };
+export const Cases: Story = { render: () => <Conveyor /> };
+export const Logistics: Story = { render: () => <RouteGraph /> };
+export const VideoPlayer: Story = { render: () => <Video /> };
+export const Questions: Story = {
+  render: () => (
+    <>
+      <LeadDialog />
+      <Faq />
+    </>
+  ),
+};
+function Backdrop() {
+  const [paused, setPaused] = useState(true);
+  return (
+    <Stack>
+      <Button onClick={() => setPaused(!paused)}>{paused ? main.resume : main.pause}</Button>
+      <TypeWaves paused={paused} text={main.slogan} />
+    </Stack>
+  );
+}
+export const TypographyMotion: Story = {
+  render: () => <Backdrop />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Архивная анимация надписей на холсте. Доступна в каталоге и не загружается на главной странице.',
+      },
+    },
+  },
+};

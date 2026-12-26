@@ -1,3 +1,5 @@
+import { Accordion, Container, Heading, Section } from '@/components/ui/Primitives';
+import { LinkButton } from '@/components/ui/Action';
 import { copy, services } from '@/config/content/Service';
 import { publicPath } from '@/lib/paths';
 import Link from 'next/link';
@@ -10,7 +12,11 @@ type Route = keyof typeof services;
 
 export function serviceMetadata(route: Route) {
   const page = services[route];
-  return { title: page.title + copy.brand, description: page.intro, alternates: { canonical: '/' + route } };
+  return {
+    title: page.title + copy.brand,
+    description: page.intro,
+    alternates: { canonical: '/' + route },
+  };
 }
 
 export default function Service({ route, children }: { route: Route; children?: ReactNode }) {
@@ -25,20 +31,20 @@ export default function Service({ route, children }: { route: Route; children?: 
           : '/contacts';
   return (
     <>
-      <section className={`section ${s.hero}`}>
-        <div className={`wrap ${s.grid}`}>
+      <Section className={s.hero}>
+        <Container className={s.grid}>
           <div className={s.text}>
-            <div className={`kicker ${s.path}`}>
+            <nav aria-label="Хлебные крошки" className={`kicker ${s.path}`}>
               <Link href="/">{copy.back}</Link>
-              <ArrowRight size={16} aria-hidden />
-              {page.name}
-            </div>
-            <h1>{page.title}</h1>
+              <ArrowRight size="var(--icon-sm)" aria-hidden />
+              <span aria-current="page">{page.name}</span>
+            </nav>
+            <Heading level={1}>{page.title}</Heading>
             <p>{page.intro}</p>
-            <Link className="btn hot" href={target}>
+            <LinkButton variant="primary" href={target}>
               {page.action}
-              <ArrowUpRight aria-hidden />
-            </Link>
+              <ArrowUpRight size="var(--icon-lg)" aria-hidden />
+            </LinkButton>
           </div>
           <div className={`${s.art} ${s[page.image]}`} aria-hidden>
             <Image
@@ -56,24 +62,30 @@ export default function Service({ route, children }: { route: Route; children?: 
               <strong className="lead">{page.name}</strong>
             </div>
           </div>
-        </div>
-      </section>
-      <section className={`section ${s.guide}`}>
-        <div className={`wrap ${s.grid}`}>
-          <h2>{page.heading}</h2>
+        </Container>
+      </Section>
+      <Section className={s.guide}>
+        <Container className={s.grid}>
+          <Heading level={2}>{page.heading}</Heading>
           <div>
             {page.rows.map(([heading, body], index) => (
-              <details key={heading} open={index === 0}>
-                <summary className="lead">
-                  {heading}
-                  <Plus aria-hidden />
-                </summary>
+              <Accordion
+                key={heading}
+                open={index === 0}
+                title={
+                  <>
+                    {heading}
+                    <Plus size="var(--icon-lg)" aria-hidden />
+                  </>
+                }
+                summaryClassName="lead"
+              >
                 <p>{body}</p>
-              </details>
+              </Accordion>
             ))}
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
       {children}
       <nav className={`wrap ${s.links}`} aria-label={copy.more}>
         {Object.entries(services)
@@ -81,7 +93,7 @@ export default function Service({ route, children }: { route: Route; children?: 
           .map(([slug, other]) => (
             <Link key={slug} href={'/' + slug}>
               {other.name}
-              <ArrowUpRight size={18} aria-hidden />
+              <ArrowUpRight size="var(--icon-sm)" aria-hidden />
             </Link>
           ))}
       </nav>

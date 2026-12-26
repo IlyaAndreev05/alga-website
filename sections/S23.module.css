@@ -12,7 +12,9 @@
   max-width: 43ch;
   color: var(--muted);
 }
-.links, .screen figcaption, .screen figcaption a {
+.links,
+.screen figcaption,
+.screen figcaption a {
   display: flex;
   align-items: center;
   gap: var(--s1);
@@ -23,7 +25,7 @@
 }
 .links a:last-child {
   text-decoration: underline;
-  text-underline-offset: 0.25rem;
+  text-underline-offset: var(--space-xs);
 }
 .screen {
   background: var(--ink);
@@ -49,19 +51,23 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--s2);
+  border-radius: var(--radius-md);
 }
 .screen > a svg {
   position: absolute;
   bottom: var(--s1);
   left: var(--s1);
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--ink);
-  padding: 0.625rem;
+  padding: var(--s1);
   width: 2.5rem;
   height: 2.5rem;
 }
 @media (max-width: 53.125rem) {
-  .grid { grid-template-columns: 100%; }
-  .screen figcaption { padding-inline: var(--s1); }
+  .grid {
+    grid-template-columns: 100%;
+  }
+  .screen figcaption {
+    padding-inline: var(--s1);
+  }
 }

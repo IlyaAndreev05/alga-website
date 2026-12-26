@@ -1,4 +1,5 @@
-import { publicPath } from '@/lib/paths';
+import { Container, Heading } from '@/components/ui/Primitives';
+import { BlogPhoto } from '@/components/BlogPhoto';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { copy, posts } from './posts';
@@ -6,25 +7,27 @@ import s from './blog.module.css';
 export const metadata = { title: copy.title, description: copy.description };
 export default function Blog() {
   return (
-    <div className={`wrap ${s.page}`}>
-      <h1>{copy.title}</h1>
+    <Container className={s.page}>
+      <Heading level={1}>{copy.title}</Heading>
       {posts.map((post, i) => (
         <Link key={post.slug} href={'/blog/' + post.slug} className={i === 0 ? s.hero : s.row}>
-          <img src={publicPath('/images/' + post.photo + '.webp')} alt="" loading={i ? 'lazy' : 'eager'} />
+          <BlogPhoto photo={post.photo} hero={i === 0} />
           <div>
             <span className="kicker">{post.tag}</span>
-            <h2 className={i ? 'lead' : ''}>{post.title}</h2>
+            <Heading level={2} className={i ? 'lead' : ''}>
+              {post.title}
+            </Heading>
             <p>{post.lead}</p>
             {!i && (
               <span className="btn">
                 {copy.read}
-                <ArrowUpRight aria-hidden />
+                <ArrowUpRight size="var(--icon-lg)" aria-hidden />
               </span>
             )}
           </div>
-          {!!i && <ArrowUpRight size={32} aria-hidden />}
+          {!!i && <ArrowUpRight size="var(--icon-lg)" aria-hidden />}
         </Link>
       ))}
-    </div>
+    </Container>
   );
 }

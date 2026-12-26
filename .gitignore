@@ -50,3 +50,8 @@ next-env.d.ts
 # local tooling
 /.codegraph/
 /.worktrees/
+/storybook-static/
+/playwright-report/
+/test-results/
+/reports/
+__pycache__/

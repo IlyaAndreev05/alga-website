@@ -11,5 +11,10 @@ export const metadata = {
 };
 
 export default function Privacy() {
-  return <LegalPage path="/privacy" page={{ ...page, sources: [...page.sources, { href: `mailto:${site.email}`, text: site.email }] }} />;
+  return (
+    <LegalPage
+      path="/privacy"
+      page={{ ...page, sources: [...page.sources, { href: `mailto:${site.email}`, text: site.email }] }}
+    />
+  );
 }

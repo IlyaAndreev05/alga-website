@@ -1,7 +1,8 @@
 'use client';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
+import { Button, IconButton, LinkButton } from '@/components/ui/Action';
 import { copy, examples } from '@/config/content/S09';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Pause, Play, X } from 'lucide-react';
 import { connectConveyor, Carton, Rollers } from './CaseConveyor';
@@ -24,17 +25,17 @@ export default function S09() {
   }, []);
 
   return (
-    <section id="s09" className="section">
-      <div className="wrap">
+    <Section id="s09">
+      <Container>
         <div className={s.head}>
-          <h2>{copy.title}</h2>
+          <Heading level={2}>{copy.title}</Heading>
           <div>
-            <p className="lead">{copy.intro}</p>
+            <Text tone="lead">{copy.intro}</Text>
             <div className={s.reviews}>
               <span>{copy.reviews}</span>
               {copy.sources.map(([label, url]) => (
                 <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-                  {label} <ArrowUpRight size={16} aria-hidden="true" />
+                  {label} <ArrowUpRight size="var(--icon-sm)" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -42,53 +43,55 @@ export default function S09() {
         </div>
         <div className={s.controls}>
           {examples.map(({ name, icon: Icon }, i) => (
-            <button
+            <Button
+              variant="plain"
               key={name}
-              type="button"
+
               aria-expanded={selected !== null && selected % examples.length === i}
               aria-controls="shipment-story"
-              data-goal="case_view" onClick={(e) => belt.current?.choose(i, e.currentTarget)}
+              data-goal="case_view"
+              onClick={(e) => belt.current?.choose(i, e.currentTarget)}
             >
-              <Icon size={20} aria-hidden="true" />
+              <Icon size="var(--icon-md)" aria-hidden="true" />
               {name}
-            </button>
+            </Button>
           ))}
-          <button
-            type="button"
+          <IconButton
             aria-label={paused ? copy.play : copy.pause}
             title={paused ? copy.play : copy.pause}
             onClick={() => belt.current?.togglePause()}
           >
-            {paused ? <Play size={19} /> : <Pause size={19} />}
-          </button>
+            {paused ? <Play size="var(--icon-md)" /> : <Pause size="var(--icon-md)" />}
+          </IconButton>
         </div>
-      </div>
+      </Container>
       <div ref={stage} className={s.stage}>
         <Rollers />
         {examples.map(({ name, icon, mark }, i) => (
-          <button
-            type="button"
+          <IconButton
             key={i}
             className={s.box}
             data-parcel={i}
             aria-label={`${selected === i ? copy.close : copy.open} · ${name}`}
             aria-controls="shipment-story"
             aria-expanded={selected === i}
-            data-goal="case_view" onClick={(e) => belt.current?.choose(i, e.currentTarget, true)}
+            data-goal="case_view"
+            onClick={(e) => belt.current?.choose(i, e.currentTarget, true)}
           >
             <Carton name={mark} icon={icon} />
-          </button>
+          </IconButton>
         ))}
         <article id="shipment-story" aria-labelledby="shipment-title" className={s.story}>
           <header>
             <span className={s.code} aria-hidden="true" />
-            <button type="button" aria-label={copy.close} onClick={() => belt.current?.close()}>
-              <X size={22} />
-            </button>
+            <IconButton aria-label={copy.close} onClick={() => belt.current?.close()}>
+              <X size="var(--icon-md)" />
+            </IconButton>
           </header>
-          <h3 id="shipment-title">
-            {current.name}{current.market && ' · ' + current.market}
-          </h3>
+          <Heading level={3} id="shipment-title">
+            {current.name}
+            {current.market && ' · ' + current.market}
+          </Heading>
           <dl>
             {current.story.map((step, index) => (
               <div key={step}>
@@ -97,15 +100,16 @@ export default function S09() {
               </div>
             ))}
           </dl>
-          <Link
-            className="btn hot"
+          <LinkButton
+            variant="primary"
+
             href="/calculator"
           >
             {copy.action}
-            <ArrowRight size={20} />
-          </Link>
+            <ArrowRight size="var(--icon-md)" />
+          </LinkButton>
         </article>
       </div>
-    </section>
+    </Section>
   );
 }

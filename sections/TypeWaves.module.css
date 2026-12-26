@@ -1,0 +1,6 @@
+.waves {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: var(--stage);
+}

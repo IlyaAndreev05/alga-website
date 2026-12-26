@@ -39,7 +39,7 @@ def run_case(browser, base, selector, attribute):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+    browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
     base = sys.argv[1].rstrip('/') + '/'
     errors, _ = run_case(browser, base, None, None)
     assert not any('hydrated' in error for error in errors), errors

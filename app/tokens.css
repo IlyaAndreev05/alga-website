@@ -1,0 +1,150 @@
+:root {
+  /* Brand, type and rhythm */
+  --ink: #292929;
+  --paper: #fff;
+  --page: #f2f2f2;
+  --orange: #ff6c09;
+  --cardboard: #d9ae7d;
+  --night: #071518;
+  --muted: #595959;
+  --line: #d6d6d6;
+  --font: Golos, Arial, sans-serif;
+  --font-poster: AlgaCondensed, var(--font);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-title: 1.05;
+  --leading-tight: 1.2;
+  --leading-body: 1.45;
+  --leading-prose: 1.6;
+  --tracking-title: -0.035em;
+  --tracking-tight: -0.025em;
+  --display: clamp(2.5rem, 5.5vw, 5.25rem);
+  --title: clamp(2.125rem, 4.4vw, 4.375rem);
+  --sub: clamp(1.375rem, 2.1vw, 2rem);
+  --subtitle: clamp(1.25rem, 1.7vw, 1.5625rem);
+  --body: clamp(1rem, 1.3vw, 1.25rem);
+  --small: clamp(0.875rem, 1.02vw, 1rem);
+  --caption: 0.875rem;
+  --normal: 1rem;
+  --space-xs: 0.25rem;
+  --s1: 0.5rem;
+  --space-sm: 0.75rem;
+  --s2: 1rem;
+  --s3: 1.5rem;
+  --s4: 2rem;
+  --s6: 3rem;
+  --s8: 4rem;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius: 1.5rem;
+  --radius-pill: 100rem;
+  --radius-circle: 50%;
+  --stroke: 0.0625rem;
+  --stroke-strong: 0.125rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+  --motion-fast: 160ms;
+  --motion-normal: 240ms;
+  --motion-slow: 450ms;
+  --ease: ease-out;
+  --layer-below: -1;
+  --layer-art: 1;
+  --layer-content: 2;
+  --layer-action: 3;
+  --layer-menu: 10;
+  --layer-floating: 15;
+  --layer-header: 20;
+  --layer-notice: 30;
+  --layer-settings: 31;
+
+  /* Semantic roles */
+  --stage: var(--orange);
+  --milk: var(--page);
+  --accent-hover: color-mix(in srgb, var(--orange) 80%, var(--paper));
+  --accent-soft: color-mix(in srgb, var(--orange) 16%, var(--paper));
+  --accent-text: #a63e00;
+  --error: #a8271b;
+  --success: #126337;
+  --shadow: 0 0.625rem 1.5rem color-mix(in srgb, var(--ink) 16%, transparent);
+  --scrim: rgb(0 0 0 / 67%);
+  --disabled-opacity: 0.6;
+  --target: 2.75rem;
+  --focus-ring: var(--stroke-strong) solid currentColor;
+  --section-space: clamp(3.5rem, 7vw, 7rem);
+  --container: min(74.25rem, 83%);
+  --header-width: min(78.3rem, 86.4%);
+  --grid-gap: clamp(var(--s4), 6vw, var(--s8));
+  --card-padding: clamp(var(--s2), 3vw, var(--s4));
+
+  /* Component defaults */
+  --nav-height: 5.75rem;
+  --button-height: 3.125rem;
+  --field-edge: #888;
+  --field-surface: var(--paper);
+  --field-error: var(--error);
+  --field-focus: var(--accent-text);
+  --field-border-width: var(--stroke-strong);
+  --field-muted: #707070;
+  --field-disabled-edge: var(--line);
+  --field-height: 3.5rem;
+  --field-padding: var(--space-sm);
+  --field-choice-size: 1.5rem;
+  --hero-panel: color-mix(in srgb, var(--cardboard) 56%, var(--paper));
+  --hero-shadow: 0 var(--stroke) var(--s1) var(--night);
+  --hero-caption: color-mix(in srgb, var(--paper) 78%, var(--night));
+  --hero-title: clamp(2.2rem, 3.4vw, 3.5rem);
+}
+@media (max-width: 70rem) {
+  :root {
+    --container: 92%;
+    --header-width: 96%;
+  }
+}
+@media (max-width: 62.5rem) {
+  :root {
+    --nav-height: 4.875rem;
+  }
+}
+@media (max-width: 64rem) {
+  :root {
+    --hero-title: clamp(1.5rem, 6.5vw, 2.25rem);
+  }
+}
+
+/* Illustration pigments are scoped by purpose, outside the UI palette. */
+:root {
+  --art-pine: #38956d;
+  --art-gold: #ffd35a;
+  --art-pine-lit: #44bd88;
+  --art-lamp-rose: #ff4869;
+  --art-lamp-gold: #ffdf51;
+  --art-lamp-mint: #41ff98;
+  --art-lamp-sky: #42caff;
+  --art-lamp-lilac: #d986ff;
+  --art-wire: #183426;
+  --art-print: #54331e;
+  --art-kraft: #c58a4d;
+  --art-side: #a56733;
+  --art-core: #824522;
+  --art-rim: #cdb17a;
+  --art-lid: #f3d09e;
+  --art-rail: #a7a5a1;
+  --art-steel: #444340;
+  --art-roller: #858482;
+  --art-metal: #c9c8c3;
+  --art-front-light: #e9ba83;
+  --art-front-dark: #cb915b;
+  --art-side-light: #bb8354;
+  --art-side-dark: #875839;
+  --art-cap-light: #ffe2ad;
+  --art-cap-dark: #e1b179;
+  --art-inside: #623a22;
+  --art-stamp: #452913;
+  --art-desk: #dce8e1;
+  --art-peach: #ffb978;
+  --art-tape: #f9dfa4;
+}

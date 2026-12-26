@@ -1,7 +1,8 @@
 'use client';
-import { title, ask, general, topics } from '@/config/content/S30';
-
-import { site } from '@/config/site';
+import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/Action';
+import { ContactButton } from '@/components/ContactButton';
+import { title, ask, topics } from '@/config/content/S30';
 
 import { memo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -38,26 +39,30 @@ const Grain = memo(function Grain({ index }: { index: number }) {
 export default function S30() {
   const [active, setActive] = useState<number | null>(null);
   return (
-    <section id="s30" className="section" aria-labelledby="faq-title">
-      <div className={`wrap ${styles.layout}`}>
-        <h2 id="faq-title">{title}</h2>
+    <Section id="s30" aria-labelledby="faq-title">
+      <Container className={styles.layout}>
+        <Heading level={2} id="faq-title">
+          {title}
+        </Heading>
         <div className={styles.pallet}>
           {topics.map(([question, answer], i) => {
             const open = active === i;
             return (
               <div key={question} className={styles.board}>
                 <Grain index={i} />
-                <h3>
-                  <button
-                    type="button"
-                    data-goal={open ? undefined : 'faq_open'} aria-expanded={open}
+                <Heading level={3}>
+                  <Button
+                    variant="plain"
+
+                    data-goal={open ? undefined : 'faq_open'}
+                    aria-expanded={open}
                     aria-controls={`faq-${i}`}
                     onClick={() => setActive(open ? null : i)}
                   >
                     {question}
                     <ChevronDown className={styles.chevron} aria-hidden="true" />
-                  </button>
-                </h3>
+                  </Button>
+                </Heading>
                 <div id={`faq-${i}`} className={styles.answer} aria-hidden={!open}>
                   <div>
                     <p>{answer}</p>
@@ -67,10 +72,8 @@ export default function S30() {
             );
           })}
         </div>
-        <a className="btn" href={site.phoneHref}>
-              {ask}
-            </a>
-      </div>
-    </section>
+        <ContactButton>{ask}</ContactButton>
+      </Container>
+    </Section>
   );
 }

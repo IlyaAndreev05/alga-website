@@ -68,7 +68,13 @@ export function Carton({ name, icon: Icon }: { name: string; icon: LucideIcon })
         <path fill="url(#case-front)" d="M-97-101H63V0H-97Z" />
       </g>
       <path fill="url(#case-grain)" d="M-97-101H63V0H-97Z" />
-      <path className={s.shine} d="M-96-99H62L96-124" fill="none" stroke="var(--cap-light)" strokeWidth="2" />
+      <path
+        className={s.shine}
+        d="M-96-99H62L96-124"
+        fill="none"
+        stroke="var(--cap-light)"
+        strokeWidth="2"
+      />
       <path
         stroke="var(--stamp)"
         fill="none"
@@ -106,7 +112,7 @@ function route(stage: HTMLElement) {
   const w = stage.clientWidth / scale,
     h = stage.clientHeight / scale;
   const narrow = w < 930;
-  const left = narrow ? Math.max(108, w * 0.20) : w * 0.205,
+  const left = narrow ? Math.max(108, w * 0.2) : w * 0.205,
     y = 122,
     bottom = h - 102;
   const radius = narrow ? 94 : 110;
@@ -173,13 +179,15 @@ export function connectConveyor(
   const location = (i: number) => mod(offset + i / boxes.length, 1) * belt.length;
   let keyboardFocus = false;
   function focusChanged(event: FocusEvent) {
-    keyboardFocus = event.type === 'focusin' &&
-      event.target instanceof Element && event.target.matches('[data-parcel]:focus-visible');
+    keyboardFocus =
+      event.type === 'focusin' &&
+      event.target instanceof Element &&
+      event.target.matches('[data-parcel]:focus-visible');
     schedule();
   }
 
   function draw() {
-    const { w, h, scale, carton, point, length, bottom } = belt;
+    const { w, h, scale, carton, point, bottom } = belt;
     const dock = chosen < 0 ? belt.dock : point(location(chosen))[0];
     boxes.forEach((box, i) => {
       // Only neighbouring parcels can wrap, beyond the edge of the screen.
@@ -209,7 +217,7 @@ export function connectConveyor(
     const base = (bottom + 32) * scale;
     const size = scale * carton;
     const sheetScale = lerp(Math.min(106 / sw, 95 / sh) * size, 1, grow);
-    const finalX = w * scale / 2;
+    const finalX = (w * scale) / 2;
     const cx = lerp(dock * scale - 14 * size, finalX, grow);
     const raised = lerp(base - 54 * size, base - 250 * size, lift);
     const cy = lerp(lerp(raised, sh / 2 + 12, grow), h * scale - sh / 2 - 18, lower);
@@ -290,9 +298,10 @@ export function connectConveyor(
       const goal = belt.length - belt.margin - belt.w + belt.dock;
       const position = location(chosen);
       // Shortcuts may select a parcel on the hidden return run.
-      travel = (position > belt.length - belt.margin
-        ? goal + belt.length - position
-        : Math.max(0, goal - position)) / belt.length;
+      travel =
+        (position > belt.length - belt.margin
+          ? goal + belt.length - position
+          : Math.max(0, goal - position)) / belt.length;
       duration = 1200 + Math.min(1400, travel * belt.length);
       if (!travel) progress = 0.49;
       select(chosen);
@@ -336,8 +345,10 @@ export function connectConveyor(
     schedule();
   });
   const resize = new ResizeObserver(() => {
-    if (stage.clientWidth !== Math.round(belt.w * belt.scale) ||
-        stage.clientHeight !== Math.round(belt.h * belt.scale)) {
+    if (
+      stage.clientWidth !== Math.round(belt.w * belt.scale) ||
+      stage.clientHeight !== Math.round(belt.h * belt.scale)
+    ) {
       belt = route(stage);
     }
     sw = sheet.offsetWidth;

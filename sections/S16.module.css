@@ -1,15 +1,60 @@
-.band{background:var(--ink);color:var(--paper)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s8);align-items:center}
-.grid>div>p{max-width:48ch;margin-top:var(--s3)}
-.sheet{display:grid;gap:var(--s2);min-width:0;background:var(--paper);color:var(--ink);padding:var(--s4);border-radius:var(--radius)}
-.sheet label{display:grid;gap:var(--s1);font-size:var(--small);font-weight:600;min-width:0}
-.required{color:var(--orange)}
-.sheet input:not([type=checkbox]){width:100%;min-width:0}
-.sheet input[type=checkbox]:focus-visible{outline:0.125rem solid var(--orange);outline-offset:0.125rem}
-.measures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1)}
-.sheet .check{display:flex;align-items:flex-start;gap:0.5rem;min-height:2rem}
-.check input{flex:none;accent-color:var(--orange)}
-.check a{text-decoration:underline}
-.sheet p{font-size:var(--small);color:var(--muted)}
-@media(max-width:56.25rem){.grid{grid-template-columns:minmax(0,1fr);gap:var(--s4)}}
-@media(max-width:32.5rem){.measures{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{padding:var(--s3) var(--s2)}}
+.band {
+  background: var(--ink);
+  color: var(--paper);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s8);
+  align-items: center;
+}
+.grid > div > p {
+  max-width: 48ch;
+  margin-top: var(--s3);
+}
+.sheet {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+  padding: var(--s4);
+  border-radius: var(--radius);
+}
+
+.required {
+  color: var(--field-error);
+}
+
+.measures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s1);
+}
+.sheet .check {
+  cursor: pointer;
+  font-size: var(--small);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s1);
+  min-height: 2rem;
+}
+
+.check a {
+  text-decoration: underline;
+}
+
+@media (max-width: 56.25rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+  }
+}
+@media (max-width: 35rem) {
+  .measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sheet {
+    padding: var(--s3) var(--s2);
+  }
+}

@@ -1,0 +1,47 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--s2);
+  align-items: end;
+}
+.filters > div {
+  flex: 1 1 16rem;
+}
+.filters button {
+  min-height: var(--field-height);
+  border: var(--stroke) solid var(--field-edge);
+  border-radius: var(--radius-sm);
+  padding-inline: var(--s2);
+  font-size: var(--small);
+  font-weight: var(--weight-semibold);
+}
+.filters button:hover {
+  background: var(--page);
+}
+.filters button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--ink);
+  outline-color: var(--ink);
+}
+.price {
+  display: block;
+  margin-top: var(--space-xs);
+  color: var(--muted);
+  font-size: var(--small);
+}
+.quantity {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+}
+.jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--target);
+  color: var(--accent-text);
+  font-size: var(--small);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+}

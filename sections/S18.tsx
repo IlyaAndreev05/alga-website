@@ -1,8 +1,10 @@
 'use client';
+import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
+import { LinkButton } from '@/components/ui/Action';
 import { content, steps } from '@/config/content/S18';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import styles from './S18.module.css';
 
 function Order({ step }: { step: number }) {
@@ -13,7 +15,7 @@ function Order({ step }: { step: number }) {
         {Array.from({ length: 19 }, (_, i) => (
           <circle key={i} cx={44 + i * 24} cy="257" r="7" fill="var(--milk)" />
         ))}
-        <g className={styles.parcel} style={{ transform: step === 3 ? 'translateX(92px)' : 'none' }}>
+        <g className={styles.parcel} transform={step === 3 ? 'translate(92 0)' : undefined}>
           <path
             opacity={step === 0 || step >= 2 ? 0 : 1}
             fill="var(--muted)"
@@ -23,18 +25,21 @@ function Order({ step }: { step: number }) {
             <g
               key={fill}
               className={styles.shirt}
-              style={{
-                transform:
-                  step === 0
-                    ? `translate(${i ? 355 : 165}px, 40px) rotate(${i ? 9 : -9}deg)`
-                    : `translate(${i ? 297 : 218}px, ${step === 1 ? 61 : 135}px) scale(.6)`,
-              }}
+              transform={
+                step === 0
+                  ? `translate(${i ? 355 : 165} 40) rotate(${i ? 9 : -9})`
+                  : `translate(${i ? 297 : 218} ${step === 1 ? 61 : 135}) scale(.6)`
+              }
             >
               <path
                 fill={fill}
                 d="M-29 0L-64 12L-96 67L-62 87L-51 68V181H51V68L62 87L96 67L64 12L29 0Q0 35 -29 0Z"
               />
-              <path d="M-39 4Q0 54 39 4M-51 171H51M-90 58L-57 77M90 58L57 77" fill="none" strokeWidth="2" />
+              <path
+                d="M-39 4Q0 54 39 4M-51 171H51M-90 58L-57 77M90 58L57 77"
+                fill="none"
+                strokeWidth="2"
+              />
               <path d="M12 52H41V78L26 84L12 78Z" fill="none" />
             </g>
           ))}
@@ -55,10 +60,10 @@ function Order({ step }: { step: number }) {
 export default function S18() {
   const [step, setStep] = useState(0);
   return (
-    <section id="s18" className={`section ${styles.section}`}>
-      <div className={`wrap ${styles.layout}`}>
+    <Section id="s18" className={styles.section}>
+      <Container className={styles.layout}>
         <header className={styles.intro}>
-          <h2>{content.title}</h2>
+          <Heading level={2}>{content.title}</Heading>
           <p>{content.copy}</p>
         </header>
         <figure className={styles.figure}>
@@ -66,20 +71,18 @@ export default function S18() {
           <figcaption className="small">{content.order}</figcaption>
         </figure>
         <div className={styles.detail}>
-          <div className={styles.steps} role="group" aria-label={content.stages}>
-            {steps.map(([name], index) => (
-              <button type="button" key={name} aria-pressed={index === step} onClick={() => setStep(index)}>
-                {name}
-              </button>
-            ))}
-          </div>
+          <ChoiceGroup
+            className={styles.steps}
+            label={content.stages}
+            options={steps.map(([name]) => name)}
+            value={step}
+            onChange={setStep}
+          />
           <p aria-live="polite">{steps[step][1]}</p>
-          <p className="small">{content.timing}</p>
-          <Link className="btn" href="/fbs">
-            {content.button}
-          </Link>
+          <Text tone="small">{content.timing}</Text>
+          <LinkButton href="/fbs">{content.button}</LinkButton>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

@@ -44,7 +44,9 @@ function scene(svg: SVGSVGElement) {
     transform('rear-wheel', `rotate(${((drive / 28) * 180) / Math.PI} 309 184)`);
     transform('driver-head-sway', `rotate(${3 * sway + 2 * pressure} 235 83)`);
     transform('driver-torso', `rotate(${1.7 * sway} 238 124)`);
-    parts.get('driver-arm')!.setAttribute('d', `M${226 + 0.9 * sway} 94L213 ${104 + 0.8 * sway}L194 108`);
+    parts
+      .get('driver-arm')!
+      .setAttribute('d', `M${226 + 0.9 * sway} 94L213 ${104 + 0.8 * sway}L194 108`);
     parts.get('driver-sleeve')!.setAttribute('d', `M${226 + 0.9 * sway} 94L220 100`);
     pulses.forEach((path) =>
       path.setAttribute('stroke-dashoffset', String(0.04 - 1.08 * ramp(p, 0.37, 0.91))),
@@ -221,7 +223,12 @@ export default function ShipmentLift({ allocation }: { allocation: string }) {
               stroke="var(--rim)"
               strokeWidth="2.9"
             />
-            <path d="M185 104L194 108l7 -1" stroke="var(--muted)" strokeWidth="1.5" strokeLinecap="round" />
+            <path
+              d="M185 104L194 108l7 -1"
+              stroke="var(--muted)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
             <circle cx="194" cy="108" r="2.4" fill="var(--steel)" />
             <path
               d="M215 138v-9h29l8 9v9h-36m30-17c8-8 12-17 13-27l6 1c2 14-1 26-9 37"
@@ -393,7 +400,12 @@ export default function ShipmentLift({ allocation }: { allocation: string }) {
                 strokeWidth="1.3"
               />
               <path d="M128 54v9m0 12v6" stroke="var(--glint)" strokeWidth="1.2" />
-              <path d="m124 140 21 9 4 13-23-8Z" fill="var(--muted)" stroke="var(--rim)" strokeWidth="1.4" />
+              <path
+                d="m124 140 21 9 4 13-23-8Z"
+                fill="var(--muted)"
+                stroke="var(--rim)"
+                strokeWidth="1.4"
+              />
               <circle cx="128" cy="145" r="2" fill="var(--line)" />
             </g>
             <path data-part="piston" stroke="var(--line)" strokeWidth="3.3" />
@@ -461,7 +473,14 @@ export default function ShipmentLift({ allocation }: { allocation: string }) {
                   strokeOpacity=".66"
                   strokeWidth="1.8"
                 />
-                <circle cx="149" cy="177" r="20" fill="var(--steel)" stroke="var(--ink)" strokeWidth="2.2" />
+                <circle
+                  cx="149"
+                  cy="177"
+                  r="20"
+                  fill="var(--steel)"
+                  stroke="var(--ink)"
+                  strokeWidth="2.2"
+                />
                 <circle
                   cx="149"
                   cy="177"
@@ -476,7 +495,14 @@ export default function ShipmentLift({ allocation }: { allocation: string }) {
                   strokeWidth="2.6"
                   strokeLinecap="round"
                 />
-                <circle cx="149" cy="177" r="3.7" fill="var(--rim)" stroke="var(--muted)" strokeWidth=".8" />
+                <circle
+                  cx="149"
+                  cy="177"
+                  r="3.7"
+                  fill="var(--rim)"
+                  stroke="var(--muted)"
+                  strokeWidth=".8"
+                />
                 <path
                   d="M128 148l5 4m40 46 3 2m-56-24h4m49-20 3-4"
                   stroke="var(--muted)"
@@ -496,9 +522,23 @@ export default function ShipmentLift({ allocation }: { allocation: string }) {
             stroke="var(--rim)"
             strokeWidth="1.3"
           />
-          <circle cx="309" cy="184" r="22.5" stroke="var(--muted)" strokeOpacity=".7" strokeWidth="1.8" />
+          <circle
+            cx="309"
+            cy="184"
+            r="22.5"
+            stroke="var(--muted)"
+            strokeOpacity=".7"
+            strokeWidth="1.8"
+          />
           <circle cx="309" cy="184" r="16" fill="var(--steel)" stroke="var(--ink)" strokeWidth="2" />
-          <circle cx="309" cy="184" r="10.9" fill="var(--muted)" stroke="var(--steel)" strokeWidth="1.1" />
+          <circle
+            cx="309"
+            cy="184"
+            r="10.9"
+            fill="var(--muted)"
+            stroke="var(--steel)"
+            strokeWidth="1.1"
+          />
           <path
             d="M309 176h.01m6.8 4h.01m0 8h.01m-6.8 4h.01m-6.8-4h.01m0-8h.01"
             stroke="var(--wood)"
@@ -540,7 +580,12 @@ export default function ShipmentLift({ allocation }: { allocation: string }) {
                 stroke="var(--wood)"
                 strokeWidth="1.25"
               />
-              <path d="M2 3H118M51 2h18v18H51Z" stroke="var(--tape)" strokeWidth="2" fill="var(--tape)" />
+              <path
+                d="M2 3H118M51 2h18v18H51Z"
+                stroke="var(--tape)"
+                strokeWidth="2"
+                fill="var(--tape)"
+              />
               <path
                 d="M100 56V46m-3 3 3-3 3 3m6 7V46m-3 3 3-3 3 3m-16 10h19"
                 stroke="var(--wood)"

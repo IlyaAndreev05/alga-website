@@ -7,10 +7,10 @@
   display: flex;
   align-items: center;
   gap: var(--s1);
-  min-height: 2.75rem;
+  min-height: var(--target);
   text-decoration: underline;
   text-decoration-color: var(--line);
-  text-underline-offset: 0.3125rem;
+  text-underline-offset: var(--space-xs);
 }
 .page a:hover {
   text-decoration-color: var(--orange);
@@ -55,7 +55,7 @@
 .hero p,
 .body p {
   margin-block: var(--s2);
-  line-height: 1.6;
+  line-height: var(--leading-prose);
 }
 .hero p:last-child,
 .row p {
@@ -63,12 +63,12 @@
 }
 .row {
   grid-template-columns: 20% 1fr auto;
-  border-top: 0.0625rem solid var(--line);
+  border-top: var(--stroke) solid var(--line);
   padding-block: var(--s3);
 }
 .row img {
   aspect-ratio: 1.65;
-  border-radius: var(--s2);
+  border-radius: var(--radius-md);
   object-position: 50% 32%;
 }
 .row p {
@@ -105,7 +105,7 @@
   gap: var(--s2);
   cursor: pointer;
   padding-block: var(--s1);
-  min-height: 2.75rem;
+  min-height: var(--target);
   margin-top: var(--s1);
 }
 .checks input {

@@ -1,4 +1,6 @@
-import { publicPath } from '@/lib/paths';
+import { Heading, Text } from '@/components/ui/Primitives';
+import { LinkButton } from '@/components/ui/Action';
+import { BlogPhoto } from '@/components/BlogPhoto';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
@@ -34,17 +36,21 @@ export default async function Article({ params }: Props) {
         }}
       />
       <Link href="/blog" className={s.back}>
-        <ArrowLeft size={20} aria-hidden />
+        <ArrowLeft size="var(--icon-md)" aria-hidden />
         {copy.back}
       </Link>
       <header className={s.hero}>
-        <img src={publicPath('/images/' + p.photo + '.webp')} alt="" />
+        <BlogPhoto photo={p.photo} hero />
         <div>
           {!p.story && <span className="kicker">{p.tag}</span>}
-          <h1>{p.title}</h1>
-          {p.story && <p><em>{p.tag}</em></p>}
+          <Heading level={1}>{p.title}</Heading>
+          {p.story && (
+            <p>
+              <em>{p.tag}</em>
+            </p>
+          )}
           <p>{p.lead}</p>
-          {p.story ? <p>{p.story.introduction}</p> : <p className="small">{p.status}</p>}
+          {p.story ? <p>{p.story.introduction}</p> : <Text tone="small">{p.status}</Text>}
         </div>
       </header>
       <div className={s.body}>
@@ -61,20 +67,30 @@ export default async function Article({ params }: Props) {
         <div>
           {p.sections.map(([title, ...paragraphs], i) => (
             <section id={'part-' + i} key={title}>
-              <h2 className="lead">{title}</h2>
-              {paragraphs.map(text => <p key={text}>{text}</p>)}
+              <Heading level={2} className="lead">
+                {title}
+              </Heading>
+              {paragraphs.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
               {p.story && i === p.sections.length - 1 && (
                 <>
-                  <p><strong>{p.story.motto}</strong></p>
+                  <p>
+                    <strong>{p.story.motto}</strong>
+                  </p>
                   <p>{p.story.closing}</p>
-                  <p className="small"><em>{p.status}</em></p>
+                  <Text tone="small">
+                    <em>{p.status}</em>
+                  </Text>
                 </>
               )}
             </section>
           ))}
           {p.checks && (
             <section id="checklist" className={s.checks}>
-              <h2 className="lead">{copy.checklist}</h2>
+              <Heading level={2} className="lead">
+                {copy.checklist}
+              </Heading>
               {p.checks.map((item) => (
                 <label key={item}>
                   <input className="ym-disable-keys" type="checkbox" />
@@ -85,27 +101,31 @@ export default async function Article({ params }: Props) {
           )}
           {p.sources && (
             <section id="sources">
-              <h2 className="lead">{copy.sources}</h2>
+              <Heading level={2} className="lead">
+                {copy.sources}
+              </Heading>
               {p.sources.map((source) => (
                 <a href={source.href} key={source.href}>
                   {source.name}
-                  <ArrowUpRight size={18} aria-hidden />
+                  <ArrowUpRight size="var(--icon-sm)" aria-hidden />
                 </a>
               ))}
             </section>
           )}
-          <Link href="/calculator" className="btn hot">
+          <LinkButton variant="primary" href="/calculator">
             {copy.action}
-          </Link>
+          </LinkButton>
         </div>
       </div>
       <Link href={'/blog/' + next.slug} className={s.row}>
-        <img src={publicPath('/images/' + next.photo + '.webp')} alt="" loading="lazy" />
+        <BlogPhoto photo={next.photo} />
         <div>
           <span className="kicker">{copy.next}</span>
-          <h2 className="lead">{next.title}</h2>
+          <Heading level={2} className="lead">
+            {next.title}
+          </Heading>
         </div>
-        <ArrowUpRight size={32} aria-hidden />
+        <ArrowUpRight size="var(--icon-lg)" aria-hidden />
       </Link>
     </article>
   );

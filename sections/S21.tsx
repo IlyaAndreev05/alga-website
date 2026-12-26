@@ -1,4 +1,7 @@
 'use client';
+import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
+import { Button } from '@/components/ui/Action';
 import { tour } from '@/config/content/S21';
 
 import { Pause, Play } from 'lucide-react';
@@ -87,35 +90,34 @@ export default function S21() {
     return () => window.clearTimeout(timer);
   }, [playing, zone]);
   return (
-    <section id="s21" className="section">
-      <div className={`wrap ${s.layout}`}>
-        <h2>{tour.title}</h2>
-        <p className={s.copy}>{tour.intro}</p>
+    <Section id="s21">
+      <Container className={s.layout}>
+        <Heading level={2}>{tour.title}</Heading>
+        <p>{tour.intro}</p>
         <div className={s.controls}>
-          <div className={s.zones}>
-            {tour.zones.map(([name], i) => (
-              <button key={name} aria-pressed={i === zone} onClick={() => setZone(i)}>
-                {name}
-              </button>
-            ))}
-          </div>
-          <button
-            className="btn"
+          <ChoiceGroup
+            className={s.zones}
+            label={tour.label}
+            options={tour.zones.map(([name]) => name)}
+            value={zone}
+            onChange={setZone}
+          />
+          <Button
             onClick={() => {
               setPlaying(!playing);
               setStarted(true);
             }}
           >
-            {playing ? <Pause size={18} /> : <Play size={18} />}
+            {playing ? <Pause size="var(--icon-sm)" /> : <Play size="var(--icon-sm)" />}
             {playing ? tour.pause : started ? tour.resume : tour.start}
-          </button>
+          </Button>
         </div>
         <figure className={s.scene} data-playing={playing}>
-          <p className="kicker">{tour.label}</p>
+          <Text tone="kicker">{tour.label}</Text>
           <Warehouse zone={zone} key={zone} />
           <figcaption aria-live="polite">{tour.zones[zone][1]}</figcaption>
         </figure>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

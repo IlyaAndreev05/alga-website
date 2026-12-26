@@ -1,0 +1,230 @@
+.mast,
+.mast nav,
+.logo,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.mast {
+  justify-content: space-between;
+  font-size: var(--small);
+  font-weight: var(--weight-semibold);
+}
+
+.mast nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+}
+.logo svg {
+  width: 8rem;
+  height: auto;
+}
+.tools {
+  gap: var(--s1);
+}
+.tools :global(.btn) {
+  min-height: var(--target);
+  padding-inline: var(--s2);
+}
+
+.menu {
+  display: none;
+}
+@media (max-width: 62.5rem) {
+  .menu {
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+  }
+  .mast nav {
+    display: none;
+  }
+  .mast nav.open {
+    position: absolute;
+    display: grid;
+    inset: 100% 0 auto;
+    z-index: var(--layer-menu);
+
+    padding: var(--s3);
+  }
+  .mast {
+    gap: var(--space-xs);
+  }
+  .mast .tools :global(.btn) {
+    display: none;
+  }
+  .mast nav.open {
+    gap: var(--s1);
+    max-height: calc(100dvh - var(--nav-height) - var(--s2));
+    overflow-y: auto;
+  }
+  .mast nav.open > a {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+}
+@media (width > 62.5rem) {
+  .mast nav :global(.btn) {
+    display: none;
+  }
+}
+.shell {
+  position: sticky;
+  top: 0;
+  pointer-events: none;
+  z-index: var(--layer-header);
+  padding-top: var(--s2);
+  height: var(--nav-height);
+}
+.mast {
+  position: relative;
+  background: color-mix(in srgb, var(--ink) 85%, transparent);
+  -webkit-backdrop-filter: blur(1.25rem) saturate(135%);
+  backdrop-filter: blur(1.25rem) saturate(135%);
+  color: var(--paper);
+  width: var(--header-width);
+  padding: var(--space-sm) var(--s2) var(--space-sm) var(--s4);
+  border-radius: var(--radius-pill);
+  min-height: 4.375rem;
+  pointer-events: auto;
+  box-shadow: var(--shadow);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.mast .logo svg {
+  width: clamp(5.625rem, 12vw, 8rem);
+}
+.phone {
+  display: grid;
+  align-content: center;
+  min-height: var(--target);
+  white-space: nowrap;
+  font-size: var(--small);
+  line-height: var(--leading-tight);
+  margin-right: var(--s1);
+}
+.phone small {
+  font-size: var(--caption);
+  font-weight: var(--weight-regular);
+  color: var(--milk);
+}
+.phone:hover span {
+  text-decoration: underline;
+}
+@media (max-width: 71.875rem) {
+  .brand {
+    gap: var(--s2);
+  }
+  .phone {
+    margin-right: 0;
+  }
+}
+.mast .tools {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.mast :focus-visible {
+  outline-color: var(--paper);
+}
+@media (width > 62.5rem) {
+  .mast nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+@media (width > 62.5rem) and (max-width: 88rem) {
+  .mast :global(.outline) span {
+    display: none;
+  }
+  .mast :global(.outline) {
+    width: var(--target);
+    padding: 0;
+  }
+}
+@media (width > 62.5rem) {
+  .mast nav {
+    gap: var(--s2);
+  }
+  .mast .tools :global(.btn) {
+    padding-inline: var(--space-sm);
+  }
+}
+@media (width > 62.5rem) and (max-width: 65.625rem) {
+  .mast .tools :global(.hot) svg {
+    display: none;
+  }
+}
+@media (width > 88rem) {
+  .mast .tools {
+    font-size: var(--caption);
+  }
+  .phone {
+    font-size: var(--caption);
+  }
+}
+.shell + main:has(> :global(#s01)) {
+  margin-top: calc(-1 * var(--nav-height));
+}
+@media (max-width: 62.5rem) {
+  .shell {
+    padding-top: var(--space-sm);
+  }
+  .mast {
+    min-height: 3.75rem;
+    width: calc(100% - 1.5rem);
+    padding: var(--s1) var(--s1) var(--s1) var(--s2);
+  }
+  .mast nav.open {
+    background: var(--ink);
+    border-radius: var(--radius);
+    margin-top: var(--s1);
+  }
+}
+@media (max-width: 26.5625rem) {
+  .mast {
+    width: calc(100% - 1rem);
+    padding-inline: var(--s1) var(--space-xs);
+  }
+  .brand {
+    gap: var(--space-xs);
+  }
+  .phone {
+    margin-right: 0;
+  }
+}
+@media (max-width: 22.5rem) {
+  .phone {
+    font-size: var(--caption);
+  }
+  .mast .tools {
+    gap: var(--space-xs);
+  }
+}
+
+@media (max-width: 23.4375rem) {
+  .phone small {
+    display: none;
+  }
+  .phone {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: var(--leading-tight);
+  }
+  .mast .tools {
+    min-width: 0;
+  }
+  .mast .menu {
+    flex-shrink: 0;
+  }
+}
+.mast nav a:not(:global(.btn)) {
+  font-weight: var(--weight-medium);
+}

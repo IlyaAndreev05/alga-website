@@ -1,4 +1,5 @@
 'use client';
+import { IconButton } from '@/components/ui/Action';
 import { t } from '@/config/content/PackingTape';
 import { useEffect, useRef, useState } from 'react';
 import s from './PackingTape.module.css';
@@ -23,7 +24,13 @@ function Roll() {
           <path d="M-4 -51H4V-38H-4Z" fill="var(--ink)" />
           <path d="M-25 30Q-10 41 9 38" fill="none" stroke="var(--orange)" strokeWidth="5" />
         </g>
-        <path d="M-33 -34Q-10 -52 14 -44" fill="none" stroke="var(--paper)" strokeWidth="5" opacity=".65" />
+        <path
+          d="M-33 -34Q-10 -52 14 -44"
+          fill="none"
+          stroke="var(--paper)"
+          strokeWidth="5"
+          opacity=".65"
+        />
       </g>
     </g>
   );
@@ -49,14 +56,13 @@ export default function PackingTape() {
   }, []);
 
   return (
-    <button
-      type="button"
+    <IconButton
       ref={button}
       className={s.scene}
       data-visible={visible}
       disabled={reduced}
       aria-hidden={reduced}
-      aria-label={t.replay}
+      aria-label={t.replay + ' «' + t.brand + '»'}
       onClick={() => setPlay((n) => n + 1)}
     >
       <svg viewBox="-12 -185 601 362" aria-hidden="true" strokeLinejoin="round">
@@ -74,11 +80,18 @@ export default function PackingTape() {
             <stop offset="1" stopColor="var(--lid)" />
           </linearGradient>
           <linearGradient id="s16-film" x2="0" y2="1">
-            {[.78, .28, .12, .52, .11, .22, .82].map((opacity, i) => (
+            {[0.78, 0.28, 0.12, 0.52, 0.11, 0.22, 0.82].map((opacity, i) => (
               <stop key={i} offset={i / 6} stopColor="var(--paper)" stopOpacity={opacity} />
             ))}
           </linearGradient>
-          <linearGradient id="s16-shell" gradientUnits="userSpaceOnUse" x1="-29" y1="-43" x2="29" y2="43">
+          <linearGradient
+            id="s16-shell"
+            gradientUnits="userSpaceOnUse"
+            x1="-29"
+            y1="-43"
+            x2="29"
+            y2="43"
+          >
             {['rim', 'milk', 'core', 'milk', 'rim'].map((color, i) => (
               <stop key={i} offset={i / 4} stopColor={`var(--${color})`} />
             ))}
@@ -93,13 +106,25 @@ export default function PackingTape() {
             <stop offset=".48" stopColor="var(--print)" />
             <stop offset="1" stopColor="var(--cardboard)" />
           </linearGradient>
-          <clipPath id="s16-front-opening"><circle r="34" /></clipPath>
+          <clipPath id="s16-front-opening">
+            <circle r="34" />
+          </clipPath>
           <mask id="s16-hole" maskUnits="userSpaceOnUse" x="-60" y="-80" width="150" height="140">
             <rect x="-60" y="-80" width="150" height="140" fill="var(--white)" />
-            <circle cx="29.44" cy="-20.24" r="34" clipPath="url(#s16-front-opening)" fill="var(--black)" />
+            <circle
+              cx="29.44"
+              cy="-20.24"
+              r="34"
+              clipPath="url(#s16-front-opening)"
+              fill="var(--black)"
+            />
           </mask>
           <pattern id="s16-grain" patternUnits="userSpaceOnUse" width="24" height="24">
-            <path d="M0 0V24M5 0V24M10 0V24M15 0V24M20 0V24M1 3l4 1m6 8h3m4 10h2M5 16h2m11-9h3" stroke="var(--print)" opacity=".11" />
+            <path
+              d="M0 0V24M5 0V24M10 0V24M15 0V24M20 0V24M1 3l4 1m6 8h3m4 10h2M5 16h2m11-9h3"
+              stroke="var(--print)"
+              opacity=".11"
+            />
             <path d="M7 2h4m4 14h3M1 20h4m15-7h2" stroke="var(--milk)" opacity=".4" />
           </pattern>
         </defs>
@@ -110,14 +135,33 @@ export default function PackingTape() {
         <path d="M0 0H436L577 -97" stroke="var(--lid)" strokeWidth="2" fill="none" />
         <path d="M70.4 -48.4H506.4V8" stroke="var(--print)" strokeWidth="2.8" fill="none" />
         <g fill="var(--print)">
-          <text x="29" y="80" fontSize="74" fontWeight="700" letterSpacing="-4">{t.brand}</text>
-          <path d="M35 133H68M43 127V104l-7 8m7-8 7 8m10 15V104l-7 8m7-8 7 8" fill="none" stroke="var(--print)" strokeWidth="3" />
-          <path d="M301 117H405" stroke="var(--print)" strokeWidth="32" strokeDasharray="4 2 2 3 6 2 1 4 3 1" />
+          <text x="29" y="80" fontSize="74" fontWeight="700" letterSpacing="-4">
+            {t.brand}
+          </text>
+          <path
+            d="M35 133H68M43 127V104l-7 8m7-8 7 8m10 15V104l-7 8m7-8 7 8"
+            fill="none"
+            stroke="var(--print)"
+            strokeWidth="3"
+          />
+          <path
+            d="M301 117H405"
+            stroke="var(--print)"
+            strokeWidth="32"
+            strokeDasharray="4 2 2 3 6 2 1 4 3 1"
+          />
         </g>
         <g key={play}>
           <g transform="translate(55.68 -38.28) skewX(-55.49)">
             <g className={s.strip}>
-              <rect y="-20.24" width="436" height="20.24" fill="url(#s16-film)" stroke="var(--paper)" strokeOpacity=".58" />
+              <rect
+                y="-20.24"
+                width="436"
+                height="20.24"
+                fill="url(#s16-film)"
+                stroke="var(--paper)"
+                strokeOpacity=".58"
+              />
               <path d="M66 -20H90L126 0H106ZM324 -20H333L362 0H355Z" fill="var(--paper)" opacity=".45" />
             </g>
           </g>
@@ -133,6 +177,6 @@ export default function PackingTape() {
           </g>
         </g>
       </svg>
-    </button>
+    </IconButton>
   );
 }

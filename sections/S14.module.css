@@ -19,12 +19,12 @@
   flex-wrap: wrap;
 }
 .switch button {
-  min-height: 2.875rem;
+  min-height: var(--target);
   padding: var(--s1) var(--s2);
-  border: 0.0625rem solid var(--ink);
+  border: var(--stroke) solid var(--ink);
   border-radius: var(--radius);
   font-weight: var(--weight-semibold);
-  transition: background 0.18s;
+  transition: background var(--motion-fast) var(--ease);
 }
 .switch button:hover {
   background: var(--paper);

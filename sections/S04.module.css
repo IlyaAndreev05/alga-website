@@ -26,8 +26,8 @@
 }
 .reason {
   max-width: 56ch;
-  font-size: clamp(1rem, 1.18vw, 1.125rem);
-  line-height: 1.45;
+  font-size: var(--body);
+  line-height: var(--leading-body);
   text-wrap: pretty;
 }
 .reason strong {
@@ -47,7 +47,7 @@
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
-  border-left: 0.125rem dashed var(--ink);
+  border-left: var(--stroke-strong) dashed var(--ink);
 }
 .cut {
   position: absolute;
@@ -112,7 +112,7 @@
   .stub::before {
     inset: 0 0 auto;
     border: 0;
-    border-top: 0.125rem dashed var(--ink);
+    border-top: var(--stroke-strong) dashed var(--ink);
   }
   .cut {
     left: 19%;

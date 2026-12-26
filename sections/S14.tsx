@@ -1,7 +1,9 @@
 'use client';
-import { copy, examples } from '@/config/content/S14';
+import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
+import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
 
-import { site } from '@/config/site';
+import { ContactButton } from '@/components/ContactButton';
+import { copy, examples } from '@/config/content/S14';
 
 import { useState } from 'react';
 import styles from './S14.module.css';
@@ -75,33 +77,31 @@ export default function S14() {
   const [index, setIndex] = useState(0);
   const item = examples[index];
   return (
-    <section id="s14" className={`section ${styles.section}`}>
-      <div className={`wrap ${styles.grid}`}>
+    <Section id="s14" className={styles.section}>
+      <Container className={styles.grid}>
         <div className={styles.heading}>
-          <h2>{copy.title}</h2>
+          <Heading level={2}>{copy.title}</Heading>
           <p>{copy.select}</p>
-          <div className={styles.switch} role="group" aria-label={copy.select}>
-            {examples.map(({ name }, i) => (
-              <button key={name} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-                {name}
-              </button>
-            ))}
-          </div>
+          <ChoiceGroup
+            className={styles.switch}
+            label={copy.select}
+            options={examples.map(({ name }) => name)}
+            value={index}
+            onChange={setIndex}
+          />
         </div>
         <Sample index={index} />
         <div className={styles.result}>
           <div aria-live="polite" aria-atomic="true">
-            <h3>{item.goal}</h3>
+            <Heading level={3}>{item.goal}</Heading>
             <p>{item.method}</p>
-            <p className="small">
+            <Text tone="small">
               <strong>{copy.materials}</strong> — {item.materials}
-            </p>
+            </Text>
           </div>
-          <a className="btn" href={site.phoneHref}>
-              {copy.button}
-            </a>
+          <ContactButton>{copy.button}</ContactButton>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

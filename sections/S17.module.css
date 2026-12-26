@@ -19,25 +19,25 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 2.75rem 5.25rem 2.75rem;
   align-items: center;
-  padding-block: 0.25rem;
-  border-top: 0.0625rem solid var(--line);
+  padding-block: var(--space-xs);
+  border-top: var(--stroke) solid var(--line);
 }
 .row button {
   display: grid;
   place-items: center;
-  height: 2.75rem;
-  border-radius: 50%;
+  height: var(--target);
+  border-radius: var(--radius-circle);
 }
 .row button:hover:enabled {
   background: var(--milk);
 }
 .row button:disabled {
-  opacity: 0.35;
+  opacity: var(--disabled-opacity);
   cursor: default;
 }
 .row input {
   text-align: center;
-  height: 2.75rem;
+  height: var(--target);
   min-width: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -61,7 +61,7 @@
 .destinations b {
   display: block;
   font-size: var(--sub);
-  line-height: 1.2;
+  line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
 .origin {
@@ -80,7 +80,7 @@
 }
 .map strong {
   font-size: var(--sub);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-tight);
 }
 .map p {
   margin-top: var(--s1);
@@ -88,7 +88,7 @@
 /* При выборе склада линия показывает путь от Казани к нему. */
 @media (prefers-reduced-motion: no-preference) {
   .route {
-    transition: stroke-dashoffset 0.48s ease-out;
+    transition: stroke-dashoffset var(--motion-slow) var(--ease);
   }
 }
 @media (max-width: 56.25rem) {

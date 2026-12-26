@@ -5,7 +5,7 @@
 .layout {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
-  gap: clamp(var(--s4), 7vw, 7.75rem);
+  gap: var(--grid-gap);
   align-items: center;
 }
 .intro,
@@ -36,7 +36,7 @@
   top: 61%;
   width: var(--s4);
   height: var(--s4);
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--ink);
   left: calc(-1 * var(--s2));
 }
@@ -54,13 +54,13 @@
   align-items: center;
   gap: var(--s2);
   padding-block: var(--s2);
-  border-bottom: 0.0625rem dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-bottom: var(--stroke) dashed color-mix(in srgb, var(--ink) 45%, transparent);
 }
 .pass li:first-child {
   padding-top: 0;
 }
 .pass li span {
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   display: grid;
   place-items: center;
   flex: 0 0 var(--s4);
