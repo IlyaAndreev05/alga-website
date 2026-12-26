@@ -23,7 +23,7 @@
 }
 .links a:last-child {
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 0.25rem;
 }
 .screen {
   background: var(--ink);
@@ -57,11 +57,11 @@
   left: var(--s1);
   border-radius: 50%;
   background: var(--ink);
-  padding: 10px;
-  width: 40px;
-  height: 40px;
+  padding: 0.625rem;
+  width: 2.5rem;
+  height: 2.5rem;
 }
-@media (max-width: 850px) {
+@media (max-width: 53.125rem) {
   .grid { grid-template-columns: 100%; }
   .screen figcaption { padding-inline: var(--s1); }
 }

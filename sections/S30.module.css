@@ -18,8 +18,8 @@
   --timber: color-mix(in srgb, var(--oak) 52%, var(--ink));
   --edge: color-mix(in srgb, var(--oak) 68%, var(--ink));
   --nail: color-mix(in srgb, var(--timber) 52%, var(--ink));
-  --inset: clamp(32px, 4vw, 64px);
-  --depth: 5px;
+  --inset: clamp(2rem, 4vw, 4rem);
+  --depth: 0.3125rem;
   --travel: 430ms cubic-bezier(0.35, 0, 0.2, 1);
 }
 
@@ -48,13 +48,13 @@
   isolation: isolate;
   overflow: clip;
   background: var(--face);
-  border: 1px solid var(--edge);
-  border-radius: 4px;
+  border: 0.0625rem solid var(--edge);
+  border-radius: 0.25rem;
   box-shadow:
-    inset 0 2px color-mix(in srgb, var(--milk) 60%, transparent),
-    inset 0 -2px color-mix(in srgb, var(--edge) 25%, transparent),
+    inset 0 0.125rem color-mix(in srgb, var(--milk) 60%, transparent),
+    inset 0 -0.125rem color-mix(in srgb, var(--edge) 25%, transparent),
     0 var(--depth) var(--timber),
-    0 8px 9px color-mix(in srgb, var(--ink) 16%, transparent);
+    0 0.5rem 0.5625rem color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
 .board:nth-child(even) {
@@ -65,7 +65,7 @@
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 300px;
+  height: 18.75rem;
   mask-image: linear-gradient(var(--ink) 35%, transparent);
   z-index: -1;
   color: var(--timber);
@@ -85,7 +85,7 @@
   font-weight: var(--weight-semibold);
   letter-spacing: -0.035em;
   line-height: 1.15;
-  outline-offset: -4px;
+  outline-offset: -0.25rem;
 }
 
 .board button::before,
@@ -94,8 +94,8 @@
   position: absolute;
   top: var(--s2);
   bottom: var(--s2);
-  left: calc(var(--inset) / 2 - 5px);
-  width: 10px;
+  left: calc(var(--inset) / 2 - 0.3125rem);
+  width: 0.625rem;
   --pin: radial-gradient(
     circle at 43% 43%,
     var(--muted) 24%,
@@ -105,20 +105,20 @@
     transparent 70%
   );
   background:
-    var(--pin) top / 10px 10px no-repeat,
-    var(--pin) bottom / 10px 10px no-repeat;
+    var(--pin) top / 0.625rem 0.625rem no-repeat,
+    var(--pin) bottom / 0.625rem 0.625rem no-repeat;
 }
 
 .board button::after {
   left: auto;
-  right: calc(var(--inset) / 2 - 5px);
+  right: calc(var(--inset) / 2 - 0.3125rem);
 }
 
 .chevron {
   flex: none;
-  width: clamp(32px, 3vw, 44px);
+  width: clamp(2rem, 3vw, 2.75rem);
   height: auto;
-  padding: 4px;
+  padding: 0.25rem;
   transition:
     transform var(--travel),
     background 0.2s;
@@ -163,14 +163,14 @@
   padding: 0 var(--inset) var(--s3);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 56.25rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .pallet {
     grid-area: auto;
-    --inset: clamp(24px, 6vw, 40px);
+    --inset: clamp(1.5rem, 6vw, 2.5rem);
   }
 
   .board button {

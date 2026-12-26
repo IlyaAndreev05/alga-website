@@ -37,14 +37,14 @@
 .row input {
   width: 5em;
   border-radius: var(--s1);
-  padding: 4px var(--s1);
+  padding: 0.25rem var(--s1);
 }
 .slider {
   display: block;
   width: 100%;
   margin: 0;
   accent-color: var(--ink);
-  height: 44px;
+  height: 2.75rem;
   cursor: grab;
 }
 .sheet {
@@ -58,7 +58,7 @@
 .chart {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: clamp(3px, 0.5vw, 8px);
+  gap: clamp(0.1875rem, 0.5vw, 0.5rem);
 }
 .chart i {
   aspect-ratio: 1.04;
@@ -94,8 +94,8 @@
 .totals span:before {
   content: '';
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 0.625rem;
+  height: 0.625rem;
   background: var(--ink);
   margin-right: var(--s1);
 }
@@ -106,7 +106,7 @@
   display: block;
   margin-top: var(--s1);
 }
-@media (max-width: 950px) {
+@media (max-width: 59.375rem) {
   .grid {
     grid-template-columns: 1fr;
     gap: var(--s4);
@@ -121,7 +121,7 @@
     margin-top: 0;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 30rem) {
   .sheet {
     padding: var(--s2);
   }

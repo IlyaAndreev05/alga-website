@@ -4,7 +4,7 @@ import { site } from '@/config/site';
 export const metadata = { title: 'Для партнёров — АЛГА' };
 
 export default function PartnersPage() {
-  return <section className="wrap" style={{ paddingBlock: 'clamp(48px, 8vw, 100px)' }}>
+  return <section className="wrap" style={{ paddingBlock: 'clamp(3rem, 8vw, 6.25rem)' }}>
     <h1>Для партнёров</h1>
     <p>Приглашаем к сотрудничеству партнёров, которые рекомендуют АЛГА клиентам.</p>
     <p>За привлечённых клиентов — вознаграждение на выбор: 10% от чека в течение 3 месяцев или 3% от чека в течение 6 месяцев. Порядок выплат согласовывается индивидуально.</p>

@@ -16,7 +16,7 @@ export default function S01() {
         </div>
         <div data-stage="" className={styles.stage}>
           <picture>
-            <source media="(max-width: 1024px)" srcSet={publicPath('/images/carry.webp')} />
+            <source media="(max-width: 64rem)" srcSet={publicPath('/images/carry.webp')} />
             <img
               src={publicPath('/images/packing.webp')}
               className={styles.base}

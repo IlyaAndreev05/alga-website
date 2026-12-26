@@ -8,7 +8,7 @@
   --white: #fff;
   --black: #000;
   display: block;
-  width: min(100%, 412px);
+  width: min(100%, 25.75rem);
   margin: var(--s3) auto 0;
   border-radius: var(--s1);
 }
@@ -52,8 +52,8 @@
   93%, 100% { transform: translate(528px, -63px); opacity: 0; }
 }
 
-@media (max-width: 900px) {
-  .scene { width: min(88%, 330px); }
+@media (max-width: 56.25rem) {
+  .scene { width: min(88%, 20.625rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene[data-visible='true'] :is(.travel, .lift, .spin, .strip, .cut) {

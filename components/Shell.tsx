@@ -35,7 +35,7 @@ export function Header() {
     const header = shell.current;
     if (!header) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const desktop = window.matchMedia('(min-width: 1001px)');
+    const desktop = window.matchMedia('(min-width: 62.5625rem)');
     const position = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
     let height = header.offsetHeight;
     let previous = position();
@@ -108,7 +108,7 @@ export function Header() {
         <Calculator size={19} aria-hidden />
         <span>{copy.calc}</span>
       </a>
-      <a onClick={() => setOpen(false)} href={site.account} className="btn outline" aria-label={copy.lk}>
+      <a onClick={() => setOpen(false)} href={site.account} target="_blank" rel="noopener noreferrer" className="btn outline" aria-label={copy.lk}>
         <UserRound size={19} aria-hidden />
         <span>{copy.lk}</span>
       </a>
@@ -207,7 +207,7 @@ export function Footer() {
               <a className={styles.phone} href={site.phoneHref}>{site.phone}</a>
               <p>{site.hours} {copy.cityTime}</p>
               <a href={`mailto:${site.email}`}>{site.email}</a>
-              <a className={styles.account} href={site.account}>
+              <a className={styles.account} href={site.account} target="_blank" rel="noopener noreferrer">
                 {copy.lk} <ArrowUpRight size={18} aria-hidden />
               </a>
             </div>

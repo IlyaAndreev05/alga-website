@@ -28,7 +28,7 @@
 }
 .options li {
   padding-block: var(--s2);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0.0625rem solid var(--line);
 }
 .options li::marker {
   color: var(--orange);
@@ -37,7 +37,7 @@
   margin-top: var(--s3);
   white-space: normal;
 }
-@media (max-width: 900px) {
+@media (max-width: 56.25rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s4);

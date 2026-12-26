@@ -5,7 +5,7 @@
 .layout {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
-  gap: clamp(var(--s4), 7vw, 124px);
+  gap: clamp(var(--s4), 7vw, 7.75rem);
   align-items: center;
 }
 .intro,
@@ -54,7 +54,7 @@
   align-items: center;
   gap: var(--s2);
   padding-block: var(--s2);
-  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  border-bottom: 0.0625rem dashed color-mix(in srgb, var(--ink) 45%, transparent);
 }
 .pass li:first-child {
   padding-top: 0;
@@ -72,7 +72,7 @@
 .tour button:focus-visible {
   outline-color: var(--ink);
 }
-@media (max-width: 760px) {
+@media (max-width: 47.5rem) {
   .layout {
     grid-template-columns: 1fr;
   }
@@ -83,17 +83,17 @@
     aspect-ratio: 2;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 26.25rem) {
   .pass::before,
   .pass::after {
     width: var(--s3);
     height: var(--s3);
   }
   .pass::before {
-    left: -12px;
+    left: -0.75rem;
   }
   .pass::after {
-    right: -12px;
+    right: -0.75rem;
   }
   .pass {
     min-width: 0;

@@ -15,7 +15,7 @@ export default function S24() {
         <div className={s.intro}>
           <h2 id="tour-title">{tour.title}</h2>
           <div className={s.photo}>
-            <Image src={publicPath('/images/dock.webp')} fill sizes="(max-width: 760px) 92vw, 48vw" alt={tour.photo} />
+            <Image src={publicPath('/images/dock.webp')} fill sizes="(max-width: 47.5rem) 92vw, 48vw" alt={tour.photo} />
           </div>
         </div>
         <div className={s.pass}>

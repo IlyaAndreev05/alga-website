@@ -35,17 +35,17 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s1);
-  min-height: 44px;
+  min-height: 2.75rem;
   max-width: 100%;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.1875rem;
 }
 .email svg {
   flex-shrink: 0;
 }
 .map {
   position: relative;
-  height: clamp(320px, 32vw, 500px);
+  height: clamp(20rem, 32vw, 31.25rem);
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--ink) url('../../public/images/dock.webp') center / cover;
@@ -74,7 +74,7 @@
 }
 .links a:is(:hover, :focus-visible) {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.1875rem;
 }
 .driver {
   background: var(--milk);
@@ -86,16 +86,16 @@
   display: flex;
   flex-wrap: wrap;
   background: var(--paper);
-  padding: 4px;
-  border-radius: 100px;
+  padding: 0.25rem;
+  border-radius: 6.25rem;
 }
 .options button {
   display: flex;
   gap: var(--s1);
   align-items: center;
-  min-height: 48px;
+  min-height: 3rem;
   padding-inline: var(--s2);
-  border-radius: 100px;
+  border-radius: 6.25rem;
   font-size: var(--small);
   font-weight: var(--weight-semibold);
 }
@@ -122,29 +122,29 @@
 .steps li::before {
   content: '';
   position: absolute;
-  top: 6px;
+  top: 0.375rem;
   left: 0;
-  width: 16px;
-  height: 16px;
+  width: 1rem;
+  height: 1rem;
   background: var(--orange);
   border-radius: 50%;
 }
 .steps li:not(:last-child)::after {
   content: '';
   position: absolute;
-  inset: 22px auto -6px 7px;
-  border-left: 2px dashed var(--orange);
+  inset: 1.375rem auto -0.375rem 0.4375rem;
+  border-left: 0.125rem dashed var(--orange);
 }
 .steps p {
   margin-top: var(--s1);
 }
-@media (max-width: 820px) {
+@media (max-width: 51.25rem) {
   .grid {
     grid-template-columns: 100%;
     gap: var(--s4);
   }
   .options button {
-    padding-inline: clamp(8px, 3vw, 16px);
+    padding-inline: clamp(0.5rem, 3vw, 1rem);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -154,7 +154,7 @@
 }
 @keyframes reveal {
   from {
-    transform: translateY(6px);
+    transform: translateY(0.375rem);
     opacity: 0.5;
   }
 }

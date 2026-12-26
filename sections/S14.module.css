@@ -19,9 +19,9 @@
   flex-wrap: wrap;
 }
 .switch button {
-  min-height: 46px;
+  min-height: 2.875rem;
   padding: var(--s1) var(--s2);
-  border: 1px solid var(--ink);
+  border: 0.0625rem solid var(--ink);
   border-radius: var(--radius);
   font-weight: var(--weight-semibold);
   transition: background 0.18s;
@@ -63,14 +63,14 @@
     }
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 50rem) {
   .grid {
     grid-template-columns: 1fr;
     gap: var(--s2);
   }
   .art {
     grid-area: auto;
-    max-width: 440px;
+    max-width: 27.5rem;
     justify-self: center;
   }
   .switch button {

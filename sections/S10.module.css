@@ -9,14 +9,14 @@
 .story {
   display: grid;
   grid-template-columns: 43% 1fr;
-  gap: clamp(var(--s4), 6vw, 104px);
+  gap: clamp(var(--s4), 6vw, 6.5rem);
   margin-top: var(--s6);
 }
 .photo {
   position: relative;
   border-radius: var(--radius);
   overflow: hidden;
-  min-height: 420px;
+  min-height: 26.25rem;
   background: var(--ink);
 }
 .photo img {
@@ -46,7 +46,7 @@
 }
 .marker svg {
   display: block;
-  width: clamp(54px, 6vw, 80px);
+  width: clamp(3.375rem, 6vw, 5rem);
   margin: auto;
 }
 .steps button {
@@ -55,7 +55,7 @@
   background: transparent;
   cursor: pointer;
   border: 0;
-  border-top: 3px dashed var(--muted);
+  border-top: 0.1875rem dashed var(--muted);
   padding: var(--s2) 0;
   font: inherit;
   font-weight: var(--weight-semibold);
@@ -65,7 +65,7 @@
   color: var(--ink);
 }
 .steps button[aria-pressed='true'] {
-  border-top: 3px solid var(--orange);
+  border-top: 0.1875rem solid var(--orange);
   color: var(--ink);
   font-weight: var(--weight-bold);
 }
@@ -73,7 +73,7 @@
   min-height: 5lh;
   max-width: 54ch;
 }
-@media (max-width: 980px) {
+@media (max-width: 61.25rem) {
   .steps button {
     font-size: var(--small);
   }
@@ -81,7 +81,7 @@
     grid-template-columns: 38% 1fr;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 47.5rem) {
   .story {
     grid-template-columns: 1fr;
     gap: var(--s3);
@@ -89,7 +89,7 @@
   }
   .photo {
     min-height: 0;
-    height: clamp(215px, 62vw, 340px);
+    height: clamp(13.4375rem, 62vw, 21.25rem);
   }
   .photo h3 {
     padding: var(--s8) var(--s3) var(--s2);

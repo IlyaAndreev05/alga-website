@@ -22,14 +22,14 @@
 .ticket {
   grid-area: 1/2/3/3;
   display: grid;
-  padding: clamp(20px, 3vw, 42px);
+  padding: clamp(1.25rem, 3vw, 2.625rem);
   background: var(--paper);
   transform: rotate(3deg);
   border-radius: var(--s2);
-  box-shadow: 0 12px 24px color-mix(in srgb, var(--ink) 15%, transparent);
+  box-shadow: 0 0.75rem 1.5rem color-mix(in srgb, var(--ink) 15%, transparent);
 }
 .ticket p {
-  border-top: 2px dashed var(--line);
+  border-top: 0.125rem dashed var(--line);
   padding-top: var(--s3);
   font-weight: var(--weight-semibold);
   text-wrap: balance;
@@ -44,10 +44,10 @@
   font-size: var(--small);
 }
 .barcode {
-  height: 28px;
+  height: 1.75rem;
   width: 30%;
-  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px,
-    currentColor 6px 7px, transparent 7px 9px, currentColor 9px 14px, transparent 14px 16px);
+  background: repeating-linear-gradient(90deg, currentColor 0 0.125rem, transparent 0.125rem 0.375rem,
+    currentColor 0.375rem 0.4375rem, transparent 0.4375rem 0.5625rem, currentColor 0.5625rem 0.875rem, transparent 0.875rem 1rem);
 }
 .route {
   display: grid;
@@ -63,7 +63,7 @@
   gap: var(--s1);
 }
 .route svg {
-  width: clamp(44px, 6vw, 80px);
+  width: clamp(2.75rem, 6vw, 5rem);
   height: auto;
   stroke-width: 1.5;
 }
@@ -71,7 +71,7 @@
   color: var(--orange);
   margin-bottom: var(--s4);
 }
-@media (max-width: 800px) {
+@media (max-width: 50rem) {
   .layout {
     grid-template-columns: 100%;
     gap: var(--s3);

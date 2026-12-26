@@ -3,7 +3,7 @@
 import LeadForm from '@/components/LeadForm';
 
 import Link from 'next/link';
-import { useId, useState, useRef } from 'react';
+import { Fragment, useId, useState, useRef } from 'react';
 import { site } from '@/config/site';
 import { tariffs } from '@/config/tariffs';
 import { calculator as t } from '@/config/calculator';
@@ -115,12 +115,15 @@ export function Calculator({ standalone = false, initialScheme = 'FBO' }: { stan
             <fieldset className={s.step}>
               <legend>{t.steps.scheme}</legend>
               <div className={s.schemes}>
-                {(['FBO', 'FBS'] as const).map((value) => (
-                  <label key={value} className={s.scheme}>
-                    <input className="ym-disable-keys" type="radio" name={`${prefix}-scheme`} value={value} checked={scheme === value}
-                      onChange={() => { received.current=false; trackGoal('calc_step', {step_id:'scheme', scheme:value === 'FBS' ? 'fbs' : 'fbo'}); setInput((previous) => ({ ...previous, scheme: value })); }} />
-                    <span><strong>{t.schemes[value].name}</strong>{t.schemes[value].description}</span>
-                  </label>
+                {(['FBO', 'FBS'] as const).map((value, index) => (
+                  <Fragment key={value}>
+                    {index === 1 && <label className={s.switchTrack} htmlFor={`${prefix}-scheme-${scheme === 'FBO' ? 'FBS' : 'FBO'}`} aria-hidden="true"><span /></label>}
+                    <label className={s.scheme}>
+                      <input className="ym-disable-keys" id={`${prefix}-scheme-${value}`} type="radio" name={`${prefix}-scheme`} value={value} checked={scheme === value}
+                        onChange={() => { received.current=false; trackGoal('calc_step', {step_id:'scheme', scheme:value === 'FBS' ? 'fbs' : 'fbo'}); setInput((previous) => ({ ...previous, scheme: value })); }} />
+                      <span>{t.schemes[value].name}</span>
+                    </label>
+                  </Fragment>
                 ))}
               </div>
             </fieldset>

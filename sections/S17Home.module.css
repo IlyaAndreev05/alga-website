@@ -17,9 +17,9 @@
   overflow: hidden;
 }
 
-.svg text { fill: #292929; font-size: 17px; font-weight: 750; }
-.svg .note { fill: #59524c; font-size: 13px; font-weight: 650; }
-.svg .marketLabel { font-size: 14px; }
+.svg text { fill: #292929; font-size: 1.0625rem; font-weight: 750; }
+.svg .note { fill: #59524c; font-size: 0.8125rem; font-weight: 650; }
+.svg .marketLabel { font-size: 0.875rem; }
 .node { fill: #fff; stroke: #b7aca0; }
 .hub { fill: #fff0e3; stroke: #ad4300; }
 .card { stroke: #66747f; }
@@ -32,17 +32,17 @@
 
 .controls {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 0.25rem;
+  right: 0.25rem;
 }
 
 .play {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
-  border: 1px solid currentColor;
+  border: 0.0625rem solid currentColor;
   border-radius: 50%;
   color: #292929;
   background: transparent;
@@ -50,7 +50,7 @@
 }
 
 .play:hover { background: #fff0e3; }
-.play:focus-visible { outline: 2px solid #292929; outline-offset: 3px; }
+.play:focus-visible { outline: 0.125rem solid #292929; outline-offset: 0.1875rem; }
 .play [data-pause-icon] { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .play [data-resume-icon] { fill: currentColor; }
 .play:not([data-paused]) [data-resume-icon],

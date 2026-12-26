@@ -45,7 +45,7 @@ export default function Service({ route, children }: { route: Route; children: R
               src={publicPath(`/images/${page.image}.webp`)}
               alt=""
               fill
-              sizes="(max-width: 800px) 92vw, 43vw"
+              sizes="(max-width: 50rem) 92vw, 43vw"
               unoptimized
               preload
             />

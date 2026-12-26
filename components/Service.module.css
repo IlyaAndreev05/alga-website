@@ -5,7 +5,7 @@
 .grid {
   display: grid;
   grid-template-columns: 1.13fr 1fr;
-  gap: clamp(var(--s4), 6vw, 96px);
+  gap: clamp(var(--s4), 6vw, 6rem);
   align-items: center;
 }
 .grid > * {
@@ -17,7 +17,7 @@
   gap: var(--s4);
 }
 .text h1 {
-  font-size: clamp(42px, 5.5vw, 84px);
+  font-size: clamp(2.625rem, 5.5vw, 5.25rem);
   overflow-wrap: anywhere;
   letter-spacing: -0.04em;
 }
@@ -37,7 +37,7 @@
 .path a:hover,
 .links a:hover {
   text-decoration: underline;
-  text-underline-offset: 5px;
+  text-underline-offset: 0.3125rem;
 }
 .art {
   position: relative;
@@ -71,7 +71,7 @@
   gap: var(--s1);
   background: var(--paper);
   padding: var(--s2) var(--s3);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: 0 0.625rem 1.5rem color-mix(in srgb, var(--ink) 18%, transparent);
   transform: rotate(-6deg);
 }
 .label strong {
@@ -79,15 +79,15 @@
 }
 .label::after {
   content: '';
-  height: 24px;
+  height: 1.5rem;
   background: repeating-linear-gradient(
     90deg,
-    var(--ink) 0 2px,
-    transparent 2px 6px,
-    var(--ink) 6px 7px,
-    transparent 7px 9px,
-    var(--ink) 9px 14px,
-    transparent 14px 17px
+    var(--ink) 0 0.125rem,
+    transparent 0.125rem 0.375rem,
+    var(--ink) 0.375rem 0.4375rem,
+    transparent 0.4375rem 0.5625rem,
+    var(--ink) 0.5625rem 0.875rem,
+    transparent 0.875rem 1.0625rem
   );
 }
 .guide .grid {
@@ -95,10 +95,10 @@
   grid-template-columns: 0.87fr 1.13fr;
 }
 .guide details {
-  border-top: 1px solid var(--line);
+  border-top: 0.0625rem solid var(--line);
 }
 .guide details:last-child {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0.0625rem solid var(--line);
 }
 .guide summary {
   list-style: none;
@@ -132,10 +132,10 @@
   font-weight: var(--weight-semibold);
 }
 .links a {
-  min-height: 44px;
+  min-height: 2.75rem;
   gap: var(--s1);
 }
-@media (max-width: 800px) {
+@media (max-width: 50rem) {
   .grid,
   .guide .grid {
     grid-template-columns: 1fr;
@@ -151,10 +151,10 @@
     left: 4%;
     bottom: 5%;
     padding: var(--s2);
-    gap: 4px;
+    gap: 0.25rem;
   }
   .label::after {
-    height: 16px;
+    height: 1rem;
   }
   .links {
     display: grid;

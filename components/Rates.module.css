@@ -1,7 +1,7 @@
-.prices {padding-block:48px;overflow-wrap:anywhere}
-.prices p {max-width:65ch;margin:18px 0}
-.prices h3 {margin:36px 0 12px}
-.line {display:grid;grid-template-columns: minmax(0,1fr) 18% 24%;align-items:center;gap:12px;padding:16px;border-top:1px solid var(--line);scroll-margin-top:110px}
-.line a {text-decoration:underline;text-underline-offset:4px}
-.line:target {outline:2px solid var(--orange);outline-offset:-2px}
-@media(max-width:600px){.line{grid-template-columns:1fr 1fr}.line div{grid-column:1/-1}.line b{text-align:right}}
+.prices {padding-block:3rem;overflow-wrap:anywhere}
+.prices p {max-width:65ch;margin:1.125rem 0}
+.prices h3 {margin:2.25rem 0 0.75rem}
+.line {display:grid;grid-template-columns: minmax(0,1fr) 18% 24%;align-items:center;gap:0.75rem;padding:1rem;border-top:0.0625rem solid var(--line);scroll-margin-top:6.875rem}
+.line a {text-decoration:underline;text-underline-offset:0.25rem}
+.line:target {outline:0.125rem solid var(--orange);outline-offset:-0.125rem}
+@media(max-width:37.5rem){.line{grid-template-columns:1fr 1fr}.line div{grid-column:1/-1}.line b{text-align:right}}

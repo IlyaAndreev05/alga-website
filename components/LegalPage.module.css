@@ -5,19 +5,19 @@
 .back {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 2.75rem;
   gap: var(--s1);
   font-size: var(--small);
 }
 .page h1 {
   margin-block: var(--s3) var(--s6);
-  font-size: clamp(24px, 5vw, 72px);
+  font-size: clamp(1.5rem, 5vw, 4.5rem);
   letter-spacing: -0.035em;
   font-weight: var(--weight-bold);
 }
 .grid {
   display: grid;
-  grid-template-columns: minmax(230px, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(14.375rem, 1fr) minmax(0, 3fr);
   gap: var(--s4);
   align-items: start;
 }
@@ -27,7 +27,7 @@
 }
 .grid nav a {
   padding: var(--s2);
-  border-left: 3px solid transparent;
+  border-left: 0.1875rem solid transparent;
 }
 .grid nav [aria-current] {
   background: var(--paper);
@@ -61,9 +61,9 @@
 .page a:hover {
   text-decoration: underline;
   text-decoration-color: var(--orange);
-  text-underline-offset: 4px;
+  text-underline-offset: 0.25rem;
 }
-@media (max-width: 800px) {
+@media (max-width: 50rem) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }

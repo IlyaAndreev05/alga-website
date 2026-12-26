@@ -137,7 +137,7 @@ export default function S02() {
                   ry="15"
                   fill="var(--ink)"
                   opacity=".1"
-                  style={{ filter: 'blur(6px)' }}
+                  style={{ filter: 'blur(0.375rem)' }}
                 />
                 <g className={s.item}>
                   {artwork[art]()}

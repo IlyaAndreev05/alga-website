@@ -21,7 +21,7 @@ export default function S10() {
                 src={item.photo}
                 alt=""
                 fill
-                sizes="(max-width: 760px) 100vw, 42vw"
+                sizes="(max-width: 47.5rem) 100vw, 42vw"
                 style={{ objectPosition: item.position, opacity: index === i ? 1 : 0 }}
               />
             ))}

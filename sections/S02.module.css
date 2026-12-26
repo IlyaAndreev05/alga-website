@@ -26,7 +26,7 @@
   gap: var(--s3);
 }
 .art {
-  width: min(100%, 320px);
+  width: min(100%, 20rem);
   height: auto;
   overflow: visible;
 }
@@ -47,15 +47,15 @@
     transition: transform 0.24s ease-out;
   }
   .option:is(:focus-visible, :hover) .item {
-    transform: translateY(-10px);
+    transform: translateY(-0.625rem);
   }
 }
-@media (max-width: 960px) {
+@media (max-width: 60rem) {
   .options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 47.5rem) {
   .options {
     grid-template-columns: 1fr;
     gap: 0;
@@ -68,7 +68,7 @@
     padding-block: var(--s3);
   }
   .option + .option {
-    border-top: 1px solid var(--line);
+    border-top: 0.0625rem solid var(--line);
   }
   .art {
     width: 36%;
@@ -82,7 +82,7 @@
     text-wrap: pretty;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 25rem) {
   .art {
     width: 32%;
   }
@@ -94,4 +94,4 @@
   }
 }
 
-.directory{margin-top:24px;padding:20px 0;border-top:1px solid var(--line)}.directory summary{cursor:pointer;font-weight:var(--weight-semibold)}.directory a{display:inline-block;margin:16px 24px 0 0;text-decoration:underline;text-underline-offset:4px}
+.directory{margin-top:1.5rem;padding:1.25rem 0;border-top:0.0625rem solid var(--line)}.directory summary{cursor:pointer;font-weight:var(--weight-semibold)}.directory a{display:inline-block;margin:1rem 1.5rem 0 0;text-decoration:underline;text-underline-offset:0.25rem}
