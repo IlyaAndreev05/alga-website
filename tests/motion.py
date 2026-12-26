@@ -91,25 +91,13 @@ with sync_playwright() as pw:
         shot('16')
         markets = loc('#s17')
         focus(markets)
-        choices = markets.get_by_role('radio')
-        expect(choices).to_have_count(4)
-        expect(choices.first).to_be_checked()
-        details = loc('#s17-instructions')
-        expect(details).to_contain_text('штрихкоды')
-        choices.first.press('ArrowRight')
-        expect(markets.get_by_role('radio', name='Ozon')).to_be_checked()
-        expect(details).to_contain_text('склад Ozon')
-        for title, text in [
-            ('Яндекс Маркет', 'ярлыки'),
-            ('Другая площадка', 'стоимость'),
-            ('Wildberries', 'штрихкоды'),
-        ]:
-            option = markets.get_by_role('radio', name=title)
-            option.click()
-            expect(option).to_be_checked()
-            expect(details).to_contain_text(text)
-        expect(markets.locator('figure')).to_contain_text('Москва')
-        expect(markets.locator('figure')).to_contain_text('Казань')
+        diagram = markets.get_by_role('img')
+        expect(diagram).to_have_accessible_name('Партия клиента поступает в АЛГА. Со склада одна часть отправляется в Ozon, другая — в Wildberries.')
+        pause = markets.get_by_role('button')
+        pause.click()
+        assert diagram.evaluate('svg=>svg.animationsPaused()')
+        pause.click()
+        page.wait_for_function("!document.querySelector('#s17 svg').animationsPaused()")
         shot('17')
         scene = loc('#s22 [data-moving]')
         focus(scene)

@@ -1,208 +1,176 @@
 'use client';
-
-import { useState, useRef, useEffect } from 'react';
-import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import { Container, Heading, Section } from '@/components/ui/Primitives';
-import { LinkButton } from '@/components/ui/Action';
+import { IconButton, LinkButton } from '@/components/ui/Action';
 import { contactPath } from '@/config/navigation';
-import { destinations, home as t } from '@/config/content/S17';
+import { home as t } from '@/config/content/S17';
 import { logos } from '@/config/content/S17Logos';
-import { publicPath } from '@/lib/paths';
 import { site } from '@/config/site';
+import { Box, Person } from './S10Scene';
 import s from './S17Home.module.css';
 
-function DeliveryMap() {
-  const map = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const node = map.current!;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          node.dataset.entered = 'true';
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+function Depot({ market }: { market?: 'ozon' | 'wb' }) {
   return (
-    <figure ref={map} className={s.map}>
-      <svg
-        viewBox="0 0 800 510"
-        role="img"
-        aria-label={`Вы передаёте товар на склад АЛГА в Казани. Отсюда мы отправляем партии на склады маркетплейсов. Примеры направлений — ${destinations.map((d) => d.city).join(', ')}.`}
-      >
-        <defs>
-          <marker
-            id="shipping-arrow"
-            orient="auto"
-            markerUnits="userSpaceOnUse"
-            markerWidth="52"
-            markerHeight="24"
-            refX="51"
-            refY="12"
-          >
-            <path d="M0 0L24 12L0 24L5 12Z" fill="var(--orange)" />
-          </marker>
-        </defs>
-        <image href={publicPath('/images/volga-regions.svg')} width="800" height="510" />
-        <g fill="none" strokeWidth="5">
-          <path d="M400 95V194" stroke="var(--paper)" className={s.inbound} />
-          {destinations.map((d) => (
-            <path
-              key={d.city}
-              d={d.path}
-              markerEnd="url(#shipping-arrow)"
-              stroke="var(--orange)"
-              className={s.outbound}
-            />
-          ))}
-        </g>
-        <path d="M389 164L400 179L411 164" fill="none" stroke="var(--paper)" strokeWidth="6" />
-        <g textAnchor="middle" fontSize="29" fontWeight="700">
-          <rect x="280" y="33" width="240" height="65" rx="32" fill="var(--paper)" />
-          <text x="400" y="76" fill="var(--ink)">
-            Ваш товар
-          </text>
-          <svg
-            x="339"
-            y="185"
-            width="122"
-            height="108"
-            viewBox="0 0 154 136"
-            aria-label="Склад АЛГА"
-            role="img"
-          >
-            <path
-              d="M7 126V42L77 9L147 42V126Z"
-              fill="var(--paper)"
-              stroke="var(--ink)"
-              strokeWidth="5"
-            />
-            <path
-              d="M3 42L77 6L151 42"
-              stroke="var(--orange)"
-              strokeWidth="9"
-              strokeLinejoin="round"
-              fill="none"
-            />
-            <text x="77" y="65" textAnchor="middle" fill="var(--ink)" fontWeight="800" fontSize="32">
-              {site.brand}
-            </text>
-            <path d="M32 126V75H122V126Z" fill="var(--ink)" />
-            <path d="M36 82H118M36 90H118" stroke="var(--muted)" strokeWidth="4" />
-            {[43, 80].map((x) => (
-              <g key={x}>
-                <rect x={x} y="98" width="31" height="25" fill="var(--orange)" />
-                <path d={`M${x + 15} 98v10`} stroke="var(--paper)" strokeWidth="6" />
-              </g>
-            ))}
-          </svg>
-
-          <text x="365" y="326" fill="var(--paper)">
-            Казань
-          </text>
-        </g>
-        {destinations.map(({ city, x, y, caption }) => (
-          <g key={city} transform={`translate(${x} ${y})`}>
-            <path
-              d="M-19 15V-5L0-17L19-5V15Z"
-              fill="var(--orange)"
-              stroke="var(--night)"
-              strokeWidth="3"
-            />
-            <path d="M-10 15V1H10V15" fill="var(--night)" />
-            <g
-              fontSize="28"
-              fill="var(--paper)"
-              fontWeight="600"
-              stroke="var(--night)"
-              strokeWidth="5"
-              paintOrder="stroke"
-            >
-              {caption && (
-                <text x="-29" y="-35">
-                  {caption}
-                </text>
-              )}
-              <text
-                x={x < 250 ? (caption ? 0 : -28) : 0}
-                y={caption ? 50 : x < 250 ? 9 : 54}
-                textAnchor={x < 250 ? (caption ? 'start' : 'end') : 'middle'}
-              >
-                {city}
-              </text>
+    <g>
+      <path d="M-102 0V-138L0-180L102-138V0Z" fill="var(--paper)" />
+      <path
+        d="M-112-135L0-182L112-135"
+        strokeWidth="12"
+        stroke={market ? 'var(--ink)' : 'var(--orange)'}
+      />
+      {market ? (
+        <image href={logos[market].image} x="-90" y="-132" width="180" height="45" />
+      ) : (
+        <text y="-91" fontSize="57" fontWeight="800" stroke="none" fill="var(--ink)" textAnchor="middle">
+          {site.brand}
+        </text>
+      )}
+      <path d="M-65 0V-74H65V0Z" fill="var(--ink)" />
+      <path d="M-60-66H60M-60-55H60" stroke="var(--art-rail)" strokeWidth="6" />
+      <path d="M-119 0H119" strokeWidth="7" />
+    </g>
+  );
+}
+const incoming = 'M130 265H436';
+const outgoing = ['M442 265C611 265 540 163 710 163', 'M442 265C611 265 540 433 710 433'];
+function Shipment({ path, arrival = false }: { path: string; arrival?: boolean }) {
+  return (
+    <g>
+      <animateMotion
+        path={path}
+        dur="7s"
+        repeatCount="indefinite"
+        keyPoints="0;0;1;1"
+        keyTimes={arrival ? '0;0.04;0.38;1' : '0;0.49;0.90;1'}
+        calcMode="linear"
+      />
+      <animate
+        attributeName="opacity"
+        values={arrival ? '0;1;1;0;0' : '0;0;1;1;0;0'}
+        keyTimes={arrival ? '0;0.04;0.34;0.39;1' : '0;0.46;0.50;0.88;0.94;1'}
+        dur="7s"
+        repeatCount="indefinite"
+      />
+      <g transform="scale(.56)" strokeWidth="6">
+        {arrival ? (
+          <>
+            <g transform="translate(-93 -37)">
+              <Box />
             </g>
+            <g transform="translate(2 -37)">
+              <Box />
+            </g>
+          </>
+        ) : (
+          <g transform="translate(-46 -37)">
+            <Box marked />
           </g>
-        ))}
-        <g transform="translate(39 464)" fontSize="24" fill="var(--paper)">
-          <path d="M0 0H44" stroke="var(--paper)" strokeWidth="5" />
-          <text x="58" y="8">
-            Приёмка
-          </text>
-          <path d="M232 0H276" stroke="var(--orange)" strokeWidth="5" />
-          <text x="290" y="8">
-            Отгрузка на маркетплейсы
-          </text>
-        </g>
-      </svg>
-      <figcaption>
-        Примеры направлений из Казани. Адрес склада и дату отгрузки согласуем с вами.
-      </figcaption>
-    </figure>
+        )}
+      </g>
+    </g>
   );
 }
 export default function S17Home() {
-  const [selected, setSelected] = useState(0);
-  const platform = t.platforms[selected];
+  const svg = useRef<SVGSVGElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const scene = svg.current!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    function sync() {
+      setReduced(motion.matches);
+      if (!visible || paused || motion.matches || document.hidden) scene.pauseAnimations();
+      else scene.unpauseAnimations();
+      if (motion.matches) scene.setCurrentTime(4.9);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    scene.pauseAnimations();
+    observer.observe(scene);
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [paused]);
   return (
     <Section id="s17" aria-labelledby="s17-title">
       <Container className={s.layout}>
         <Heading level={2} id="s17-title">
           {t.title}
         </Heading>
-        <DeliveryMap />
-        <fieldset className={s.choices}>
-          <legend>{t.label}</legend>
-          <div className={s.options}>
-            {t.platforms.map(({ id, name }, index) => (
-              <label key={id}>
-                <input
-                  type="radio"
-                  name="s17-market"
-                  value={id}
-                  checked={selected === index}
-                  aria-label={name}
-                  aria-controls="s17-instructions"
-                  onChange={() => setSelected(index)}
-                />
-                {id !== 'other' && (
-                  <Image
-                    unoptimized
-                    src={logos[id].image}
-                    alt=""
-                    width={id === 'market' ? 32 : 146}
-                    height={32}
-                    className={id === 'market' ? s.symbol : s.logo}
-                  />
-                )}
-                {(id === 'market' || id === 'other') && <span>{name}</span>}
-              </label>
+        <p>{t.copy}</p>
+        <div className={s.scene}>
+          <svg
+            ref={svg}
+            role="img"
+            aria-label={t.description}
+            viewBox="0 0 850 490"
+            stroke="var(--ink)"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          >
+            <circle cx="430" cy="233" r="187" fill="var(--art-desk)" stroke="none" />
+            <g stroke="var(--orange)" strokeDasharray="9 13" strokeWidth="7">
+              {[incoming, ...outgoing].map((path) => (
+                <path key={path} d={path} />
+              ))}
+            </g>
+            <path
+              stroke="var(--orange)"
+              strokeWidth="8"
+              d="M274 249L291 265L274 281M557 175L579 189L576 212M557 391L579 377L576 354"
+            />
+            <g transform="translate(92 153)">
+              <Person />
+              <path d="M-80 128H88" strokeWidth="7" />
+              <text
+                y="176"
+                textAnchor="middle"
+                stroke="none"
+                fill="var(--ink)"
+                fontSize="36"
+                fontWeight="700"
+              >
+                Вы
+              </text>
+            </g>
+            <g transform="translate(428 292) scale(1.12)">
+              <Depot />
+            </g>
+            <g transform="translate(719 186) scale(.93)">
+              <Depot market="ozon" />
+            </g>
+            <g transform="translate(719 456) scale(.93)">
+              <Depot market="wb" />
+            </g>
+            <Shipment path={incoming} arrival />
+            {outgoing.map((path) => (
+              <Shipment key={path} path={path} />
             ))}
-          </div>
-        </fieldset>
-        <dl id="s17-instructions" className={s.details} aria-live="polite" aria-atomic="true">
-          <dt>{t.seller}</dt>
-          <dd>{platform.seller}</dd>
-          <dt>{t.warehouse}</dt>
-          <dd>{platform.warehouse}</dd>
-        </dl>
-        <LinkButton variant="primary" className={s.cta} href={contactPath}>
+          </svg>
+          {!reduced && (
+            <IconButton
+              aria-label={paused ? t.play : t.pause}
+              className={s.pause}
+              onClick={() => setPaused(!paused)}
+            >
+              {paused ? <Play /> : <Pause />}
+            </IconButton>
+          )}
+        </div>
+        <LinkButton className={s.cta} href={contactPath}>
           {t.cta}
-          <ArrowRight aria-hidden size="var(--icon-md)" />
+          <ArrowRight size="var(--icon-md)" aria-hidden />
         </LinkButton>
       </Container>
     </Section>
