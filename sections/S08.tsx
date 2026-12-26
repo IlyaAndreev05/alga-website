@@ -224,11 +224,12 @@ export function Calculator({
           {edited && <CalculationErrors prefix={prefix} errors={result.errors} />}
           <div className={s.sheet} role="table" aria-label="Услуги">
             <div className={s.columns} role="row">
-              {['Услуга и метод', 'Количество', 'Тариф', 'Коэфф.', 'Скидка', 'Итого', ''].map((x) => (
+              {['Услуга и метод', 'Количество', 'Тариф', 'Коэфф.', 'Скидка', 'Итого'].map((x) => (
                 <span key={x} role="columnheader">
                   {x}
                 </span>
               ))}
+              <span role="columnheader">Удалить</span>
             </div>
             {rows.map((r, i) => {
               const line = result.lines[i];
