@@ -1,6 +1,7 @@
 'use client';
 
 import LeadForm from '@/components/LeadForm';
+import { InputField } from '@/components/FormField';
 
 import Link from 'next/link';
 import { Fragment, useId, useState, useRef } from 'react';
@@ -22,15 +23,8 @@ type FieldProps = {
 };
 
 function Field({ id, label, value, onChange, integer, error, required = true }: FieldProps) {
-  return (
-    <div className={s.field}>
-      <label htmlFor={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
-      <input className="ym-disable-keys" id={id} required={required} type="text" inputMode={integer ? 'numeric' : 'decimal'} autoComplete="off" spellCheck={false}
-        value={value} maxLength={18} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
-        onChange={(event) => onChange(event.target.value)} />
-
-    </div>
-  );
+  return <InputField fieldClassName={s.field} label={label} error={error} aria-invalid={Boolean(error)} className="ym-disable-keys" id={id} required={required} type="text" inputMode={integer ? 'numeric' : 'decimal'} autoComplete="off" spellCheck={false}
+    value={value} maxLength={18} onChange={(event) => onChange(event.target.value)} />;
 }
 
 function Errors({ errors, prefix }: { errors: Record<string, string>; prefix: string }) {
@@ -40,7 +34,7 @@ function Errors({ errors, prefix }: { errors: Record<string, string>; prefix: st
     <div className={s.errors} role="alert">
       <strong>{t.errors.title}</strong>
       <ul>{entries.map(([key, message]) => (
-        <li key={key} id={`${prefix}-${key}-error`}>
+        <li key={key}>
           <a href={`#${prefix}-${key}`} onClick={(event) => {
             const field = document.getElementById(`${prefix}-${key}`);
             if (!field) return;

@@ -1,6 +1,7 @@
 'use client';
 import { copy } from '@/config/content/S19';
 
+import { InputField } from '@/components/FormField';
 import { useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import styles from './S19.module.css';
@@ -23,14 +24,10 @@ export default function S19() {
         <div className={styles.controls}>
           <h2>{copy.title}</h2>
           <p>{copy.intro}</p>
-          <label className={styles.row}>
-            {copy.capacity}
-            <input className="ym-disable-keys"
+          <InputField label={copy.capacity} error={valid ? undefined : copy.error} className="ym-disable-keys"
               inputMode="numeric"
               maxLength={5}
               value={capacity}
-              aria-invalid={!valid}
-              aria-describedby={valid ? undefined : 'capacity-error'}
               onChange={(event) => {
                 if (/^\d*$/.test(event.target.value)) {
                   setCapacity(event.target.value);
@@ -38,12 +35,6 @@ export default function S19() {
                 }
               }}
             />
-          </label>
-          {!valid && (
-            <p className="small" role="alert" id="capacity-error">
-              {copy.error}
-            </p>
-          )}
           <div>
             <label htmlFor="shift-peak" className={styles.row}>
               {copy.peak}

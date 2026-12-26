@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState, type FormEvent } from 'react';
+import { InputField } from './FormField';
 import { site } from '@/config/site';
 import { publicPath } from '@/lib/paths';
 import styles from './LeadForm.module.css';
@@ -57,9 +58,7 @@ export default function LeadForm({ source = 'hero', details = '' }: { source?: k
 
   return <form className={`${styles.form} ${source === 'hero' ? styles.hero : ''}`} onSubmit={submit} noValidate>
     {source !== 'final' && source !== 'first' && <strong>{source === 'calculator' ? 'Обсудить расчёт' : 'Получить консультацию'}</strong>}
-    <label htmlFor={`${id}-contact`}>Телефон или email <span>*</span></label>
-    <input id={`${id}-contact`} name="contact" autoComplete="off" required maxLength={254} placeholder="Телефон или email" aria-invalid={errors.some(error => error.field === 'contact')} aria-describedby={errors.some(error => error.field === 'contact') ? `${id}-contact-error` : undefined} onChange={() => setErrors(current => current.filter(error => error.field !== 'contact'))} />
-    {errors.filter(error => error.field === 'contact').map(error => <p id={`${id}-contact-error`} role="alert" key={error.field}>{error.text}</p>)}
+    <InputField label="Телефон или email" id={`${id}-contact`} name="contact" autoComplete="off" required maxLength={254} placeholder="Телефон или email" error={errors.find(error => error.field === 'contact')?.text} onChange={() => setErrors(current => current.filter(error => error.field !== 'contact'))} />
     <label className={styles.consent}><input type="checkbox" name="consent" required aria-invalid={errors.some(error => error.field === 'consent')} aria-describedby={errors.some(error => error.field === 'consent') ? `${id}-consent-error` : undefined} onChange={() => setErrors(current => current.filter(error => error.field !== 'consent'))} /> <span>Согласен на <a href={publicPath('/consent/')}>обработку персональных данных</a> <b>*</b></span></label>
     {errors.filter(error => error.field === 'consent').map(error => <p id={`${id}-consent-error`} role="alert" key={error.field}>{error.text}</p>)}
     <button className="btn hot" type="submit" disabled={!enabled || sending}>{sending ? 'Отправляем…' : sources[source].cta}</button>

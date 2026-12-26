@@ -19,6 +19,9 @@
   --field-edge: #a3a3a3;
   --field-surface: white;
   --field-shadow: none;
+  --field-error: #b52f20;
+  --field-focus: #b94700;
+  --field-border-width: 0.1875rem;
   --cardboard: #d9ae7d;
   --s1: 0.5rem;
   --s2: 1rem;
@@ -605,20 +608,38 @@ select option {
 #s32 .direct-contact {background:white;color:var(--ink);border-radius:1rem;padding:1.5rem;width:fit-content}
 @media (max-width:47.5rem){.contact-panel .wrap{grid-template-columns:1fr}}
 body :is(input:not([type=checkbox],[type=range],[type=radio],[type=submit],[type=button]),textarea,select){
-  min-width:0;box-sizing:border-box;border:0.1875rem solid #a3a3a3;border-radius:0.625rem;padding-inline:0.875rem;
+  min-width:0;box-sizing:border-box;border:var(--field-border-width) solid var(--field-edge);border-radius:0.625rem;padding-inline:0.875rem;
   background:#fff;color:var(--ink);font:var(--weight-regular) 1rem/1.35 Golos,sans-serif;box-shadow:none;
   transition:border-color 150ms ease,outline-color 150ms ease;
 }
-body :is(input[type=text],input[inputmode],select){height:3.5rem}
+body :is(input:not([type=checkbox],[type=range],[type=radio],[type=submit],[type=button]),select){height:3.5rem}
 body input::placeholder,body textarea::placeholder{color:#737373;opacity:1}
-body :is(input,textarea,select):focus-visible{outline:0.125rem solid var(--ink);outline-offset:0.1875rem}
-body input[aria-invalid=true]{border-color:#b52f20}
+body :is(input:not([type=checkbox],[type=range],[type=radio],[type=submit],[type=button]),textarea,select):focus{outline:none;border-color:var(--field-focus)}
+body :is(input,textarea,select)[aria-invalid=true]{border-color:var(--field-error)}
+body :is(input:not([type=checkbox],[type=range],[type=radio],[type=submit],[type=button]),textarea,select):focus[aria-invalid=true]{border-color:var(--field-error)}
+/* An invalid border stays red; an inset marker distinguishes keyboard focus. */
+body :is(input:not([type=checkbox],[type=range],[type=radio],[type=submit],[type=button]),textarea,select)[aria-invalid=true]:focus-visible{
+  box-shadow:inset 0 0 0 0.125rem var(--ink);
+}
+@media (forced-colors: active) {
+  body :is(input:not([type=checkbox],[type=range],[type=radio],[type=submit],[type=button]),textarea,select)[aria-invalid=true]:focus-visible {
+    outline:0.125rem solid Highlight;
+    outline-offset:-0.3125rem;
+  }
+}
 @media(prefers-reduced-motion:reduce){body :is(input,textarea,select){transition:none}}
 
 /* Hover follows the control itself, not its surrounding label or field. */
 body :is(input:not([type=checkbox],[type=range],[type=radio],[type=submit],[type=button]),textarea,select):hover:not(label:hover + input):not(:focus):not(:disabled):not([aria-invalid=true]) {
   border-color: var(--ink);
 }
+.form-field { display:flex; flex-direction:column; gap:0.5rem; min-width:0; }
+.form-field label { font-size:0.9375rem; font-weight:var(--weight-medium); line-height:1.4; }
+.form-field label > span { color:var(--orange); }
+.form-field .form-control { width:100%; scroll-margin-top:calc(var(--nav-height, 4.5rem) + 1.5rem); }
+.form-field-error, .form-field-help { margin:0; font-size:0.875rem; line-height:1.5; }
+.form-field-error { color:var(--field-error); font-weight:var(--weight-semibold); }
+body .form-field .form-control:focus-visible { outline:none; }
 body input[type=checkbox] {
   appearance: none;
   box-sizing: border-box;

@@ -87,7 +87,7 @@ with sync_playwright() as pw:
         operation = page.locator('#s08 details[open] input[type=checkbox]').first
         checkbox_states(operation)
         operation_box = operation.bounding_box()
-        operation_text = operation.locator('.. span').bounding_box()
+        operation_text = operation.locator('..').locator('span').bounding_box()
         assert operation_box and operation_text and operation_box['x'] + operation_box['width'] <= operation_text['x']
         hover_field(field, page.locator(f'label[for="{field.get_attribute("id")}"]'))
         def style():
@@ -105,9 +105,14 @@ with sync_playwright() as pw:
         field.fill('')
         assert field.get_attribute('aria-invalid') == 'true'
         wait_color('rgb(181, 47, 32)')
-        assert style() == ['rgb(181, 47, 32)', 'none', 'none'], (width, style())
         field.press('Tab')
-        assert style()[0] == 'rgb(181, 47, 32)'
+        assert style() == ['rgb(181, 47, 32)', 'none', 'none'], (width, style())
+        page.keyboard.press('Shift+Tab')
+        assert field.evaluate('e => e === document.activeElement && e.matches(":focus-visible")')
+        focused_error = style()
+        assert focused_error[0:2] == ['rgb(181, 47, 32)', 'none'], (width, focused_error)
+        assert 'inset' in focused_error[2], (width, focused_error)
+        assert field.evaluate('e => getComputedStyle(e).borderTopWidth') == '3px'
         field.fill('20')
         assert field.get_attribute('aria-invalid') == 'false'
         page.goto(base + 'partners/', wait_until='networkidle')

@@ -4,6 +4,7 @@ import { useState, useRef, type FormEvent } from 'react';
 import { copy } from '@/config/content/S16';
 import { publicPath } from '@/lib/paths';
 import Direct from '@/components/Direct';
+import { InputField } from '@/components/FormField';
 import PackingTape from './PackingTape';
 import s from './S16.module.css';
 
@@ -52,13 +53,13 @@ export default function S16() {
       <div><h2>{copy.title}</h2><p>{copy.intro}</p><p>Пришлите ссылку на товар — покажем, как его упаковать, и подготовим задание на образец.</p><Direct /><PackingTape /></div>
       <form className={s.sheet} onSubmit={prepareEmail}>
         <h3>Задание на образец упаковки</h3>
-        <label><span>Ссылка на общедоступную карточку товара <b className={s.required}>*</b></span><input name="link" type="url" pattern="https?://.+" maxLength={1000} placeholder="https://…" required /></label>
+        <InputField nativeValidation label="Ссылка на общедоступную карточку товара" name="link" type="url" pattern="https?://.+" maxLength={1000} placeholder="https://…" required />
         <div className={s.measures}>
-          {[['length', 'Длина, см'], ['width', 'Ширина, см'], ['height', 'Высота, см'], ['batch', 'Тираж, шт.']].map(([name, label]) => <label key={name}><span>{label} <b className={s.required}>*</b></span><input name={name} type="number" min={name === 'batch' ? 1 : 0.01} step={name === 'batch' ? 1 : 'any'} required /></label>)}
+          {[['length', 'Длина, см'], ['width', 'Ширина, см'], ['height', 'Высота, см'], ['batch', 'Тираж, шт.']].map(([name, label]) => <InputField nativeValidation key={name} label={label} name={name} type="number" min={name === 'batch' ? 1 : 0.01} step={name === 'batch' ? 1 : 'any'} required />)}
         </div>
-        <label>Что важно защитить?<input name="protection" maxLength={200} placeholder="Например, ручку кружки" /></label>
+        <InputField label="Что важно защитить?" name="protection" maxLength={200} placeholder="Например, ручку кружки" />
         <label className={s.check}><input name="fragile" type="checkbox" /> Хрупкий товар</label>
-        <label><span>Телефон или email <b className={s.required}>*</b></span><input name="contact" maxLength={254} required autoComplete="off" /></label>
+        <InputField nativeValidation label="Телефон или email" name="contact" maxLength={254} required autoComplete="off" />
         <label className={s.check}><input name="consent" type="checkbox" required /><span>Согласен на <a href={publicPath('/consent/')}>обработку персональных данных</a> <b className={s.required}>*</b></span></label>
         {status && <p role="status">{status}</p>}
         <button type="submit" className="btn hot" disabled={busy || process.env.NEXT_PUBLIC_LEADS_ENABLED !== '1'}>{busy ? 'Отправляем…' : 'Отправить заявку на упаковку'}</button>

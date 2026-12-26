@@ -1,5 +1,6 @@
 'use client';
 import { t, routes } from '@/config/content/S17';
+import { InputControl } from '@/components/FormField';
 
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
@@ -45,7 +46,7 @@ export default function S17() {
                 >
                   <Minus size={18} />
                 </button>
-                <input className="ym-disable-keys"
+                <InputControl className="ym-disable-keys"
                   id={`box-${i}`}
                   inputMode="numeric"
                   value={counts[i]}

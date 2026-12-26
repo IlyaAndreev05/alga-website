@@ -42,27 +42,7 @@
 .operationName input { flex: 0 0 auto; margin: 0.125rem 0 0; accent-color: var(--ink); cursor: pointer; }
 .field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
 .field label { font-size: 0.9375rem; font-weight: var(--weight-medium); line-height: 1.4; }
-.field input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  height: 3.5rem;
-  margin-top: auto;
-  padding: 0 0.875rem;
-  border: 0.1875rem solid var(--ink);
-  border-radius: 0.625rem;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
-  box-shadow: none;
-  scroll-margin-top: calc(var(--nav-height, 4.5rem) + 1.5rem);
-}
-.field input[aria-invalid='true'] { border-color:#b52f20; }
 .section :is(input, a, button, summary):focus-visible { outline: 0.1875rem solid var(--ink); outline-offset: 0.25rem; }
-.section .field input:focus { border-color: #b94700; outline: none; }
-.section .field input[aria-invalid='true']:focus { border-color: #b52f20; }
 .fieldError, .errors, .hint, .line small { font-size: 0.875rem; line-height: 1.5; }
 .errors { padding: 0.875rem 1rem; border: 0.125rem dashed var(--ink); background: var(--milk); border-radius: 0.625rem; }
 .errors ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }

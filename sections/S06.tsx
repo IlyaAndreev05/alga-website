@@ -1,5 +1,6 @@
 'use client';
 import { copy, situations } from '@/config/content/S06';
+import { SelectControl } from '@/components/FormField';
 
 import { useState } from 'react';
 import {
@@ -65,7 +66,7 @@ export default function S06() {
               ))}
             </div>
             <label className={css.mobile}>
-              <select
+              <SelectControl
                 aria-label={copy.button}
                 value={index}
                 onChange={(event) => choose(Number(event.target.value))}
@@ -75,7 +76,7 @@ export default function S06() {
                     {name}
                   </option>
                 ))}
-              </select>
+              </SelectControl>
               <ChevronDown aria-hidden />
             </label>
           </div>
