@@ -70,7 +70,7 @@
   font-variant-numeric: tabular-nums;
   gap: var(--s2);
 }
-.receipt h2,
+.receipt :is(h2, h3),
 .step legend {
   margin: 0;
   padding: 0;
@@ -270,4 +270,22 @@
   .row strong {
     margin-left: auto;
   }
+}
+
+.warehouse {
+  background: var(--milk);
+}
+.warehouse .receipt {
+  background: var(--paper);
+  border-top: var(--s1) solid var(--orange);
+}
+.warehouse .step + .step {
+  border-top: var(--stroke) solid var(--line);
+  padding-top: var(--s2);
+}
+.warehouse .step + .step legend {
+  padding-inline-end: var(--s2);
+}
+.warehouse .row {
+  font-size: var(--small);
 }

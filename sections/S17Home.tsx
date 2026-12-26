@@ -11,108 +11,114 @@ import { mountLogisticsGraph } from './S17GraphMotion';
 import s from './S17.module.css';
 import graph from './S17Home.module.css';
 
-const lanes = (['ozon', 'wb', 'market', 'other'] as const).map((id, index) => {
-  const y = 55 + index * 104;
-  return { id, y, path: `M99 211 H205 C292 211 289 ${y} 397 ${y} H462` };
+import { Truck } from './S10Scene';
+
+const lanes = (['wb', 'ozon', 'market', 'other'] as const).map((id, index) => {
+  const y = 124 + index * 154;
+  return { id, y, path: `M122 355 H194 C318 355 294 ${y} 444 ${y} H575` };
 });
 
-function Conveyor() {
+type Destination = (typeof lanes)[number]['id'];
+
+function Sign({ id }: { id: Destination }) {
+  if (id === 'wb' || id === 'ozon')
+    return <image x="10" y="-89" width="172" height="38" href={logos[id].image} />;
+  return (
+    <g stroke="none" fill="var(--ink)" fontWeight="700">
+      {id === 'market' && <image x="9" y="-87" width="36" height="36" href={logos.market.image} />}
+      <text textAnchor="middle" x={id === 'market' ? 113 : 96} y="-76" fontSize="21">
+        {t.markets[id][0]}
+        <tspan x={id === 'market' ? 113 : 96} dy="22">
+          {t.markets[id][1]}
+        </tspan>
+      </text>
+    </g>
+  );
+}
+
+function Routes() {
   return (
     <svg
       className={graph.svg}
       id="s17-route-graph"
-      viewBox="0 0 655 430"
+      viewBox="0 0 744 624"
       aria-hidden="true"
       focusable="false"
+      stroke="var(--ink)"
+      strokeWidth="4"
       strokeLinejoin="round"
+      strokeLinecap="round"
+      fill="none"
     >
       <defs>
-        <g id="s17-box" stroke="var(--ink)" strokeWidth="2.5">
-          <path fill="var(--art-front-light)" d="M-25-24L-13-36H27L15-24Z" />
-          <path fill="var(--art-side-light)" d="M15-24L27-36V0L15 12Z" />
-          <path fill="var(--cardboard)" d="M-25-24H15V12H-25Z" />
-          <path fill="var(--orange)" stroke="none" d="M-11-25L-1-35H9L-1-25V-12H-11Z" />
-          <path fill="var(--paper)" stroke="none" d="M-6-5h17V7H-6Z" />
-          <path strokeWidth="7" strokeDasharray="1 1 2 2" d="M-4 1H9" />
-        </g>
-        <g id="s17-belts" fill="none">
+        <g id="s17-roads">
           {lanes.map(({ id, path }) => (
             <path key={id} data-route={id} d={path} />
           ))}
         </g>
+        <g id="s17-door">
+          <rect y="-46" width="61" height="46" fill="var(--art-steel)" />
+          <path d="M1-45H60V-22H1Z" fill="var(--art-metal)" />
+          <path d="M2-34H59" strokeWidth="2" />
+          <path d="M-5-14V0M66-14V0" stroke="var(--orange)" strokeWidth="6" />
+        </g>
+        <g id="s17-tree">
+          <path d="M0-61L-22-9H22Z" fill="var(--art-pine)" />
+          <path d="M0-28V0M-12 0H12" />
+        </g>
+        <g id="s17-carton">
+          <rect y="-32" width="41" height="32" fill="var(--cardboard)" strokeWidth="3" />
+          <path d="M20-30V-19" stroke="var(--orange)" strokeWidth="9" strokeLinecap="butt" />
+          <path d="M6-9h13" stroke="var(--paper)" strokeWidth="8" strokeLinecap="butt" />
+        </g>
       </defs>
-      <g stroke="var(--ink)" strokeWidth="4">
-        <path d="M9 273V116L89 73L169 116V273Z" fill="var(--paper)" />
-        <path d="M10 116L89 73L169 116" fill="none" strokeWidth="12" strokeLinecap="round" />
-        <path d="M29 273V158H149V273Z" fill="var(--art-steel)" />
-        <path d="M31 161H147V181H31Z" fill="var(--art-metal)" />
-        <path d="M32 170H146" strokeWidth="2" />
+      <use href="#s17-roads" strokeWidth="40" />
+      <use href="#s17-roads" strokeWidth="32" stroke="var(--art-steel)" />
+      <use href="#s17-roads" stroke="var(--paper)" strokeDasharray="14 14" strokeLinecap="butt" />
+      <use href="#s17-tree" x="203" y="165" />
+      <use href="#s17-tree" x="240" y="176" />
+      <use href="#s17-tree" x="172" y="541" />
+      <use href="#s17-tree" x="207" y="535" />
+      <use href="#s17-tree" x="245" y="548" />
+      <g transform="translate(12 355)">
+        <path d="M0 0V-153L98-186L196-153V0Z" fill="var(--paper)" />
+        <path d="M-5-151L98-186L201-151" strokeWidth="12" />
         <text
-          x="89"
-          y="144"
-          fontSize="36"
-          fontWeight="900"
+          x="98"
+          y="-95"
+          fontSize="56"
           textAnchor="middle"
-          stroke="none"
           fill="var(--ink)"
+          fontWeight="900"
+          stroke="none"
         >
           АЛГА
         </text>
+        <use href="#s17-door" transform="translate(44) scale(1.75)" />
+        <use href="#s17-carton" x="7" />
+        <use href="#s17-carton" x="48" />
+        <use href="#s17-carton" x="26" y="-32" />
+        <path d="M-7 0H202" />
       </g>
-      <g transform="translate(0 11)">
-        <use href="#s17-belts" stroke="var(--ink)" strokeWidth="58" />
-        <use href="#s17-belts" stroke="var(--art-steel)" strokeWidth="51" />
-      </g>
-      <use href="#s17-belts" stroke="var(--ink)" strokeWidth="58" />
-      <use href="#s17-belts" stroke="var(--art-metal)" strokeWidth="51" />
-      <use href="#s17-belts" stroke="var(--art-rail)" strokeWidth="43" strokeDasharray="4 10" />
-      <path d="M166 182V133H190V184" fill="var(--orange)" stroke="var(--ink)" strokeWidth="4" />
-      <use href="#s17-box" x="60" y="219" />
       {lanes.map(({ id, y }) => (
-        <g key={id} data-market={id}>
-          <rect x="463" y={y - 41} width="186" height="82" rx="14" className={graph.destination} />
-          {id === 'ozon' || id === 'wb' ? (
-            <image x="480" y={y - 23} width="150" height="46" href={logos[id].image} />
-          ) : (
-            <>
-              {id === 'market' && (
-                <image x="474" y={y - 21} width="42" height="42" href={logos.market.image} />
-              )}
-              <text
-                x={id === 'market' ? 579 : 556}
-                y={y - 4}
-                textAnchor="middle"
-                fontSize="25"
-                fontWeight="700"
-                fill="var(--ink)"
-              >
-                {t.markets[id][0]}
-                <tspan x={id === 'market' ? 579 : 556} dy="26">
-                  {t.markets[id][1]}
-                </tspan>
-              </text>
-            </>
-          )}
-          <g className={graph.check} transform={`translate(633 ${y - 32})`}>
-            <circle r="18" fill="var(--orange)" stroke="var(--ink)" strokeWidth="3" />
-            <path d="M-9 0L-3 6L9-7" stroke="var(--ink)" strokeWidth="4" fill="none" />
+        <g key={id} transform={`translate(534 ${y})`} data-market={id}>
+          <path className={graph.destination} d="M0 0V-95L96-116L192-95V0Z" />
+          <path d="M-4-95L96-116L196-95" strokeWidth="8" />
+          <Sign id={id} />
+          <use href="#s17-door" x="23" />
+          <use href="#s17-door" x="108" />
+          <path d="M-8 0H199" />
+          <g className={graph.check} transform="translate(177 -95)">
+            <circle r="19" fill="var(--orange)" />
+            <path d="M-9 0L-3 6L9-7" />
           </g>
         </g>
       ))}
-      {lanes.map(({ id, y }) => (
-        <use key={id} data-parcel={id} href="#s17-box" transform={`translate(415 ${y})`} />
-      ))}
-      <g stroke="var(--ink)" strokeWidth="4">
-        <path fill="var(--orange)" d="M144 258V157L166 133H191L167 157V258Z" />
-        <path fill="none" d="M144 157H168" />
-        <circle cx="156" cy="176" r="5" fill="var(--paper)" strokeWidth="2" />
-        <path
-          d="M166 158L190 134V206L166 235Z"
-          fill="var(--orange)"
-          stroke="var(--orange)"
-          opacity=".16"
-          data-scan=""
-        />
+      <g data-truck="" transform="translate(357 288)">
+        <ellipse rx="87" ry="8" stroke="none" fill="var(--ink)" opacity=".28" />
+        <g transform="scale(.34) translate(-273 -333)" strokeWidth="8">
+          <Truck />
+        </g>
       </g>
     </svg>
   );
@@ -138,7 +144,7 @@ export default function S17Home() {
           </LinkButton>
         </div>
         <figure ref={board} className={graph.board} data-s17-graph="" aria-label={t.graphLabel}>
-          <Conveyor />
+          <Routes />
           <IconButton
             hidden
             className={graph.play}

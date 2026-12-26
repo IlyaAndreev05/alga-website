@@ -33,7 +33,7 @@
 .options li::marker {
   color: var(--orange);
 }
-.options button {
+.options a {
   margin-top: var(--s3);
   white-space: normal;
 }

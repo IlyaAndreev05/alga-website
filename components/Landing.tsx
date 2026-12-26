@@ -17,11 +17,10 @@ import S16 from '@/sections/S16';
 import S17 from '@/sections/S17Home';
 import S18 from '@/sections/S18';
 import S19 from '@/sections/S19';
-import S20 from '@/sections/S20';
+import S20, { PartnersOffer as S26 } from '@/sections/S20';
 import S21 from '@/sections/S21';
 import S22 from '@/sections/S22';
 import S23 from '@/sections/S23';
-import S24 from '@/sections/S24';
 import S25 from '@/sections/S25';
 import S30 from '@/sections/S30';
 import S31 from '@/sections/S31';
@@ -52,8 +51,8 @@ const sections = {
   S21,
   S22,
   S23,
-  S24,
   S25,
+  S26,
   S30,
   S31,
   S32,

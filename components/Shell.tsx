@@ -79,6 +79,7 @@ export function Header() {
       peak = previous = position();
       header.style.transition =
         animate && !motion.matches ? 'transform var(--motion-fast) var(--ease)' : 'none';
+      delete header.dataset.hidden;
       header.style.transform = 'translateY(0)';
     };
     const onScroll = () => {
@@ -95,6 +96,7 @@ export function Header() {
         show(true);
       } else if (delta > 0) {
         progress = Math.min(1, progress + delta / (height * 1.8));
+        header.dataset.hidden = String(progress === 1);
         header.style.transition = 'none';
         header.style.transform = `translateY(-${progress * (height + 40)}px)`;
       }
@@ -236,23 +238,36 @@ function BackToTop() {
   }, []);
   if (!visible) return null;
   return (
-    <IconButton
-      className={styles.top}
+    <>
+      <IconButton
+        disabled
+        className={styles.top + ' ' + styles.chat}
+        aria-label={copy.chat}
+        title={copy.chat}
+      >
+        <MessageCircle size="var(--icon-md)" aria-hidden />
+        <span>{copy.chat}</span>
+      </IconButton>
+      <IconButton
+        className={styles.top}
 
-      aria-label={copy.top}
-      title={copy.top}
-      onClick={() => {
-        document
-          .querySelector<HTMLAnchorElement>('header [data-home-link]')
-          ?.focus({ preventScroll: true });
-        window.scrollTo({
-          top: 0,
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        });
-      }}
-    >
-      <ArrowUp size="var(--icon-md)" aria-hidden />
-    </IconButton>
+        aria-label={copy.top}
+        title={copy.top}
+        onClick={() => {
+          document
+            .querySelector<HTMLAnchorElement>('header [data-home-link]')
+            ?.focus({ preventScroll: true });
+          window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              ? 'instant'
+              : 'smooth',
+          });
+        }}
+      >
+        <ArrowUp size="var(--icon-md)" aria-hidden />
+      </IconButton>
+    </>
   );
 }
 
@@ -298,6 +313,7 @@ export function Footer() {
               <p>
                 {site.hours} {copy.cityTime}, {site.schedule}
               </p>
+              <p>{site.maxContact}</p>
               <a href={`mailto:${site.email}`}>{site.email}</a>
               <a
                 className={styles.account}

@@ -151,3 +151,22 @@
     grid-template-columns: 1fr;
   }
 }
+.top.chat {
+  bottom: calc(var(--s2) + 3rem + var(--s1) + env(safe-area-inset-bottom));
+  cursor: not-allowed;
+}
+.chat span {
+  position: absolute;
+  right: calc(100% + var(--s1));
+  width: max-content;
+  max-width: 13rem;
+  font-size: var(--small);
+  border-radius: var(--radius-md);
+  padding: var(--s1) var(--s2);
+  background: var(--ink);
+  color: var(--paper);
+  visibility: hidden;
+}
+.chat:hover span {
+  visibility: visible;
+}

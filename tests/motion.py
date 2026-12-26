@@ -93,21 +93,30 @@ with sync_playwright() as pw:
         expect(loc('#s17 [data-play]')).to_have_attribute('aria-controls', 's17-route-graph')
         graph = loc('#s17 [data-s17-graph]')
         focus(graph)
-        parcels = graph.locator('[data-parcel]')
-        expect(parcels).to_have_count(4)
-        def positions():
-            return parcels.evaluate_all("items => items.map(e => e.getAttribute('transform'))")
+        truck = graph.locator('[data-truck]')
+        expect(truck).to_have_count(1)
+        expect(graph.locator('[data-parcel]')).to_have_count(0)
+        expect(graph.locator('[data-route]')).to_have_count(4)
+        expect(graph.locator('[data-market]')).to_have_count(4)
+        def position():
+            return truck.get_attribute('transform')
         pause = graph.locator('[data-play]')
         pause.click()
         expect(pause).to_have_accessible_name('Продолжить движение')
-        still = positions()
+        still = position()
         page.wait_for_timeout(240)
-        assert positions() == still
+        assert position() == still
         pause.press("Enter")
         expect(pause).to_have_accessible_name('Приостановить движение')
-        page.wait_for_timeout(240)
-        assert positions() != still
+        expect(truck).not_to_have_attribute('transform', still)
         shot('17')
+        page.emulate_media(reduced_motion='reduce')
+        expect(pause).to_be_hidden()
+        still = position()
+        page.wait_for_timeout(240)
+        assert position() == still
+        page.emulate_media(reduced_motion='no-preference')
+        expect(pause).to_be_visible()
         scene = loc('#s22 [data-moving]')
         focus(scene)
         expect(scene).to_have_attribute('data-moving', 'true')
@@ -124,6 +133,17 @@ with sync_playwright() as pw:
         expect(loc('#s22 dialog')).to_be_visible()
         page.keyboard.press('Escape')
         expect(loc('#s22 dialog')).not_to_be_visible()
+        laptop = loc('#s23 a[target="_blank"]')
+        focus(laptop)
+        expect(loc('#s23')).not_to_contain_text('Excel')
+        if width > 500:
+            surface = laptop.locator('..')
+            surface.hover(position={'x': 100, 'y': 120})
+            yaw = surface.evaluate("node => node.style.getPropertyValue('--yaw')")
+            assert yaw and float(yaw[:-3]) < 0
+            surface.hover(position={'x': 800, 'y': 120})
+            assert float(surface.evaluate("node => node.style.getPropertyValue('--yaw')")[:-3]) > 0
+        shot('23')
         faq = loc('#s30 button[aria-expanded=false]').first
         name = faq.inner_text()
         faq.click()

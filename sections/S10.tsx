@@ -2,9 +2,8 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Phone, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Phone, X, ZoomIn } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Action';
-import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
 import { Heading, Section } from '@/components/ui/Primitives';
 import { copy, stops } from '@/config/content/S10';
 import { site } from '@/config/site';
@@ -15,13 +14,6 @@ import styles from './S10.module.css';
 const last = stops.length - 1;
 const leadIn = 0.4;
 const distance = last + leadIn * 2;
-const labels = stops.map((stop) => stop.label);
-const numbers = stops.map((stop, index) => (
-  <span key={stop.label} aria-hidden>
-    {index + 1}
-  </span>
-));
-
 function useJourney() {
   const track = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -32,12 +24,12 @@ function useJourney() {
     const root = track.current!;
     const frame = panel.current!;
     const paint = paintJourney(svg.current!, last);
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce), (max-height:36rem)');
     let current = 0;
     let enabled = false;
     let visible = false;
     let raf = 0;
-    let top = 0;
+
     let run = 0;
     function show(progress: number) {
       paint(progress);
@@ -50,19 +42,16 @@ function useJourney() {
     function update() {
       raf = 0;
       if (!enabled || !visible || document.hidden) return;
-      const ratio = (top - root.getBoundingClientRect().top) / run;
+      const ratio = -root.getBoundingClientRect().top / run;
       show(Math.max(0, Math.min(1, ratio)) * distance - leadIn);
     }
     function schedule() {
       if (!raf && visible && enabled) raf = requestAnimationFrame(update);
     }
     function measure() {
-      const offset = parseFloat(getComputedStyle(root).scrollMarginTop) || 0;
       const height = frame.offsetHeight;
-      top = Math.max(offset, (window.innerHeight - height + offset) / 2);
-      enabled = !reduce.matches && height + offset <= window.innerHeight;
+      enabled = !reduce.matches && height <= window.innerHeight + 1;
       root.toggleAttribute('data-scroll', enabled);
-      root.style.setProperty('--pin', String((top / window.innerHeight) * 100) + 'dvh');
       run = root.offsetHeight - height;
       if (enabled && run > 0) schedule();
       else {
@@ -71,10 +60,11 @@ function useJourney() {
       }
     }
     jump.current = (index) => {
+      if (index < 0 || index > last) return;
       const position = index + 0.12;
       show(position);
       if (enabled) {
-        const y = window.scrollY + root.getBoundingClientRect().top - top;
+        const y = window.scrollY + root.getBoundingClientRect().top;
         window.scrollTo({ top: y + (run * (position + leadIn)) / distance, behavior: 'instant' });
       }
     };
@@ -107,7 +97,8 @@ function useJourney() {
 export default function S10() {
   const { track, panel, svg, active, jump } = useJourney();
   const dialog = useRef<HTMLDialogElement>(null);
-  const photo = stops[active].photo;
+  const { label, detail, photo } = stops[active];
+  const [preview, setPreview] = useState<typeof photo>(undefined);
   return (
     <Section className={styles.section} id="s10" aria-labelledby="s10-title">
       <div ref={track} className={styles.track}>
@@ -121,42 +112,63 @@ export default function S10() {
               {copy.manager}
             </a>
           </div>
-          <ChoiceGroup
-            className={styles.steps}
-            label={copy.action}
-            options={labels}
-            icons={numbers}
-            value={active}
-            onChange={(index) => jump.current?.(index)}
-            controls="s10-detail"
-          />
-          <div className={styles.panorama}>
-            <JourneyScene ref={svg} />
-          </div>
           <div className={styles.content}>
             <div className={styles.caption} aria-live="polite" aria-atomic="true" id="s10-detail">
-              {stops.map((stop, index) => (
-                <div key={stop.label} aria-hidden={active !== index}>
-                  <Heading level={3}>{stop.label}</Heading>
-                  <p>{stop.detail}</p>
-                </div>
-              ))}
+              <Heading level={3}>{label}</Heading>
+              <p>{detail}</p>
             </div>
-            <div className={styles.tools}>
-              {photo && (
-                <Button
-                  variant="plain"
-                  aria-haspopup="dialog"
-                  onClick={() => dialog.current?.showModal()}
-                >
-                  <Camera size="var(--icon-md)" aria-hidden />
-                  {copy.photo}
-                </Button>
-              )}
-              <a href="#s10-end" className={styles.skip}>
-                Пропустить этапы
-              </a>
+            <div
+              className={styles.navigation}
+              role="group"
+              aria-label={copy.action}
+              onKeyDown={(event) => {
+                const target = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: last };
+                if (Object.hasOwn(target, event.key)) {
+                  event.preventDefault();
+                  jump.current?.(target[event.key as keyof typeof target]);
+                }
+              }}
+            >
+              <IconButton
+                aria-label="Предыдущий этап"
+                aria-controls="s10-detail"
+                aria-disabled={active === 0}
+                onClick={() => jump.current?.(active - 1)}
+              >
+                <ArrowLeft aria-hidden />
+              </IconButton>
+              <span>
+                {active + 1} / {stops.length}
+              </span>
+              <IconButton
+                aria-label="Следующий этап"
+                aria-controls="s10-detail"
+                aria-disabled={active === last}
+                onClick={() => jump.current?.(active + 1)}
+              >
+                <ArrowRight aria-hidden />
+              </IconButton>
             </div>
+            {photo && (
+              <Button
+                variant="plain"
+                className={styles.thumb}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setPreview(photo);
+                  dialog.current?.showModal();
+                }}
+              >
+                <span>
+                  <Image src={photo.src} alt="" width={photo.width} height={photo.height} sizes="90px" />
+                  <ZoomIn aria-hidden size="var(--icon-lg)" />
+                </span>
+                {copy.photo}
+              </Button>
+            )}
+          </div>
+          <div className={styles.panorama} data-stage={active}>
+            <JourneyScene ref={svg} />
           </div>
         </div>
       </div>
@@ -164,17 +176,16 @@ export default function S10() {
         <IconButton variant="light" aria-label="Закрыть фото" onClick={() => dialog.current?.close()}>
           <X size="var(--icon-md)" aria-hidden />
         </IconButton>
-        {photo && (
+        {preview && (
           <Image
-            src={photo.src}
-            alt={photo.alt}
-            width={photo.width}
-            height={photo.height}
+            src={preview.src}
+            alt={preview.alt}
+            width={preview.width}
+            height={preview.height}
             sizes="90vw"
           />
         )}
       </dialog>
-      <div id="s10-end" tabIndex={-1} />
     </Section>
   );
 }

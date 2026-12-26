@@ -55,23 +55,25 @@ function Box({ marked = false }: { marked?: boolean }) {
   );
 }
 
-function Truck({ arrival = false }: { arrival?: boolean }) {
+export function Truck({ arrival = false }: { arrival?: boolean }) {
   return (
     <g>
       <rect x="12" y="256" width="505" height="48" rx="8" fill="var(--ink)" />
       <rect x="12" y="89" width="337" height="184" rx="9" fill="var(--paper)" />
       <path d="M24 99v164m313-164v164" stroke="var(--line)" />
-      <text
-        x="54"
-        y="207"
-        stroke="none"
-        fill="var(--ink)"
-        fontSize="83"
-        fontWeight="900"
-        letterSpacing="-4"
-      >
-        АЛГА
-      </text>
+      {!arrival && (
+        <text
+          x="54"
+          y="207"
+          stroke="none"
+          fill="var(--ink)"
+          fontSize="83"
+          fontWeight="900"
+          letterSpacing="-4"
+        >
+          АЛГА
+        </text>
+      )}
       <path d="M368 287V124Q368 109 384 109H460Q481 109 492 132L522 205V287Z" fill="var(--orange)" />
       <path d="M387 207V129H460Q470 129 477 148L499 207Z" fill="var(--night)" />
       <g transform="translate(433 176) scale(.66)">
@@ -131,7 +133,7 @@ function Papers({ final = false }: { final?: boolean }) {
 
 function Warehouse() {
   return (
-    <g transform="translate(1600)">
+    <g transform="translate(2400)">
       <g transform="translate(-84 25)">
         <path d="M95 63H289V309H95Z" fill="var(--paper)" />
         <path d="M95 85H289M95 109H289M95 133H289" stroke="var(--line)" />
@@ -141,7 +143,7 @@ function Warehouse() {
         </g>
         <path d="M239 257L313 280" strokeWidth="21" stroke="var(--art-cap-light)" />
       </g>
-      <g transform="translate(825 0)">
+      <g data-move="shelves" opacity="0" transform="translate(825 0)">
         <path d="M12 334V48H193V334M403 54V334M12 189H403" strokeWidth="13" fill="none" />
         <path d="M8 189H407M8 328H407" strokeWidth="9" stroke="var(--orange)" />
         {[0, 1, 2, 3].map((i) => (
@@ -200,12 +202,90 @@ function Warehouse() {
   );
 }
 
+function Integration() {
+  return (
+    <g transform="translate(1600)">
+      <rect x="90" y="46" width="620" height="271" rx="18" fill="var(--ink)" />
+      <rect x="106" y="62" width="588" height="234" rx="6" fill="var(--paper)" />
+      <path d="M42 307H758Q754 333 725 333H75Q46 333 42 307Z" fill="var(--art-metal)" />
+      <path d="M320 310H480" strokeWidth="9" />
+      <g transform="translate(217 159)">
+        <circle r="55" fill="var(--art-desk)" />
+        <circle cy="-12" r="18" fill="var(--paper)" />
+        <path d="M-32 31Q0-13 32 31" fill="var(--paper)" />
+      </g>
+      <g transform="translate(537 123)">
+        <Box marked />
+      </g>
+      <path d="M285 161H512" strokeDasharray="3 12" strokeWidth="6" />
+      <g fontSize="27" fontWeight="700" fill="var(--ink)" stroke="none" textAnchor="middle">
+        <text x="217" y="264">
+          Кабинет
+        </text>
+        <text x="583" y="264">
+          Склад
+        </text>
+        <text x="400" y="128">
+          API
+        </text>
+      </g>
+      <g data-move="sync">
+        <path d="M297 150L310 161L297 172" stroke="var(--orange)" strokeWidth="10" />
+      </g>
+      <g transform="translate(400 237)">
+        <circle r="28" fill="var(--orange)" />
+        <path
+          data-move="connected"
+          strokeDasharray="1"
+          pathLength="1"
+          d="M-14 0L-3 10L15-9"
+          strokeWidth="7"
+        />
+      </g>
+    </g>
+  );
+}
+
+function Interior() {
+  return (
+    <g data-move="indoor" opacity="0">
+      <defs>
+        <pattern id="s10-racks" width="286" height="134" patternUnits="userSpaceOnUse">
+          <path d="M0 0H286V134H0Z" fill="var(--art-desk)" stroke="none" />
+          <path d="M12 0V134" stroke="var(--art-steel)" strokeWidth="13" />
+          {[0, 1, 2].map((i) => (
+            <g key={i} transform={`translate(${26 + i * 86} 53) scale(.91)`}>
+              <Box />
+            </g>
+          ))}
+          <path d="M11 124H298" strokeWidth="11" stroke="var(--orange)" />
+        </pattern>
+      </defs>
+      <rect x="-5000" y="-1800" width="10000" height="2134" fill="var(--art-desk)" stroke="none" />
+      <rect
+        data-move="racks"
+        x="-5000"
+        y="-1800"
+        width="12000"
+        height="2134"
+        fill="url(#s10-racks)"
+        opacity=".32"
+        stroke="none"
+      />
+      <path d="M-5000 333H5000V420H-5000Z" fill="var(--art-metal)" stroke="none" />
+      <path d="M-5000 334H5000" stroke="var(--art-steel)" />
+      <path d="M-5000 371H5000" strokeWidth="7" stroke="var(--art-gold)" />
+    </g>
+  );
+}
+
 export const JourneyScene = memo(function JourneyScene({ ref }: { ref: Ref<SVGSVGElement> }) {
   return (
     <svg
       ref={ref}
       className={s.scene}
       viewBox="0 0 800 420"
+      preserveAspectRatio="xMidYMax meet"
       aria-hidden="true"
       stroke="var(--ink)"
       strokeWidth="4"
@@ -246,6 +326,7 @@ export const JourneyScene = memo(function JourneyScene({ ref }: { ref: Ref<SVGSV
         strokeDasharray="51 45"
         strokeWidth="6"
       />
+      <Interior />
       <g data-move="world">
         <path
           d="M20 333V198H62V223H140V131L158 98L176 131V213H257V173H321V215H615V168H643V114L667 83L690 114V170H720V214H789V333"
@@ -276,9 +357,10 @@ export const JourneyScene = memo(function JourneyScene({ ref }: { ref: Ref<SVGSV
           <path d="M260 186L343 264" strokeWidth="12" />
           <circle cx="291" cy="222" r="17" fill="var(--art-cap-light)" />
         </g>
+        <Integration />
         <Warehouse />
-        <g transform="translate(3200)">
-          <g transform="translate(397 134) scale(1.24)">
+        <g data-move="packing" opacity="0" transform="translate(4000)">
+          <g transform="translate(283 115) scale(1.23)">
             <Person staff />
           </g>
           <path d="M42 271H758V299H42ZM96 299v34M700 299v34" fill="var(--art-steel)" strokeWidth="6" />
@@ -296,13 +378,28 @@ export const JourneyScene = memo(function JourneyScene({ ref }: { ref: Ref<SVGSV
               <Box marked />
             </g>
           </g>
-          <g data-move="stamp">
-            <path d="M508 183L421 101" stroke="var(--art-cap-light)" strokeWidth="28" />
-            <rect x="379" y="94" width="67" height="32" rx="6" fill="var(--ink)" />
-            <path d="M416 91V68" strokeWidth="17" />
+          <path
+            data-move="beam"
+            d="M449 124L353 245H406Z"
+            stroke="none"
+            fill="var(--orange)"
+            opacity=".64"
+          />
+          <path d="M337 183L390 217L411 157" strokeWidth="34" />
+          <path d="M337 183L390 217L411 157" strokeWidth="26" stroke="var(--art-cap-light)" />
+          <path d="M321 156Q357 157 373 184L352 213L317 194" fill="var(--orange)" />
+          <g transform="translate(423 125) rotate(24)">
+            <path d="M-13 5H12L10 55H-8Z" fill="var(--art-steel)" />
+            <rect x="-26" y="-25" width="77" height="36" rx="8" fill="var(--ink)" />
+            <path d="M23 11H45" stroke="var(--orange)" strokeWidth="6" />
+            <path
+              d="M-20 43V26Q-20 15-12 15H8Q24 15 21 29L15 43Q13 49 1 50H-15"
+              fill="var(--art-cap-light)"
+            />
+            <path d="M9 26H21M9 35H20" strokeWidth="2" />
           </g>
         </g>
-        <g transform="translate(4000)">
+        <g data-move="dispatch" transform="translate(4800)">
           <path d="M392 333V85L587 22L782 85V333" fill="var(--paper)" />
           <path d="M430 333V153H748V333" fill="var(--art-steel)" />
           <path d="M434 174H744M434 194H744M434 214H744" stroke="var(--art-rail)" />
@@ -323,7 +420,7 @@ export const JourneyScene = memo(function JourneyScene({ ref }: { ref: Ref<SVGSV
             </g>
           </g>
         </g>
-        <g transform="translate(4800)">
+        <g transform="translate(5600)">
           <path d="M66 70H700V317H66Z" fill="var(--ink)" />
           <path d="M81 86H685V293H81Z" fill="var(--paper)" />
           <path d="M32 307H736Q727 337 707 337H61Q41 337 32 307Z" fill="var(--art-rail)" />

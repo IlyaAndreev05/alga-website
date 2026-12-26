@@ -19,6 +19,8 @@
   border-top: var(--stroke) solid var(--line);
 }
 .program strong {
+  background: var(--ink);
+  color: var(--paper);
   font-weight: var(--weight-bold);
   font-size: var(--body);
 }

@@ -1,3 +1,5 @@
+'use client';
+import type { PointerEvent } from 'react';
 import { Container, Heading, Section } from '@/components/ui/Primitives';
 import { LinkButton } from '@/components/ui/Action';
 import { copy } from '@/config/content/S23';
@@ -6,6 +8,23 @@ import Image from 'next/image';
 import { publicPath } from '@/lib/paths';
 import { site } from '@/lib/siteInfo';
 import s from './S23.module.css';
+
+function followCursor(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const scene = event.currentTarget;
+  const { left, top, width, height } = scene.getBoundingClientRect();
+  const x = (event.clientX - left) / width - 0.5;
+  const y = (event.clientY - top) / height - 0.5;
+  scene.style.setProperty('--shift', `${-x * 9}%`);
+  scene.style.setProperty('--yaw', `${x * 15}deg`);
+  scene.style.setProperty('--pitch', `${-y * 7}deg`);
+}
+
+function resetView(event: PointerEvent<HTMLDivElement>) {
+  event.currentTarget.style.removeProperty('--shift');
+  event.currentTarget.style.removeProperty('--yaw');
+  event.currentTarget.style.removeProperty('--pitch');
+}
 
 export default function S23() {
   const screenshot = publicPath(copy.image);
@@ -29,7 +48,12 @@ export default function S23() {
             </div>
           </div>
         </div>
-        <div className={s.scene}>
+        <div
+          className={s.scene}
+          onPointerMove={followCursor}
+          onPointerLeave={resetView}
+          onPointerCancel={resetView}
+        >
           <a
             className={s.laptop}
             href={screenshot}

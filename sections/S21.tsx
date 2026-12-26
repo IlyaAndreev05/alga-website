@@ -6,8 +6,7 @@ import Image from 'next/image';
 import { publicPath } from '@/lib/paths';
 import { tour, films } from '@/config/content/S21';
 
-import { Pause, Play } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import s from './S21.module.css';
 
 function Parcel({ x, y }: { x: number; y: number }) {
@@ -37,7 +36,7 @@ function Warehouse({ zone }: { zone: number }) {
           ))}
           <path d="M500 54h120v56H500z" fill="var(--orange)" />
           <path d="M586 82h-56m18-18-18 18 18 18" stroke="var(--ink)" strokeWidth="7" fill="none" />
-          <g className={s.cart}>
+          <g>
             <Parcel x={220} y={205} />
             <Parcel x={365} y={205} />
             <Parcel x={295} y={108} />
@@ -78,20 +77,6 @@ function Warehouse({ zone }: { zone: number }) {
 export default function S21() {
   const [diagram, setDiagram] = useState(false);
   const [zone, setZone] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [started, setStarted] = useState(false);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => {
-      if (zone < tour.zones.length - 1) setZone(zone + 1);
-      else {
-        setPlaying(false);
-        setStarted(false);
-        setZone(0);
-      }
-    }, 6000);
-    return () => window.clearTimeout(timer);
-  }, [playing, zone]);
   return (
     <Section id="s21">
       <Container className={s.layout}>
@@ -105,20 +90,11 @@ export default function S21() {
             value={zone}
             onChange={setZone}
           />
-          <Button
-            onClick={() => {
-              setPlaying(!playing);
-              setStarted(true);
-            }}
-          >
-            {playing ? <Pause size="var(--icon-sm)" /> : <Play size="var(--icon-sm)" />}
-            {playing ? tour.pause : started ? tour.resume : tour.start}
-          </Button>
           <Button variant="plain" onClick={() => setDiagram(!diagram)}>
             {diagram ? 'Фото склада' : 'Схема склада'}
           </Button>
         </div>
-        <figure className={s.scene} data-playing={playing}>
+        <figure className={s.scene}>
           <Text tone="kicker">{tour.label}</Text>
           {diagram ? (
             <Warehouse zone={zone} key={zone} />
@@ -144,8 +120,15 @@ export default function S21() {
           <figcaption aria-live="polite">{tour.zones[zone][1]}</figcaption>
         </figure>
       </Container>
+    </Section>
+  );
+}
+
+export function WarehouseFilms() {
+  return (
+    <section aria-label="Видео о работе склада">
       <Container className={s.stories}>
-        <Heading level={3}>Один день на складе</Heading>
+        <Heading level={2}>Один день на складе</Heading>
         {films.map(({ file, title, text }) => (
           <article key={file}>
             <video
@@ -165,7 +148,7 @@ export default function S21() {
                   });
               }}
             />
-            <Heading level={4}>{title}</Heading>
+            <Heading level={3}>{title}</Heading>
             <details>
               <summary>Читать расшифровку</summary>
               <p>{text}</p>
@@ -173,6 +156,6 @@ export default function S21() {
           </article>
         ))}
       </Container>
-    </Section>
+    </section>
   );
 }

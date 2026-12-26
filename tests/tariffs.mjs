@@ -24,7 +24,7 @@ for (const domain of site.domains) {
   assert.equal(new URL('https://' + domain).hostname, ascii);
   assert.equal(domainToUnicode(ascii), domain);
 }
-const withheldSections = new Set(['S26', 'S27', 'S28', 'S29']);
+const withheldSections = new Set(['S24', 'S27', 'S28', 'S29']);
 const expected = Array.from({ length: 32 }, (_, i) => 'S' + String(i + 1).padStart(2, '0')).filter(
   (id) => !withheldSections.has(id),
 );
@@ -35,7 +35,7 @@ for (const [label, path] of [
   ...navigation.serviceLinks,
   ...navigation.companyLinks,
 ]) {
-  assert.ok(label && /^\/(?:#s\d\d|[a-z-]+)$/.test(path), path);
+  assert.ok(label && /^\/(?:#s\d\d|blog\/sklad-kazan|[a-z-]+)$/.test(path), path);
   if (path.includes('#')) assert.ok(site.order.includes(path.slice(2).toUpperCase()));
 }
 assert.equal(new Set(tariffs.operations.map((r) => r.id)).size, 75);

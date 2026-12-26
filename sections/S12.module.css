@@ -16,7 +16,7 @@
   margin-top: var(--s3);
   max-width: 46ch;
 }
-.layout button {
+.layout a {
   place-self: start;
 }
 .ticket {
@@ -87,7 +87,7 @@
     grid-area: auto;
     transform: rotate(1deg);
   }
-  .layout button {
+  .layout a {
     justify-self: stretch;
   }
   .route {

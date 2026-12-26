@@ -179,10 +179,14 @@
   .lid {
     transition: transform var(--motion-slow) var(--ease);
   }
-  .laptop:is(:hover, :focus-visible) {
+  .scene:hover .laptop {
+    transition-duration: var(--motion-fast);
+    transform: translateX(var(--shift, 2%)) rotateY(var(--yaw, -4deg)) rotateX(var(--pitch, 0deg));
+  }
+  .laptop:focus-visible {
     transform: rotateY(0deg);
   }
-  .laptop:is(:hover, :focus-visible) .lid {
+  .laptop:focus-visible .lid {
     transform: rotateX(0deg);
   }
 }

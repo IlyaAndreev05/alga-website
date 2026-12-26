@@ -1,10 +1,10 @@
 .band {
-  background: var(--orange);
+  background: var(--milk);
   color: var(--ink);
 }
 .grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: var(--s8);
   align-items: center;
 }
@@ -14,7 +14,7 @@
 }
 .cargo {
   display: block;
-  width: 85%;
+  width: 100%;
   margin-top: var(--s4);
 }
 .sheet {
@@ -24,15 +24,6 @@
   border-radius: var(--radius);
   display: grid;
   min-width: 0;
-}
-.sheet h3 {
-  text-wrap: balance;
-  font-size: var(--sub);
-}
-.sheet hr {
-  border: none;
-  border-top: var(--stroke-strong) solid var(--line);
-  width: 100%;
 }
 .sheet a:last-child {
   text-decoration: underline;

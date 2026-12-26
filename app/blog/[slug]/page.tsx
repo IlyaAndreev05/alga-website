@@ -1,3 +1,4 @@
+import { WarehouseFilms } from '@/sections/S21';
 import { Heading, Text } from '@/components/ui/Primitives';
 import { LinkButton } from '@/components/ui/Action';
 import { BlogPhoto } from '@/components/BlogPhoto';
@@ -53,6 +54,7 @@ export default async function Article({ params }: Props) {
           {p.story ? <p>{p.story.introduction}</p> : <Text tone="small">{p.status}</Text>}
         </div>
       </header>
+      {p.slug === 'sklad-kazan' && <WarehouseFilms />}
       <div className={s.body}>
         <nav aria-label={copy.contents}>
           <strong>{copy.contents}</strong>

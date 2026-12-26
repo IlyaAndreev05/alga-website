@@ -103,3 +103,11 @@ test('Договор по смете на главной', async ({ page }) => {
   await expect(dialog).not.toBeVisible();
   await expect(request).toBeFocused();
 });
+
+test('MAX и будущий чат менеджера', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('footer')).toContainText('MAX · +7 953 481-62-49');
+  await expect(page.locator('a[href*="max.ru"]')).toHaveCount(0);
+  await page.locator('#s20').scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: /Чат с менеджером/ })).toBeDisabled();
+});

@@ -18,7 +18,7 @@ routes = [
     'partners/', 'blog/', 'blog/sklad-kazan/', 'blog/wb/', 'blog/alga/', 'blog/packing/', 'blog/ozon/',
     'blog/kak-vybrat-fulfilment/', 'blog/sravnenie-fulfilmentov/',
 ]
-sections = [f's{i:02}' for i in [1,2,10,25,21,23,4,8,6,20,12,9,22,24,5,3,11,13,14,15,16,17,18,19,7,31,30,32]]
+sections = [f's{i:02}' for i in [1, 11, 8, 9, 10, 17, 21, 23, 25, 4, 2, 6, 12, 3, 5, 7, 19, 20, 13, 14, 15, 16, 18, 26, 22, 30, 31, 32]]
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
@@ -74,7 +74,7 @@ with sync_playwright() as pw:
             assert page.locator('#s17-controls').count() == 1
             assert page.locator('[data-s17-graph]').count() == 0
         if path == 'contacts/':
-            assert page.locator('main a[href="tel:+79053725465"]').inner_text().strip() == '+7 905 372-54-65'
+            assert page.locator('main a[href="tel:+79053725465"]:not([aria-haspopup])').inner_text().strip() == '+7 905 372-54-65'
             assert page.locator('main a[href="mailto:afc-kzn@yandex.ru"]').inner_text().strip() == 'afc-kzn@yandex.ru'
             assert page.get_by_text('420004, Казань, Горьковское шоссе, 28', exact=True).count() == 1
             expect(page.locator('main')).to_contain_text('09:00–20:00 по Москве')

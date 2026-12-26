@@ -1,135 +1,138 @@
 .section:global(.section) {
-  padding-block: var(--s4);
-  background: var(--paper);
+  padding-block: 0;
+  background: var(--art-desk);
   color: var(--ink);
 }
-.track {
-  scroll-margin-top: var(--nav-height);
-}
 .layout {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s2);
-  padding-block: var(--s2);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-top: calc(var(--nav-height) + var(--s3));
+  gap: var(--s3);
+  transition: padding-top var(--motion-normal) var(--ease);
 }
-.head,
-.steps,
-.content {
-  width: var(--container);
-  margin-inline: auto;
+:global(header[data-hidden='true'] ~ main) .layout {
+  padding-top: var(--s3);
 }
 .track[data-scroll]::after {
   content: '';
   display: block;
-  height: 245svh;
+  height: 285svh;
 }
 .track[data-scroll] .layout {
   position: sticky;
-  top: var(--pin);
+  top: 0;
 }
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--s1) var(--s2);
+.head,
+.content {
+  width: var(--container);
+  margin-inline: auto;
 }
+.head,
 .head a,
-.tools > * {
-  display: inline-flex;
+.navigation,
+.thumb {
+  display: flex;
   align-items: center;
   gap: var(--s1);
+}
+.head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.head a {
   min-height: var(--target);
   font-size: var(--small);
   text-decoration: underline;
   text-underline-offset: var(--space-xs);
 }
-.head a:hover,
-.tools > :hover {
-  color: var(--accent-text);
-}
-.panorama {
-  overflow: clip;
-  background: var(--art-desk);
-}
-.scene {
-  display: block;
-  width: min(100%, 94svh, 65rem);
-  margin-inline: auto;
-  aspect-ratio: 800 / 420;
-  height: auto;
-  overflow: visible;
-}
 .content {
-  display: flex;
-  align-items: start;
-  gap: var(--grid-gap);
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem auto;
+  grid-template-areas: 'caption photo nav';
+  gap: var(--s3);
+  align-items: center;
 }
 .caption {
-  display: grid;
+  grid-area: caption;
+  max-width: 64ch;
+  align-self: start;
 }
-.caption > div {
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+.caption p {
+  margin-top: var(--s1);
+}
+.navigation {
+  grid-area: nav;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--small);
+  font-weight: var(--weight-semibold);
   gap: var(--s2);
 }
-.caption [aria-hidden='true'] {
-  visibility: hidden;
-}
-.caption h3 {
-  margin-bottom: var(--s1);
-}
-
-.tools {
-  flex-shrink: 0;
-  min-width: 11rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  align-items: start;
-  flex-wrap: wrap;
-  margin-top: var(--s1);
-  min-height: calc(2 * var(--target));
-}
-.tools button {
-  font-weight: var(--weight-semibold);
-}
-.skip {
-  color: var(--muted);
-}
-.track:not([data-scroll]) .skip {
-  display: none;
-}
-.steps {
+.navigation button,
+.photo button {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border-radius: var(--radius-circle);
+  background: var(--paper);
+  color: var(--ink);
 }
-.steps button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--target);
-  gap: var(--s1);
-  padding-block: var(--s1);
+.navigation button[aria-disabled='true'] {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+.navigation button:not([aria-disabled='true']):hover,
+.photo button:hover {
+  background: var(--orange);
+}
+.thumb {
+  grid-area: photo;
+  justify-self: center;
+  flex-direction: column;
+  font-weight: var(--weight-semibold);
   font-size: var(--small);
-  font-weight: var(--weight-medium);
-  color: var(--muted);
-  border-bottom: var(--stroke-strong) solid var(--line);
 }
-.steps button span {
-  font-variant-numeric: tabular-nums;
+.thumb span {
+  position: relative;
+  width: 5.25rem;
+  aspect-ratio: 1;
 }
-.steps button:hover {
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+  border: var(--space-xs) solid var(--paper);
+}
+.thumb svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: var(--orange);
   color: var(--ink);
-  border-color: var(--ink);
+  padding: var(--space-xs);
+  border-radius: var(--radius-circle);
 }
-.steps button[aria-pressed='true'] {
+.thumb:hover img {
   border-color: var(--orange);
-  color: var(--ink);
-  font-weight: var(--weight-bold);
+}
+.panorama {
+  flex: 1;
+  min-height: min(41vw, 17rem);
+  position: relative;
+  overflow: clip;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 .photo {
   max-width: 92vw;
@@ -141,10 +144,6 @@
   position: absolute;
   top: var(--s2);
   right: var(--s2);
-  padding: 0;
-  width: var(--target);
-  min-height: var(--target);
-  border-radius: var(--radius-circle);
 }
 .photo img {
   display: block;
@@ -152,57 +151,53 @@
   max-height: 90dvh;
   object-fit: contain;
 }
-
-@media (max-height: 51rem) {
-  .layout {
-    gap: var(--s1);
-    padding-block: var(--s1);
-  }
+@media (max-width: 60rem) {
   .scene {
-    width: min(100%, 89svh);
+    min-width: min(108vw, 90svh);
   }
-}
-@media (max-width: 64rem) {
-  .steps button {
-    flex-direction: column;
-    gap: var(--space-xs);
+  .panorama:is([data-stage='4'], [data-stage='5']) .scene {
+    min-width: min(137vw, 90svh);
   }
-  .caption {
-    font-size: var(--normal);
-  }
-  .caption > div {
-    display: block;
-  }
-}
-@media (max-width: 47.5rem) {
   .layout {
-    gap: var(--s1);
+    gap: var(--s2);
+  }
+  .content {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'caption caption' 'nav photo';
+    grid-template-rows: auto 4rem;
+    gap: var(--s2);
   }
   .head {
     gap: 0;
   }
-  .steps button {
-    font-size: 0;
-    gap: 0;
+  .thumb {
+    flex-direction: row-reverse;
   }
-  .steps button span {
-    display: grid;
-    place-items: center;
-    width: var(--s4);
-    height: var(--s4);
+  .thumb span {
+    width: 4rem;
+  }
+  .caption p {
     font-size: var(--normal);
-    border-radius: var(--radius-circle);
   }
-  .steps button[aria-pressed='true'] span {
-    background: var(--orange);
+}
+@media (max-width: 24rem) {
+  .navigation {
+    gap: var(--s1);
   }
-  .content {
-    display: block;
+  .thumb {
+    max-width: 7rem;
+    line-height: var(--leading-tight);
   }
-  .tools {
-    min-height: var(--target);
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 0 var(--s1);
+  .thumb span {
+    flex-shrink: 0;
+    width: 3rem;
+  }
+}
+@media (max-height: 36rem), (prefers-reduced-motion: reduce) {
+  .layout {
+    min-height: 0;
+  }
+  .panorama {
+    min-height: min(52.5vw, 56svh);
   }
 }

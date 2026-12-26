@@ -36,6 +36,7 @@ export default function Arrival() {
                 <Phone aria-hidden size="var(--icon-md)" />
                 {site.phone}
               </LinkButton>
+              <p>{site.maxContact}</p>
               <a className={styles.email} href={`mailto:${site.email}`}>
                 <Mail aria-hidden size="var(--icon-md)" />
                 {site.email}

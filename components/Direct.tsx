@@ -8,6 +8,7 @@ export default function Direct({ card = false }: { card?: boolean }) {
       <strong>{site.contactTitle}</strong>
       <LinkButton href={site.phoneHref}>{site.phone}</LinkButton>
       <a href={`mailto:${site.email}`}>{site.email}</a>
+      <span>{site.maxContact}</span>
       <span>{site.hours}</span>
     </div>
   );

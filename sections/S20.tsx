@@ -42,14 +42,22 @@ export default function S20() {
         <div>
           <Heading level={2}>{words.title}</Heading>
           <p className={s.copy}>{words.copy}</p>
-          <Cargo />
           <p className={s.terms}>{words.terms}</p>
           <ContactButton>{words.button}</ContactButton>
         </div>
+        <Cargo />
+      </Container>
+    </Section>
+  );
+}
+
+export function PartnersOffer() {
+  return (
+    <Section id="s26">
+      <Container className={s.grid}>
+        <Loyalty level={2} />
         <div className={s.sheet}>
-          <Loyalty level={3} />
-          <hr />
-          <Heading level={3}>{words.friend}</Heading>
+          <Heading level={2}>{words.friend}</Heading>
           <Text>{words.reward}</Text>
           <Link href="/partners">{words.more} →</Link>
         </div>

@@ -23,7 +23,7 @@ export default function S05() {
               <li key={task}>{task}</li>
             ))}
           </ul>
-          <ContactButton variant="primary">{words.discuss}</ContactButton>
+          <ContactButton>{words.discuss}</ContactButton>
         </div>
       </Container>
     </Section>

@@ -117,15 +117,18 @@ function CalculationHeader({
         {scheme ? t.title : t.warehouse.title}
       </Heading>
       <p className={s.intro}>{scheme ? t.intro : t.warehouse.intro}</p>
-      <nav className={s.links} aria-label={t.navigation}>
+      <nav className={s.links} aria-label={scheme ? t.navigation : t.warehouse.navigation}>
         {!standalone && scheme && (
           <Link href={'/calculator/?scheme=' + scheme}>Открыть калькулятор отдельно</Link>
         )}
+        {!standalone && !scheme && <Link href="/warehouse-costs/">{t.warehouse.standalone}</Link>}
         <Link href="/prices/#method">{t.prices}</Link>
-        {scheme ? (
-          <Link href="/warehouse-costs">{t.compare}</Link>
+        {standalone ? (
+          <Link href={scheme ? '/warehouse-costs/' : '/calculator/'}>
+            {scheme ? t.compare : t.warehouse.back}
+          </Link>
         ) : (
-          <Link href="/calculator">{t.warehouse.back}</Link>
+          <a href={scheme ? '#s07' : '#s08'}>{scheme ? t.compare : t.warehouse.back}</a>
         )}
       </nav>
     </>
@@ -431,8 +434,8 @@ export function Calculator({
   );
 }
 
-export function WarehouseCalculator() {
-  const prefix = useId();
+export function WarehouseCalculator({ standalone = true }: { standalone?: boolean } = {}) {
+  const prefix = `warehouse-${useId()}`;
   const [values, setValues] = useState<WarehouseInput>({
     rent: '',
     payroll: '',
@@ -456,9 +459,14 @@ export function WarehouseCalculator() {
     />
   );
   return (
-    <section className={s.section} data-calculator="" aria-labelledby={`${prefix}-title`}>
+    <section
+      id={standalone ? undefined : 's07'}
+      className={`${s.section} ${s.warehouse}`}
+      data-calculator="warehouse"
+      aria-labelledby={`${prefix}-title`}
+    >
       <div className={s.container}>
-        <CalculationHeader prefix={prefix} standalone />
+        <CalculationHeader prefix={prefix} standalone={standalone} />
         <div className={s.grid}>
           <div className={s.entry}>
             <RequiredHint />
@@ -484,7 +492,7 @@ export function WarehouseCalculator() {
             </fieldset>
           </div>
           <aside className={s.receipt} aria-labelledby={`${prefix}-comparison`}>
-            <Heading level={2} id={`${prefix}-comparison`}>
+            <Heading level={standalone ? 2 : 3} id={`${prefix}-comparison`}>
               {w.result}
             </Heading>
             <div className={`ym-hide-content ${s.summary}`} aria-live="polite" aria-atomic="true">

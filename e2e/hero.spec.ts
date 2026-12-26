@@ -37,12 +37,23 @@ test('Контакты, реакция Алмаза и экскурсия', asyn
   await expect(page.locator('footer a[href="tel:+79053725465"]')).toBeVisible();
   await page.locator('#s01 input[name=contact]').focus();
   await expect(page.locator('#s01 picture + picture img')).toHaveCSS('opacity', '1');
-  await expect(page.locator('#s21 video[preload="none"]')).toHaveCount(3);
-  await page
-    .locator('#s10')
-    .getByRole('button', { name: /Акты по ЭДО/ })
-    .click();
-  await expect(page.locator('#s10')).toContainText('Направляем акты');
+  await expect(page.locator('#s21 video')).toHaveCount(0);
+  const journey = page.locator('#s10');
+  await expect(journey.locator('svg[viewBox="0 0 800 420"]')).toBeVisible();
+  const next = journey.getByRole('button', { name: 'Следующий этап' });
+  await next.press('Home');
+  await next.click();
+  await expect(journey.getByRole('heading', { name: 'Договор' })).toBeVisible();
+  await next.press('ArrowRight');
+  await expect(journey.getByRole('heading', { name: 'Подключение по API' })).toBeVisible();
+  await next.click();
+  await journey.getByRole('button', { name: 'Живое фото' }).click();
+  await expect(journey.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await next.press('End');
+  await expect(journey).toContainText('Направляем акты');
+  await page.goto('/blog/sklad-kazan/');
+  await expect(page.locator('main video[preload="none"]')).toHaveCount(3);
 });
 
 test('На главной и у партнёров одинаковые уровни лояльности', async ({ page }) => {
