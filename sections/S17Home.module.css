@@ -1,6 +1,6 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
   align-items: center;
   gap: var(--s4) var(--s6);
 }
@@ -14,51 +14,54 @@
 .choices {
   min-width: 0;
   border: none;
-  grid-area: 1/2/4/3;
 }
 .choices legend {
-  text-align: center;
-  margin-inline: auto;
   font-weight: var(--weight-semibold);
   margin-bottom: var(--s2);
 }
 .options {
   position: relative;
   display: grid;
-  grid-template-columns: 44% 44%;
-  grid-template-rows: 22% 22%;
-  justify-content: space-between;
-  align-content: space-between;
-  aspect-ratio: 500/380;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s1);
 }
-.edges,
-.hub {
-  position: absolute;
+.map {
+  grid-area: 1/2/5/3;
+  margin: 0;
+  background: var(--night);
+  color: var(--paper);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.map > svg {
+  display: block;
   width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
-.edges path {
-  stroke: var(--line);
+.map figcaption {
+  font-size: var(--small);
+  padding: var(--s2) var(--s3);
+  background: var(--ink);
 }
-.edges path[data-active='true'] {
-  stroke: var(--orange);
-  stroke-dasharray: 10 5;
-  animation: flow 1.4s linear infinite;
+.inbound,
+.outbound {
+  stroke-dasharray: 12 8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map[data-entered] .inbound {
+    animation: flow 1s linear 2;
+  }
+  .map[data-entered] .outbound {
+    animation: flow 1s linear 2 1.4s;
+  }
 }
 @keyframes flow {
   to {
-    stroke-dashoffset: -45;
+    stroke-dashoffset: -60;
   }
-}
-.hub {
-  width: 32%;
-  height: 42%;
-  left: 34%;
-  top: 29%;
 }
 .options label {
   position: relative;
+  min-height: var(--target);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -117,11 +120,11 @@
     grid-template-columns: 100%;
     gap: var(--s3);
   }
-  .choices {
+  .map {
     grid-area: auto;
   }
   .options {
-    max-width: 32rem;
+    width: 100%;
     margin-inline: auto;
   }
 }
