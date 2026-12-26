@@ -18,6 +18,7 @@
   font-size: var(--body);
 }
 .options {
+  border-radius: var(--radius);
   background: var(--milk);
   color: var(--ink);
   padding: var(--s4);

@@ -56,6 +56,10 @@
 }
 .mast .logo svg {
   width: clamp(5.625rem, 12vw, 8rem);
+  transition: filter var(--motion-fast) var(--ease);
+}
+.mast .logo:is(:hover, :focus-visible) svg {
+  filter: brightness(1.12);
 }
 .mast nav {
   gap: var(--s2);

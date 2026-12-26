@@ -60,7 +60,17 @@ export const EstimateAndContract: Story = {
 export const Compare: Story = { render: () => <WarehouseCalculator /> };
 export const Gallery: Story = { render: () => <Timeline /> };
 export const Cases: Story = { render: () => <Conveyor /> };
-export const Logistics: Story = { render: () => <RouteGraph /> };
+export const Logistics: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Единый запас АЛГА и четыре направления отгрузки. Проверьте центрирование и движение машин на мобильной ширине.',
+      },
+    },
+  },
+  render: () => <RouteGraph />,
+};
 export const VideoPlayer: Story = { render: () => <Video /> };
 export const Questions: Story = {
   render: () => (

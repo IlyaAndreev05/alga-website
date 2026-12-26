@@ -92,7 +92,7 @@ with sync_playwright() as pw:
         markets = loc('#s17')
         focus(markets)
         diagram = markets.get_by_role('img')
-        expect(diagram).to_have_accessible_name('Партия клиента поступает в АЛГА. Со склада одна часть отправляется в Ozon, другая — в Wildberries.')
+        expect(diagram).to_have_accessible_name('Клиент привозит товар на склад АЛГА. Отсюда машины доставляют поставки в Ozon, Wildberries, Яндекс Маркет и на другие площадки.')
         pause = markets.get_by_role('button')
         pause.click()
         assert diagram.evaluate('svg=>svg.animationsPaused()')

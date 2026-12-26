@@ -42,7 +42,10 @@ export default function S20() {
         <div>
           <Heading level={2}>{words.title}</Heading>
           <p className={s.copy}>{words.copy}</p>
-          <p className={s.terms}>{words.terms}</p>
+          <div className={s.terms}>
+            <Heading level={3}>{words.termsTitle}</Heading>
+            <p>{words.terms}</p>
+          </div>
           <ContactButton>{words.button}</ContactButton>
         </div>
         <Cargo />

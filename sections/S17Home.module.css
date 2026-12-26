@@ -1,14 +1,15 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-  gap: var(--s3) var(--s6);
-  align-items: center;
+  justify-items: center;
+  gap: var(--s3);
+  text-align: center;
 }
-.layout h2 {
-  align-self: end;
+.layout p {
+  max-width: 62ch;
+  margin: 0;
 }
 .scene {
-  grid-area: 1/2/4/3;
+  width: min(100%, 54rem);
   position: relative;
 }
 .scene > svg {
@@ -28,16 +29,4 @@
 }
 .pause:hover {
   background: var(--orange);
-}
-.cta {
-  justify-self: start;
-  align-self: start;
-}
-@media (max-width: 55rem) {
-  .layout {
-    grid-template-columns: 100%;
-  }
-  .scene {
-    grid-area: 2/1;
-  }
 }

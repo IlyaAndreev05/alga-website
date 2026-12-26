@@ -39,7 +39,7 @@ export function Person({ staff = false }: { staff?: boolean }) {
   );
 }
 
-export function Box({ marked = false }: { marked?: boolean }) {
+function Box({ marked = false }: { marked?: boolean }) {
   return (
     <g>
       <rect width="91" height="73" rx="3" fill="var(--cardboard)" />

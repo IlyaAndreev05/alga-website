@@ -222,10 +222,9 @@
 }
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 1.2fr) minmax(
-      0,
-      0.8fr
-    ) minmax(0, 1.3fr) 2.75rem;
+  grid-template-columns:
+    minmax(0, 3fr) minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 1.2fr) minmax(0, 0.8fr)
+    minmax(0, 1.3fr) 2.75rem;
   gap: var(--s2);
   align-items: center;
   font-size: var(--small);
@@ -235,9 +234,13 @@
   min-width: 0;
 }
 .columns select {
+  align-items: center;
   width: 100%;
   min-width: 0;
   text-overflow: ellipsis;
+}
+.columns select::picker-icon {
+  margin-inline-start: auto;
 }
 .columns button {
   display: grid;

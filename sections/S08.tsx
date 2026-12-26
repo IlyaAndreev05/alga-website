@@ -197,18 +197,6 @@ export function Calculator({
                 error={result.errors.weekly}
               />
             )}
-            {scheme === 'FBS' && (
-              <Button
-                variant="light"
-                onClick={() => {
-                  const { length, width, height } = rows.find((r) => isFbs(r.id))!;
-                  setRows([...rows, { ...blank('stock'), length, width, height }]);
-                  setEdited(true);
-                }}
-              >
-                Добавить хранение с этими габаритами
-              </Button>
-            )}
             {scheme === 'FBO' && (
               <QuantityInput
                 id={prefix + '-items'}

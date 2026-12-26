@@ -66,7 +66,7 @@ with sync_playwright() as pw:
             assert not page.locator('#s15 button').count() and page.locator('#s15 dt').count() == 3
             assert page.locator('#s02 a h3').all_text_contents() == ['FBO', 'FBS', 'Хранение', 'Упаковка']
             assert page.locator('#s03 s').count() == page.locator('#s03 li svg').count() == 6
-            expect(page.locator('#s17 svg animateMotion')).to_have_count(3)
+            expect(page.locator('#s17 svg animateMotion')).to_have_count(5)
             expect(page.locator('#s17 svg[role=img]')).to_be_visible()
             ids = {urlsplit(href).fragment for href in page.locator('a[href*="/prices"]').evaluate_all(
                 'links => links.map(link => link.href).filter(href => href.includes("#"))'

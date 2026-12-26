@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import { Container, Heading, Section } from '@/components/ui/Primitives';
 import { IconButton, LinkButton } from '@/components/ui/Action';
@@ -7,36 +7,50 @@ import { contactPath } from '@/config/navigation';
 import { home as t } from '@/config/content/S17';
 import { logos } from '@/config/content/S17Logos';
 import { site } from '@/config/site';
-import { Box, Person } from './S10Scene';
+import { Person } from './S10Scene';
 import s from './S17Home.module.css';
 
-function Depot({ market }: { market?: 'ozon' | 'wb' }) {
+const destinations = [
+  { id: 'ozon', name: 'Ozon', y: 58 },
+  { id: 'wb', name: 'Wildberries', y: 174 },
+  { id: 'market', name: 'Яндекс Маркет', y: 290 },
+  { id: 'other', name: 'Другие площадки', y: 406 },
+] as const;
+type Destination = (typeof destinations)[number];
+
+function Depot({ destination }: { destination?: Destination }) {
+  const market = destination?.id;
   return (
     <g>
-      <path d="M-102 0V-138L0-180L102-138V0Z" fill="var(--paper)" />
-      <path
-        d="M-112-135L0-182L112-135"
-        strokeWidth="12"
-        stroke={market ? 'var(--ink)' : 'var(--orange)'}
-      />
-      {market ? (
-        <image href={logos[market].image} x="-90" y="-132" width="180" height="45" />
+      <rect x="-111" y="-62" width="222" height="124" rx="4" fill="var(--paper)" />
+      <path d="M-120-62H120" stroke={market ? 'var(--ink)' : 'var(--orange)'} strokeWidth="9" />
+      {market === 'ozon' || market === 'wb' ? (
+        <image href={logos[market].image} x="-96" y="-48" width="192" height="35" />
       ) : (
-        <text y="-91" fontSize="57" fontWeight="800" stroke="none" fill="var(--ink)" textAnchor="middle">
-          {site.brand}
+        <text
+          y={market ? -22 : -13}
+          textAnchor="middle"
+          stroke="none"
+          fill="var(--ink)"
+          fontSize={market ? 24 : 50}
+          fontWeight="800"
+        >
+          {destination?.name ?? site.brand}
         </text>
       )}
-      <path d="M-65 0V-74H65V0Z" fill="var(--ink)" />
-      <path d="M-60-66H60M-60-55H60" stroke="var(--art-rail)" strokeWidth="6" />
-      <path d="M-119 0H119" strokeWidth="7" />
+      <path d="M-55 62V5H55V62Z" fill="var(--ink)" />
+      <path d="M-50 17H50M-50 29H50M-50 41H50" stroke="var(--art-rail)" strokeWidth="4" />
+      <path d="M-116 62H116" strokeWidth="6" />
     </g>
   );
 }
-const incoming = 'M130 265H436';
-const outgoing = ['M442 265C611 265 540 163 710 163', 'M442 265C611 265 540 433 710 433'];
+
+const incoming = 'M134 232H225';
+const outgoing = destinations.map(({ y }) => `M455 232C530 232 524 ${y} 621 ${y}`);
+
 function Shipment({ path, arrival = false }: { path: string; arrival?: boolean }) {
   return (
-    <g>
+    <g opacity="0">
       <animateMotion
         path={path}
         dur="7s"
@@ -52,26 +66,19 @@ function Shipment({ path, arrival = false }: { path: string; arrival?: boolean }
         dur="7s"
         repeatCount="indefinite"
       />
-      <g transform="scale(.56)" strokeWidth="6">
-        {arrival ? (
-          <>
-            <g transform="translate(-93 -37)">
-              <Box />
-            </g>
-            <g transform="translate(2 -37)">
-              <Box />
-            </g>
-          </>
-        ) : (
-          <g transform="translate(-46 -37)">
-            <Box marked />
-          </g>
-        )}
+      <g transform="translate(-25 -16)" strokeWidth="3">
+        <rect x="0" y="0" width="32" height="23" rx="3" fill="var(--paper)" />
+        <path d="M32 6H42L50 15V23H32Z" fill="var(--orange)" />
+        <path d="M37 9H41L46 15H37Z" fill="var(--paper)" />
+        <circle cx="10" cy="24" r="5" fill="var(--ink)" />
+        <circle cx="40" cy="24" r="5" fill="var(--ink)" />
       </g>
     </g>
   );
 }
+
 export default function S17Home() {
+  const arrowId = useId();
   const svg = useRef<SVGSVGElement>(null);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -112,47 +119,56 @@ export default function S17Home() {
             ref={svg}
             role="img"
             aria-label={t.description}
-            viewBox="0 0 850 490"
+            viewBox="0 0 814 464"
             stroke="var(--ink)"
             strokeWidth="5"
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
           >
-            <circle cx="430" cy="233" r="187" fill="var(--art-desk)" stroke="none" />
-            <g stroke="var(--orange)" strokeDasharray="9 13" strokeWidth="7">
+            <defs>
+              <marker
+                id={arrowId}
+                viewBox="0 0 12 12"
+                refX="10"
+                refY="6"
+                markerWidth="16"
+                markerHeight="16"
+                markerUnits="userSpaceOnUse"
+                orient="auto"
+              >
+                <path d="M2 2L10 6L2 10" stroke="var(--orange)" strokeWidth="2.5" />
+              </marker>
+            </defs>
+            <circle cx="340" cy="232" r="117" fill="var(--art-desk)" stroke="none" />
+            <g stroke="var(--orange)" strokeDasharray="7 9" strokeWidth="4">
               {[incoming, ...outgoing].map((path) => (
-                <path key={path} d={path} />
+                <path key={path} d={path} markerEnd={`url(#${arrowId})`} />
               ))}
             </g>
-            <path
-              stroke="var(--orange)"
-              strokeWidth="8"
-              d="M274 249L291 265L274 281M557 175L579 189L576 212M557 391L579 377L576 354"
-            />
-            <g transform="translate(92 153)">
+            <g transform="translate(66 172) scale(.8)">
               <Person />
-              <path d="M-80 128H88" strokeWidth="7" />
-              <text
-                y="176"
-                textAnchor="middle"
-                stroke="none"
-                fill="var(--ink)"
-                fontSize="36"
-                fontWeight="700"
-              >
-                Вы
-              </text>
+              <path d="M-63 128H63" strokeWidth="6" />
             </g>
-            <g transform="translate(428 292) scale(1.12)">
+            <text
+              x="66"
+              y="310"
+              textAnchor="middle"
+              stroke="none"
+              fill="var(--ink)"
+              fontSize="30"
+              fontWeight="700"
+            >
+              Клиент
+            </text>
+            <g transform="translate(340 232)">
               <Depot />
             </g>
-            <g transform="translate(719 186) scale(.93)">
-              <Depot market="ozon" />
-            </g>
-            <g transform="translate(719 456) scale(.93)">
-              <Depot market="wb" />
-            </g>
+            {destinations.map((destination) => (
+              <g key={destination.id} transform={`translate(712 ${destination.y}) scale(.76)`}>
+                <Depot destination={destination} />
+              </g>
+            ))}
             <Shipment path={incoming} arrival />
             {outgoing.map((path) => (
               <Shipment key={path} path={path} />
@@ -168,7 +184,7 @@ export default function S17Home() {
             </IconButton>
           )}
         </div>
-        <LinkButton className={s.cta} href={contactPath}>
+        <LinkButton href={contactPath}>
           {t.cta}
           <ArrowRight size="var(--icon-md)" aria-hidden />
         </LinkButton>

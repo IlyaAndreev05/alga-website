@@ -54,3 +54,6 @@
   margin-block: var(--s3);
   max-width: 48ch;
 }
+.terms p {
+  margin-top: var(--s1);
+}
