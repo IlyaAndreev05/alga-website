@@ -24,19 +24,19 @@ NEXT_PUBLIC_BASE_PATH=/alga-website SITE_URL=https://ilyaandreev05.github.io/alg
 
 Используйте Node.js 24 и npm ci. Для публикации статического варианта оставляйте заявки выключенными. Для проверки включённых форм нужен отдельный сервер Next и локальная тестовая почта. Флаги NEXT_PUBLIC_LEADS_ENABLED=1 и NEXT_PUBLIC_LEADS_CONSENT_VERSION читаются при сборке.
 
-| Команда npm run                   | Назначение                                                        |
-| --------------------------------- | ----------------------------------------------------------------- |
-| dev / build / start               | разработка, production-сборка и запуск                            |
-| storybook / build:storybook       | каталог на порту 6006 и автономная сборка в storybook-static      |
-| lint / lint:css / typecheck       | ESLint, Stylelint и строгий TypeScript                            |
-| format / format:check             | форматирование Prettier и проверка                                |
-| check:unused / check:duplicates   | Knip, поиск классов без ссылок в коде и jscpd                     |
-| check:architecture / check:tokens | граф импортов, цвета, единицы, размеры и переменные               |
-| test                              | тарифы, POST с локальным SMTP, Vitest и React Testing Library     |
-| check                             | все статические проверки, тесты, production-сборка и Storybook    |
-| test:e2e / test:visual            | Playwright на production-сборке, затем сравнение снимков Chromium |
-| design:audit / lighthouse         | вычисленные стили и axe по страницам, Lighthouse для главной      |
-| analyze                           | сборка Webpack с отчётами по пакетам в .next/analyze              |
+| Команда npm run                   | Назначение                                                          |
+| --------------------------------- | ------------------------------------------------------------------- |
+| dev / build / start               | разработка, production-сборка и запуск                              |
+| storybook / build:storybook       | каталог на порту 6006 и автономная сборка в storybook-static        |
+| lint / lint:css / typecheck       | ESLint, Stylelint и строгий TypeScript                              |
+| format / format:check             | форматирование Prettier и проверка                                  |
+| check:unused / check:duplicates   | Knip, поиск классов без ссылок в коде и jscpd                       |
+| check:architecture / check:tokens | граф импортов, цвета, единицы, размеры и переменные                 |
+| test                              | тарифы, POST с локальным SMTP, Vitest и React Testing Library       |
+| check                             | все статические проверки, тесты, production-сборка и Storybook      |
+| test:e2e / test:visual            | Playwright на production-сборке, сравнение снимков в трёх браузерах |
+| design:audit / lighthouse         | вычисленные стили и axe по страницам, Lighthouse для главной        |
+| analyze                           | сборка Webpack с отчётами по пакетам в .next/analyze                |
 
 Перед браузерными тестами выполните `npx playwright install --with-deps chromium firefox webkit` и `npm run build` без префикса. Тесты поднимают сервер на 3210, либо задайте TEST_URL для работающего сайта. Для аудита запустите npm start на 3000 и во втором терминале сначала design:audit, затем lighthouse. Файл reports/design.json содержит значения для каждого маршрута и ширины. Для возврата с Webpack или статического экспорта к обычному серверу заново выполните npm run build.
 

@@ -22,7 +22,7 @@
     "build:storybook": "storybook build",
     "test": "node tests/tariffs.mjs && node --test tests/leads.mjs && vitest run",
     "test:e2e": "playwright test --grep-invert @visual",
-    "test:visual": "playwright test --grep @visual --project chromium",
+    "test:visual": "playwright test --grep @visual",
     "analyze": "ANALYZE=true next build --webpack",
     "lighthouse": "lighthouse http://localhost:3000/ --chrome-flags=\"--headless\" --output-path=./reports/lighthouse.html"
   },
