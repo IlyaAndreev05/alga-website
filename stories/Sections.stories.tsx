@@ -101,7 +101,17 @@ export const TypographyMotion: Story = {
   },
 };
 export const WarehouseMedia: Story = { render: () => <Warehouse /> };
-export const Inventory: Story = { render: () => <Stock /> };
+export const Inventory: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Ноутбук поворачивается за курсором по всей ширине окна в пределах одного экрана от сцены.',
+      },
+    },
+  },
+  render: () => <Stock />,
+};
 export const Containers: Story = { render: () => <Bulk /> };
 export const LoyaltyLevels: Story = { render: () => <LoyaltyOffer /> };
 export const Partnerships: Story = { render: () => <PartnersOffer /> };

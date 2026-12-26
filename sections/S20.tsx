@@ -38,7 +38,7 @@ function Cargo() {
 
 export default function S20() {
   return (
-    <Section id="s20" className={s.band}>
+    <Section id="s20" className={s.bulk}>
       <Container className={s.grid}>
         <div>
           <Heading level={2}>{words.title}</Heading>

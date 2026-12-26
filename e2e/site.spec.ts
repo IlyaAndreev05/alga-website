@@ -119,3 +119,50 @@ test('Поля расходов выровнены при переносе по�
   await expect(rent).toHaveAttribute('aria-invalid', 'true');
   await expectAligned();
 });
+
+test('Ноутбук следует за мышью за пределами иллюстрации и плавно отпускает поворот', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const scene = page.locator('#s23 img').locator('../../..');
+
+  async function placeScene(top: number) {
+    await scene.evaluate((element, viewportTop) => {
+      window.scrollBy({ top: element.getBoundingClientRect().top - viewportTop, behavior: 'instant' });
+    }, top);
+  }
+
+  const pitch = () =>
+    scene.evaluate((element) => (element as HTMLElement).style.getPropertyValue('--pitch'));
+
+  await expect
+    .poll(
+      async () => {
+        await placeScene(500);
+        await page.mouse.move(20, 350);
+        await page.mouse.move(19, 350);
+        return parseFloat(await pitch());
+      },
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0);
+  const closePitch = parseFloat(await pitch());
+
+  await placeScene(950);
+  await expect.poll(async () => parseFloat(await pitch())).toBeLessThan(closePitch);
+  expect(parseFloat(await pitch())).toBeGreaterThan(0);
+
+  const height = await scene.evaluate((element) => element.getBoundingClientRect().height);
+  await placeScene(-height - 160);
+  await expect.poll(async () => parseFloat(await pitch())).toBeLessThan(0);
+
+  await placeScene(1400);
+  await expect.poll(pitch).toBe('');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await placeScene(450);
+  await page.mouse.move(21, 351);
+  await expect.poll(pitch).toBe('');
+});

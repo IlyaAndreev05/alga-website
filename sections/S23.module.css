@@ -69,7 +69,9 @@
   cursor: zoom-in;
   transform-style: preserve-3d;
   transform-origin: center bottom;
-  transform: translateX(2%) rotateY(-4deg);
+  --idle-shift: 2%;
+  --idle-yaw: -4deg;
+  transform: translateX(var(--idle-shift)) rotateY(var(--idle-yaw));
 }
 .lid {
   display: block;
@@ -183,11 +185,12 @@
   .lid {
     transition: transform var(--motion-slow) var(--ease);
   }
-  .scene:hover .laptop {
+  .scene .laptop {
     transition-duration: var(--motion-fast);
-    transform: translateX(var(--shift, 2%)) rotateY(var(--yaw, -4deg)) rotateX(var(--pitch, 0deg));
+    transform: translateX(var(--shift, var(--idle-shift))) rotateY(var(--yaw, var(--idle-yaw)))
+      rotateX(var(--pitch, 0deg));
   }
-  .laptop:focus-visible {
+  .scene .laptop:focus-visible {
     transform: rotateY(0deg);
   }
   .laptop:focus-visible .lid {
@@ -200,6 +203,7 @@
     gap: var(--s3);
   }
   .laptop {
-    transform: translateX(1%) rotateY(-2deg);
+    --idle-shift: 1%;
+    --idle-yaw: -2deg;
   }
 }
