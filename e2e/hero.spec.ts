@@ -102,8 +102,25 @@ test('Форма и сообщения остаются на коробке на
     await expect(form.getByRole('button', { name: 'Получить консультацию' })).toBeInViewport({
       ratio: 1,
     });
+    const fullyInside = () =>
+      form.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return (
+          Array.from(element.querySelectorAll('input, label, button')).every((control) => {
+            const rect = control.getBoundingClientRect();
+            return rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1;
+          }) &&
+          !Array.from(element.querySelectorAll('*')).some((child) =>
+            ['auto', 'scroll'].includes(getComputedStyle(child).overflowY),
+          )
+        );
+      });
+    expect(await fullyInside(), width + '×' + height).toBe(true);
     await hero.locator('input[name=contact]').fill('invalid');
     await expect(hero.locator('input[name=contact]')).toHaveAttribute('aria-invalid', 'true');
+    await expect(hero.locator('.form-field-error').first()).toBeVisible();
+    await expect(form.locator('.form-field-error')).toHaveCount(0);
+    expect(await fullyInside(), width + '×' + height).toBe(true);
     const invalid = (await form.boundingBox())!;
     const invalidFrame = (await photo.boundingBox())!;
     expect(invalid.x - invalidFrame.x).toBeCloseTo(original.x - frame.x, 0);

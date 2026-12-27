@@ -81,12 +81,12 @@
   left: calc(100% * 857 / 1536);
   width: calc(100% * 608 / 1536);
   margin-top: calc(100% * 574 / 1536);
-  height: calc(var(--landscape-width) * 390 / 1536);
+  --box-height: calc(var(--landscape-width) * 390 / 1536);
 }
 .contact form {
   width: 100%;
-  height: 100%;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: var(--box-height);
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
   align-content: stretch;
   padding: clamp(var(--space-xs), 1.15vw, var(--s2));
   gap: var(--space-xs);
@@ -97,7 +97,7 @@
   /* Keep the same top and side edges as the box when messages require more room. */
   background: var(--cardboard);
 }
-.contact > form + [role='status'] {
+.contact > [role='status'] {
   margin-top: var(--space-xs);
   padding-inline: var(--s1);
   text-align: center;
@@ -125,14 +125,14 @@
     margin-inline: 0;
   }
   .contact {
-    height: calc(var(--landscape-width) * 424 / 1122);
+    --box-height: calc(var(--landscape-width) * 424 / 1122);
     left: calc(100% * 198 / 1122);
     width: calc(100% * 718 / 1122);
     margin-top: calc(100% * 826 / 1122);
   }
   .base {
     aspect-ratio: 1122/1402;
-    mask-image: linear-gradient(transparent, var(--ink) 6%);
+    mask-image: linear-gradient(transparent, var(--ink) 22%);
   }
   .contact form {
     gap: var(--space-xs);
@@ -181,7 +181,8 @@
   }
   .base {
     mask-image:
-      linear-gradient(to right, transparent, var(--ink) 14%), linear-gradient(transparent, var(--ink) 8%);
+      linear-gradient(to right, transparent, var(--ink) 14%),
+      linear-gradient(transparent, var(--ink) 23%);
     mask-composite: intersect;
   }
 }
@@ -192,7 +193,7 @@
 .stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
   opacity: 1;
 }
-.contact > form + [data-state='error'] {
+.contact > [data-state='error'] {
   color: var(--field-error);
   background: var(--paper);
 }
@@ -218,7 +219,7 @@
 @media (width < 43.75rem) {
   .stage {
     --landscape-width: clamp(28.5rem, 132vw, 42rem);
-    margin-top: min(15rem, calc(100svh - var(--box-bottom) - var(--space-xs)));
+    margin-top: min(13.5rem, calc(100svh - var(--box-bottom) - var(--space-xs)));
   }
   .intro h1 {
     font-size: clamp(1.7rem, 7vw, var(--hero-title));
@@ -242,7 +243,7 @@
     aspect-ratio: 1536 / 1024;
   }
   .contact {
-    height: calc(var(--landscape-width) * 390 / 1536);
+    --box-height: calc(var(--landscape-width) * 390 / 1536);
     left: calc(100% * 857 / 1536);
     width: calc(100% * 608 / 1536);
     margin-top: calc(100% * 574 / 1536);
@@ -276,12 +277,12 @@
   .stage {
     --landscape-width: clamp(27rem, 81vw, 37rem);
     left: calc(59% - var(--landscape-width) * 557 / 1122);
-    margin-top: min(clamp(8.5rem, 23vw, 10.5rem), calc(100svh - var(--box-bottom) - var(--space-xs)));
+    margin-top: min(clamp(7.5rem, 20vw, 9.5rem), calc(100svh - var(--box-bottom) - var(--space-xs)));
   }
   .base {
     mask-image:
       linear-gradient(to right, transparent, var(--ink) 14%),
-      linear-gradient(transparent, var(--ink) 13%);
+      linear-gradient(transparent, var(--ink) 24%);
     mask-composite: intersect;
   }
 }
@@ -325,7 +326,7 @@
 }
 @container (width < 18.5rem) {
   .contact form {
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(min-content, 1fr) auto;
   }
   .contact form > strong {
     display: none;

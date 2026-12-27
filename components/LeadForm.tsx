@@ -41,12 +41,27 @@ export default function LeadForm({ source = 'hero', details = '', intent }: Prop
           ready={isReady}
           showStatus={source !== 'hero'}
           fieldsClass={source === 'hero' ? styles.heroFields : undefined}
+          externalErrors={source === 'hero'}
           contact={register('contact')}
           consent={register('consent')}
           errors={errors}
           consentClass={styles.consent}
         />
       </form>
+      {source === 'hero' && (errors.contact || errors.consent) && (
+        <div className={styles.heroErrors} aria-live="polite">
+          {errors.contact && (
+            <p className="form-field-error" id={request.prefix + '-contact-error'}>
+              {errors.contact.message}
+            </p>
+          )}
+          {errors.consent && (
+            <p className="form-field-error" id={request.prefix + '-consent-error'}>
+              {errors.consent.message}
+            </p>
+          )}
+        </div>
+      )}
       {source === 'hero' && <LeadStatus state={request.state} draft={request.draft} />}
     </>
   );

@@ -119,6 +119,7 @@ type FieldsProps = {
   ready?: boolean;
   showStatus?: boolean;
   fieldsClass?: string;
+  externalErrors?: boolean;
 };
 
 export function LeadFields({
@@ -130,6 +131,7 @@ export function LeadFields({
   ready = true,
   showStatus = true,
   fieldsClass,
+  externalErrors = false,
 }: FieldsProps) {
   const { prefix, state, cta } = request;
   const consentId = `${prefix}-consent`;
@@ -147,7 +149,9 @@ export function LeadFields({
         readOnly={pending}
         maxLength={254}
         placeholder="+7 (999) 123-45-67"
-        error={errors.contact?.message}
+        error={externalErrors ? undefined : errors.contact?.message}
+        aria-invalid={Boolean(errors.contact)}
+        aria-describedby={externalErrors && errors.contact ? `${prefix}-contact-error` : undefined}
         onBlur={(event) => {
           event.currentTarget.value = maskContact(event.currentTarget.value);
           void contact.onBlur(event);
@@ -168,7 +172,7 @@ export function LeadFields({
           <RequiredMark />
         </span>
       </label>
-      {errors.consent && (
+      {!externalErrors && errors.consent && (
         <p className="form-field-error" id={`${consentId}-error`}>
           {errors.consent.message}
         </p>
