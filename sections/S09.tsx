@@ -10,19 +10,27 @@ import s from './S09.module.css';
 
 export default function S09() {
   const stage = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const belt = useRef<ReturnType<typeof connectConveyor> | null>(null);
   const [selected, select] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const current = examples[(selected ?? 0) % examples.length];
 
   useEffect(() => {
-    const controller = connectConveyor(stage.current!, examples.length, select, setPaused);
+    const controller = connectConveyor(stage.current!, dialog.current!, setPaused);
     belt.current = controller;
     return () => {
       controller.destroy();
       belt.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (selected === null) return;
+    dialog.current!.showModal();
+    dialog.current!.scrollTop = 0;
+    belt.current?.schedule();
+  }, [selected]);
 
   return (
     <Section id="s09">
@@ -38,17 +46,15 @@ export default function S09() {
                   {label} <ArrowUpRight size="var(--icon-sm)" aria-hidden="true" />
                 </a>
               ))}
+              <IconButton
+                aria-label={paused ? copy.play : copy.pause}
+                title={paused ? copy.play : copy.pause}
+                onClick={() => belt.current?.togglePause()}
+              >
+                {paused ? <Play size="var(--icon-md)" /> : <Pause size="var(--icon-md)" />}
+              </IconButton>
             </div>
           </div>
-        </div>
-        <div className={s.controls}>
-          <IconButton
-            aria-label={paused ? copy.play : copy.pause}
-            title={paused ? copy.play : copy.pause}
-            onClick={() => belt.current?.togglePause()}
-          >
-            {paused ? <Play size="var(--icon-md)" /> : <Pause size="var(--icon-md)" />}
-          </IconButton>
         </div>
       </Container>
       <div ref={stage} className={s.stage}>
@@ -62,15 +68,30 @@ export default function S09() {
             aria-controls="shipment-story"
             aria-expanded={selected === i}
             data-goal="case_view"
-            onClick={(e) => belt.current?.choose(i, e.currentTarget, true)}
+            aria-haspopup="dialog"
+            onClick={() => select(i)}
           >
             <Carton name={mark} icon={icon} />
           </IconButton>
         ))}
-        <article id="shipment-story" aria-labelledby="shipment-title" className={s.story}>
+        <dialog
+          ref={dialog}
+          id="shipment-story"
+          aria-labelledby="shipment-title"
+          className={s.story}
+          onClose={() => select(null)}
+          onClick={(event) => {
+            if (event.target !== event.currentTarget) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const { clientX: x, clientY: y } = event;
+            if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+              event.currentTarget.close();
+            }
+          }}
+        >
           <header>
             <span className={s.code} aria-hidden="true" />
-            <IconButton aria-label={copy.close} onClick={() => belt.current?.close()}>
+            <IconButton aria-label={copy.close} onClick={() => dialog.current?.close()}>
               <X size="var(--icon-md)" />
             </IconButton>
           </header>
@@ -94,7 +115,7 @@ export default function S09() {
             {copy.action}
             <ArrowRight size="var(--icon-md)" />
           </LinkButton>
-        </article>
+        </dialog>
       </div>
     </Section>
   );

@@ -10,10 +10,10 @@ function ease(progress: number, start: number, end: number) {
 
 function paint(track: HTMLElement, p: number) {
   const near = ease(p, 0, 0.34);
-  const launch = ease(p, 0.56, 0.77);
-  const settle = ease(p, 0.77, 0.87);
-  const rebound = ease(p, 0.87, 0.94);
-  const leave = ease(p, 0.64, 0.84);
+  const launch = ease(p, 0.42, 0.82);
+  const settle = ease(p, 0.82, 0.91);
+  const rebound = ease(p, 0.91, 0.96);
+  const leave = ease(p, 0.57, 0.82);
   const set = (key: string, value: string | number) =>
     track.style.setProperty(`--${key}`, String(value));
   set('approach', 0.68 + near * 0.32 - leave * 0.4);
@@ -25,13 +25,13 @@ function paint(track: HTMLElement, p: number) {
   set('pitch', `${24 + 31 * near - 18 * leave}deg`);
   set('yaw', `${-36 + 23 * near + 9 * leave}deg`);
   set('parcel-alpha', 1 - leave);
-  set('ticket-alpha', ease(p, 0.56, 0.62));
-  set('lift', `${5 - 16 * launch + 13 * settle - 2 * rebound}svh`);
-  set('zoom', 0.09 + 0.95 * launch - 0.06 * settle + 0.02 * rebound);
-  set('turn', `${-22 + 27 * launch - 6 * settle + rebound}deg`);
+  set('ticket-alpha', ease(p, 0.42, 0.56));
+  set('lift', `${5 - 10 * launch + 6 * settle - rebound}svh`);
+  set('zoom', 0.09 + 0.93 * launch - 0.03 * settle + 0.01 * rebound);
+  set('turn', `${-22 + 25 * launch - 4 * settle + rebound}deg`);
   set('tilt', `${59 * (1 - launch)}deg`);
-  set('reveal', `${65 * (1 - ease(p, 0.56, 0.68))}%`);
-  track.toggleAttribute('data-ready', p >= 0.72);
+  set('reveal', `${65 * (1 - ease(p, 0.42, 0.65))}%`);
+  track.toggleAttribute('data-ready', p >= 0.75);
 }
 
 export default function TicketScene({ children }: { children: ReactNode }) {

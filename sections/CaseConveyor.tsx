@@ -101,11 +101,6 @@ export function Carton({ name, icon: Icon }: { name: string; icon: LucideIcon })
 }
 
 const mod = (n: number, length: number) => ((n % length) + length) % length;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-function ease(t: number, start: number, end: number) {
-  const u = Math.min(1, Math.max(0, (t - start) / (end - start)));
-  return u * u * (3 - 2 * u);
-}
 
 function route(stage: HTMLElement) {
   const scale = Math.min(1.35, Math.max(0.62, stage.clientWidth / 1160));
@@ -116,7 +111,6 @@ function route(stage: HTMLElement) {
     y = 122,
     bottom = h - 102;
   const radius = narrow ? 94 : 110;
-  const dock = w * 0.5;
   // Extend the loop offscreen to keep adjacent cartons apart on tight turns.
   const margin = Math.max(156, (1470 - w) / 2);
   const path = `M-${margin} ${y}H${left - radius}a${radius} ${radius} 0 0 1 ${radius} ${radius}V${bottom - radius}a${radius} ${radius} 0 0 0 ${radius} ${radius}H${w + margin}`;
@@ -147,35 +141,24 @@ function route(stage: HTMLElement) {
     const x = i < 2 ? 28 + i * Math.min(76, Math.max(33, left - radius - 28)) : w - 32 - (i - 2) * 76;
     node.setAttribute('transform', `translate(${x} ${(i < 2 ? y : bottom) + 78})`);
   });
-  return { w, h, scale, carton: narrow ? 0.88 : 1, point, length, dock, margin, bottom };
+  return { w, scale, carton: narrow ? 0.88 : 1, point, length };
 }
 
 export function connectConveyor(
   stage: HTMLElement,
-  kinds: number,
-  select: (index: number | null) => void,
+  dialog: HTMLDialogElement,
   setPaused: (paused: boolean) => void,
 ) {
   const boxes = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-parcel]'));
-  const doors = boxes.map((box) => box.querySelector('[data-flaps]')!.children);
-  const sheet = stage.querySelector('article')!;
-  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const mediaQuery = '(prefers-reduced-motion: reduce)';
+  const media = matchMedia(mediaQuery);
   let belt = route(stage);
   let offset = 0.18,
-    travel = 0,
-    progress = 0,
-    duration = 0;
-  let chosen = -1,
-    closing = false,
     paused = media.matches,
     visible = false,
     held = false;
-  let source: HTMLElement | null = null,
-    queued: (() => void) | null = null;
   let frame = 0,
     last = 0;
-  let sw = sheet.offsetWidth,
-    sh = sheet.offsetHeight;
   const location = (i: number) => mod(offset + i / boxes.length, 1) * belt.length;
   let keyboardFocus = false;
   function focusChanged(event: FocusEvent) {
@@ -187,50 +170,20 @@ export function connectConveyor(
   }
 
   function draw() {
-    const { w, h, scale, carton, point, bottom } = belt;
-    const dock = chosen < 0 ? belt.dock : point(location(chosen))[0];
+    const { w, scale, carton, point } = belt;
     boxes.forEach((box, i) => {
-      // Only neighbouring parcels can wrap, beyond the edge of the screen.
-      const d = location(i);
-      const [x, y] = point(d);
+      const [fromRight, y] = point(location(i));
+      const x = w - fromRight;
       const size = carton * scale;
       box.style.transform = `translate3d(${x * scale - 97 * size}px,${(y + 32) * scale - 126 * size}px,0) scale(${size})`;
-      const active = i === chosen;
       const tabIndex = x < 0 || x > w ? -1 : 0;
       if (box.tabIndex !== tabIndex) box.tabIndex = tabIndex;
-      const inert = chosen >= 0 && (!active || progress === 1);
-      if (box.inert !== inert) box.inert = inert;
     });
-    if (chosen < 0) return;
-    const angle = ease(progress, 0.49, 0.61) * 2.15;
-    const dx = 80 * Math.cos(angle),
-      dy = -80 * Math.sin(angle);
-    doors[chosen][0].setAttribute('d', `M-97-101l34-25 ${dx} ${dy} -34 25Z`);
-    doors[chosen][1].setAttribute('d', `M63-101l34-25 ${-dx} ${dy} -34 25Z`);
-
-    const lift = ease(progress, 0.61, 0.74);
-    const grow = ease(progress, 0.74, 0.87);
-    const lower = ease(progress, 0.87, 1);
-    sheet.style.visibility = lift ? 'visible' : 'hidden';
-    sheet.inert = progress !== 1;
-    if (!lift) return;
-    const base = (bottom + 32) * scale;
-    const size = scale * carton;
-    const sheetScale = lerp(Math.min(106 / sw, 95 / sh) * size, 1, grow);
-    const finalX = (w * scale) / 2;
-    const cx = lerp(dock * scale - 14 * size, finalX, grow);
-    const raised = lerp(base - 54 * size, base - 250 * size, lift);
-    const cy = lerp(lerp(raised, sh / 2 + 12, grow), h * scale - sh / 2 - 18, lower);
-    // Mask the lower edge at the lip of the box until the paper clears both lids.
-    const hidden = Math.max(0, sh / 2 + (cy - base + 101 * size) / sheetScale);
-    sheet.style.clipPath = lift < 1 ? `inset(0 0 ${hidden}px 0)` : 'none';
-    sheet.style.transform = `translate(${cx - sw / 2}px,${cy - sh / 2}px) scale(${sheetScale})`;
   }
 
   function schedule() {
-    const moving = chosen < 0 ? !paused && !held && !keyboardFocus : closing || progress < 1;
-    const running = visible && !document.hidden && moving;
-    const rolling = running && !media.matches && (chosen < 0 || (!closing && progress < 0.49));
+    const running = visible && !document.hidden && !paused && !held && !keyboardFocus && !dialog.open;
+    const rolling = running && !media.matches;
     if (stage.hasAttribute('data-rolling') !== rolling) stage.toggleAttribute('data-rolling', rolling);
     if (running) {
       if (!frame) frame = requestAnimationFrame(tick);
@@ -244,75 +197,8 @@ export function connectConveyor(
     frame = 0;
     const dt = last ? Math.min(40, now - last) : 0;
     last = now;
-    if (chosen < 0) {
-      offset = mod(offset + (dt * 0.069) / belt.length, 1);
-    } else {
-      const previous = progress;
-      const step = media.matches ? 1 : dt / (closing ? 780 : duration);
-      progress = Math.min(1, Math.max(0, progress + (closing ? -step : step)));
-      // Only advance the belt on approach. Closing folds the paper and lids
-      // back in without rewinding the other cartons.
-      if (!closing && previous < 0.49) {
-        const advance = ease(progress, 0, 0.49) - ease(previous, 0, 0.49);
-        offset = mod(offset + travel * advance, 1);
-      }
-    }
+    offset = mod(offset + (dt * 0.069) / belt.length, 1);
     draw();
-    if (chosen >= 0 && closing && progress <= 0.49) {
-      const next = queued;
-      queued = null;
-      chosen = -1;
-      progress = 0;
-      select(null);
-      draw();
-      if (next) next();
-      else if (
-        source &&
-        (document.activeElement === document.body || stage.contains(document.activeElement))
-      ) {
-        source.focus({ preventScroll: true });
-      }
-    } else if (progress === 1) {
-      sheet.querySelector('button')!.focus({ preventScroll: true });
-    }
-    schedule();
-  }
-
-  function choose(index: number, trigger: HTMLElement, exact = false) {
-    if (chosen >= 0) {
-      const same = exact ? chosen === index : chosen % kinds === index;
-      queued = same ? null : () => choose(index, trigger, exact);
-      closing = true;
-    } else {
-      chosen = index;
-      if (!exact) {
-        // A product shortcut picks a real parcel nearest the first bend.
-        const distance = (i: number) => Math.abs(location(i) - belt.length * 0.34);
-        for (let i = index + kinds; i < boxes.length; i += kinds) {
-          if (distance(i) < distance(chosen)) chosen = i;
-        }
-      }
-      source = trigger;
-      sheet.scrollTop = 0;
-      closing = false;
-      const goal = belt.length - belt.margin - belt.w + belt.dock;
-      const position = location(chosen);
-      // Shortcuts may select a parcel on the hidden return run.
-      travel =
-        (position > belt.length - belt.margin
-          ? goal + belt.length - position
-          : Math.max(0, goal - position)) / belt.length;
-      duration = 1200 + Math.min(1400, travel * belt.length);
-      if (!travel) progress = 0.49;
-      select(chosen);
-    }
-    schedule();
-  }
-
-  function close() {
-    if (chosen < 0) return;
-    queued = null;
-    closing = true;
     schedule();
   }
 
@@ -336,41 +222,29 @@ export function connectConveyor(
     held = false;
     schedule();
   }
-  function escape(e: KeyboardEvent) {
-    if (visible && e.key === 'Escape' && !document.querySelector('dialog[open]')) close();
-  }
 
   const viewport = new IntersectionObserver((entries) => {
     visible = entries[entries.length - 1].isIntersecting;
     schedule();
   });
   const resize = new ResizeObserver(() => {
-    if (
-      stage.clientWidth !== Math.round(belt.w * belt.scale) ||
-      stage.clientHeight !== Math.round(belt.h * belt.scale)
-    ) {
-      belt = route(stage);
-    }
-    sw = sheet.offsetWidth;
-    sh = sheet.offsetHeight;
+    belt = route(stage);
     draw();
   });
   viewport.observe(stage);
   resize.observe(stage);
-  resize.observe(sheet);
   stage.addEventListener('pointerdown', press);
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
   stage.addEventListener('focusin', focusChanged);
   stage.addEventListener('focusout', focusChanged);
   document.addEventListener('visibilitychange', schedule);
-  document.addEventListener('keydown', escape);
+  dialog.addEventListener('close', schedule);
   media.addEventListener('change', preference);
   setPaused(paused);
   draw();
   return {
-    choose,
-    close,
+    schedule,
     togglePause,
     destroy() {
       cancelAnimationFrame(frame);
@@ -383,7 +257,7 @@ export function connectConveyor(
       stage.removeEventListener('focusin', focusChanged);
       stage.removeEventListener('focusout', focusChanged);
       document.removeEventListener('visibilitychange', schedule);
-      document.removeEventListener('keydown', escape);
+      dialog.removeEventListener('close', schedule);
       media.removeEventListener('change', preference);
     },
   };
