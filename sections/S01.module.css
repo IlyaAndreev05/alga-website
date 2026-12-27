@@ -7,31 +7,35 @@
 }
 
 .frame {
+  position: relative;
+
   --frame-height: max(100svh, 20rem);
+
   --photo: var(--landscape);
-  --mask: var(--landscape-mask);
   --photo-approved: var(--landscape-approved);
-  --mask-approved: var(--landscape-approved-mask);
+
   --source-width: 1536;
   --source-height: 1024;
-  --photo-start: 0;
-  --head-end: 320;
-  --torso-share: 0.3;
-  --box-x: 857;
-  --box-y: 574;
-  --box-width: 608;
-  --box-depth: 390;
-  --scene-width: min(max(42rem, 148svh), 96vw, 104rem);
-  --scene-end: max(0rem, calc((100% - 90rem) / 2));
-  --intro-start: calc((100% - var(--container)) / 2);
-  --copy-scrim: linear-gradient(
-    90deg,
-    var(--night) 17%,
-    color-mix(in srgb, var(--night) 98%, transparent) 25%,
-    color-mix(in srgb, var(--night) 82%, transparent) 34%,
-    color-mix(in srgb, var(--night) 45%, transparent) 46%,
-    transparent 65%
+
+  --box-x: 913;
+  --box-y: 662;
+  --box-width: 384;
+  --box-depth: 252;
+
+  --stage-height: calc(var(--frame-height) - var(--nav-height));
+
+  --scene-width: min(
+    max(100vw, 166svh, min(154vw, var(--stage-height) * 2.5)),
+    var(--stage-height) * 2.65
   );
+
+  --scene-end: clamp(
+    100vw - var(--scene-width),
+    max(4vw, (100vw - 90rem) / 2) - var(--scene-width) * 0.155,
+    0rem
+  );
+
+  --intro-start: calc((100% - var(--container)) / 2);
 
   display: grid;
   grid-template-areas: 'intro';
@@ -40,222 +44,131 @@
   padding-block-start: var(--nav-height);
 }
 
-.intro:global(.wrap) {
-  grid-area: intro;
-  z-index: var(--layer-action);
-  align-self: start;
-  container-type: inline-size;
-  margin-block-start: clamp(var(--s4), 10svh, 9.5rem);
-  /* The left edge of the wide portrait's head is 735 units into its 1536-unit source. */
-  width: min(
-    46%,
-    44rem,
-    calc(
-      100% - var(--scene-end) - var(--scene-width) * (1 - 735 / 1536) - var(--intro-start) - var(--s1)
-    )
-  );
-  margin-inline: var(--intro-start) 0;
-  text-shadow: var(--hero-shadow);
-}
-.intro h1 {
-  font: var(--weight-bold) min(clamp(2.2rem, 4.85vw, 5.25rem), 10.7cqi) / 0.96 var(--font-poster);
-  letter-spacing: var(--tracking-title);
-  text-transform: uppercase;
-}
-.intro h1 span {
-  display: block;
-}
-.offerCaption {
-  font-weight: var(--weight-regular);
-  color: var(--hero-caption);
-  line-height: var(--leading-tight);
-  margin-block: var(--s3) 0;
-  /* Keep the caption clear of the raised arm when the contact input has focus. */
-  max-inline-size: min(94%, 25em);
-  text-wrap: balance;
-}
-
 .stage {
-  /* The lamp is at (1430, 90) in the 1536 × 1024 photo. Keep it below the navigation or intro. */
-  --shelf-top: calc(var(--frame-height) - 100cqh);
-  --shelf-inset: 0rem;
-  --shelf-height: max(var(--frame-height) - var(--shelf-inset), 100cqw * 2 / 3);
-  --shelf-right: min(0rem, 32cqw - var(--shelf-height) * 0.21);
   grid-area: intro;
   position: relative;
   container-type: size;
 }
+
 .canvas {
   --unit: calc(var(--scene-width) / var(--source-width));
+
   --photo-height: calc(var(--unit) * var(--source-height));
+
   --box-height: calc(var(--unit) * var(--box-depth));
   --contact-x: calc(var(--unit) * var(--box-x));
   --contact-width: calc(var(--unit) * var(--box-width));
-  --tail-height: min(calc(var(--photo-height) - var(--unit) * (var(--box-y) + var(--box-depth))), 5cqh);
-  --box-top: max(
-    4.5rem,
-    min(
-      calc(var(--unit) * (var(--box-y) - var(--photo-start))),
-      calc(100cqh - var(--box-height) - var(--tail-height))
-    )
-  );
-  /* Keep the same box proportions. Take the rest of the compression in the shirt first. */
-  --face-size: min(
-    calc(var(--unit) * (var(--head-end) - var(--photo-start))),
-    calc(
-      var(--box-top) -
-        max(var(--space-sm), var(--unit) * (var(--box-y) - var(--head-end)) * var(--torso-share))
-    )
-  );
-  --torso-size: calc(var(--box-top) - var(--face-size));
-  --counter-top: calc(var(--box-top) + var(--unit) * (901 - var(--box-y)));
-  --counter-depth: calc(var(--box-top) + var(--box-height) + var(--tail-height) - var(--counter-top));
+  --box-top: calc(var(--unit) * var(--box-y));
+
+  --trim: min(calc(var(--unit) * 94), var(--photo-height) - var(--frame-height));
+
+  --fade-start: calc(100% - 100vw + var(--scene-end));
+  --fade-end: calc(100% + var(--scene-end));
+
+  --fade-left: 44%;
+  --fade-top: 33%;
+  --fade-right: 90%;
+
   position: absolute;
   inline-size: var(--scene-width);
-  block-size: calc(var(--box-top) + var(--box-height) + var(--tail-height));
+  block-size: var(--photo-height);
+
   inset-inline-end: var(--scene-end);
-  inset-block-end: 0;
-}
-
-/* Keep the fallback above the counter while the matching photo and mask load. */
-.canvas::before {
-  content: '';
-  position: absolute;
-  z-index: var(--layer-content);
-  inset-inline-start: var(--contact-x);
-  inset-block-start: var(--box-top);
-  inline-size: var(--contact-width);
-  block-size: var(--box-height);
-  background: var(--cardboard);
-}
-
-/* Align the counter with Almaz's hand in the wide photograph. */
-.canvas::after {
-  content: '';
-  position: absolute;
-  z-index: var(--layer-art);
-  pointer-events: none;
-  inset-inline-end: min(0rem, calc((90rem - 100cqw) / 2));
-  inline-size: 100vw;
-  inset-block-start: var(--counter-top);
-  block-size: var(--counter-depth);
-  /* Only the bottom 108 source pixels are wood across the entire photograph. */
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--night) 80%, transparent), transparent 83%),
-    var(--warehouse) center bottom / max(100%, var(--counter-depth) * 14.5) auto no-repeat;
-  filter: brightness(0.8);
+  inset-block-end: calc(-1 * var(--trim));
 }
 
 .person,
-.slice,
-.photo {
-  position: absolute;
-  inset-inline: 0;
-  pointer-events: none;
-}
-.person {
-  inset-block: 0;
-  z-index: var(--layer-content);
-}
-.warehouse,
+.photo,
 .lighting {
-  position: absolute;
-  pointer-events: none;
-  inset: auto 0 0;
-  block-size: var(--frame-height);
-}
-.warehouse,
-.lighting::after {
-  padding-block-start: var(--shelf-inset);
-  background: var(--warehouse) right var(--shelf-right) top calc(var(--shelf-top) - var(--shelf-inset)) /
-    cover no-repeat;
-  background-origin: content-box;
-}
-.warehouse {
-  filter: brightness(0.54) blur(0.125rem);
-}
-.lighting {
-  z-index: var(--layer-art);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--paper) 4%, transparent), transparent 30%),
-    linear-gradient(225deg, color-mix(in srgb, var(--art-gold) 6%, transparent), transparent 35%),
-    linear-gradient(
-      to bottom,
-      var(--night) var(--shelf-top),
-      transparent calc(var(--shelf-top) + var(--shelf-height) * 0.14)
-    ),
-    var(--copy-scrim);
-}
-.lighting::after {
-  --lamp-x: calc(100% - var(--shelf-right) - var(--shelf-height) * 0.103);
-  --lamp-y: calc(var(--shelf-top) + var(--shelf-height) * 0.088);
-  content: '';
   position: absolute;
   inset: 0;
-  mask-image: radial-gradient(
-    ellipse calc(var(--shelf-height) * 0.23) calc(var(--shelf-height) * 0.087) at var(--lamp-x)
-      var(--lamp-y),
-    var(--ink) 55%,
-    transparent
-  );
+  pointer-events: none;
 }
-.slice {
-  overflow: clip;
+
+.person {
+  z-index: var(--layer-content);
 }
-.face {
-  --sample-start: var(--photo-start);
-  --sample-length: calc(var(--head-end) - var(--photo-start));
-  --slice-size: var(--face-size);
-  inset-block-start: 0;
-  /* Overlap the adjoining clips to cover subpixel rounding at fractional scales. */
-  block-size: calc(var(--slice-size) + var(--stroke));
-}
-.torso {
-  --sample-start: var(--head-end);
-  --sample-length: calc(var(--box-y) - var(--head-end));
-  --slice-size: var(--torso-size);
-  inset-block-start: var(--face-size);
-  block-size: calc(var(--slice-size) + var(--stroke));
-}
-.box {
-  --sample-start: var(--box-y);
-  --sample-length: var(--box-depth);
-  --slice-size: var(--box-height);
-  inset-block-start: var(--box-top);
-  block-size: calc(var(--box-height) + var(--tail-height));
-}
+
 .photo {
-  --sample-unit: calc(var(--slice-size) / var(--sample-length));
-  inset-block-start: calc(-1 * var(--sample-start) * var(--sample-unit));
-  block-size: calc(var(--source-height) * var(--sample-unit));
-  background: var(--photo) center / 100% 100% no-repeat;
-}
-.person .photo {
-  mask: var(--mask) center / 100% 100% no-repeat;
-}
-.photo.approval {
-  background-image: var(--photo-approved);
-  opacity: 0;
-}
-.person .approval {
-  mask-image: var(--mask-approved);
-}
-.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .photo {
-  opacity: 0;
-}
-.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
-  opacity: 1;
+  background: var(--photo) center / contain no-repeat;
 }
 
 .contact {
   position: absolute;
   z-index: var(--layer-action);
+
   inset-inline-start: var(--contact-x);
   inset-block-start: var(--box-top);
+
   inline-size: var(--contact-width);
   container-type: inline-size;
+
   scroll-margin-top: calc(var(--nav-height) + var(--s1));
 }
+
+.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .photo {
+  background-image: var(--photo-approved);
+}
+
+.lighting {
+  z-index: var(--layer-content);
+  opacity: 0.85;
+
+  background:
+    linear-gradient(
+      to right,
+      var(--night) var(--fade-start),
+      transparent var(--fade-left),
+      transparent var(--fade-right),
+      var(--night) var(--fade-end)
+    ),
+    linear-gradient(
+      to bottom,
+      var(--night) calc(100% - var(--trim) - var(--frame-height)),
+      transparent var(--fade-top)
+    );
+}
+
+.intro:global(.wrap) {
+  grid-area: intro;
+  z-index: var(--layer-action);
+  align-self: start;
+  container-type: inline-size;
+
+  margin-block-start: clamp(var(--s4), 10svh, 9.5rem);
+
+  width: min(
+    46%,
+    44rem,
+    calc(
+      100% - var(--scene-end) - var(--scene-width) * (1 - 838 / 1536) - var(--intro-start) - var(--s1)
+    )
+  );
+
+  margin-inline: var(--intro-start) 0;
+  text-shadow: var(--hero-shadow);
+}
+
+.intro h1 {
+  font: var(--weight-bold) min(clamp(2.2rem, 4.85vw, 5.25rem), 10.7cqi) / 0.96 var(--font-poster);
+
+  letter-spacing: var(--tracking-title);
+  text-transform: uppercase;
+}
+
+.intro h1 span {
+  display: block;
+}
+
+.offerCaption {
+  font-weight: var(--weight-regular);
+  color: var(--hero-caption);
+  line-height: var(--leading-tight);
+  margin-block: var(--s3) 0;
+  max-inline-size: min(94%, 25em);
+  text-wrap: balance;
+}
+
 .contact form {
   height: var(--box-height);
   grid-template-rows: auto min-content auto;
@@ -336,118 +249,180 @@
   }
 }
 
-@media (width < 47.5rem) and (orientation: portrait),
+@container (width < 14rem) {
+  .contact form {
+    gap: 0;
+    padding: var(--space-xs);
+  }
+
+  .contact form button,
+  .contact form input:not([type='checkbox']) {
+    min-height: 18cqi;
+    padding-block: 0;
+    font-size: clamp(0.75rem, 7cqi, 0.875rem);
+  }
+
+  .contact form button {
+    padding-inline: 0;
+  }
+
+  .contact label {
+    font-size: clamp(0.6875rem, 6cqi, 0.8125rem);
+  }
+
+  .contact :global(.form-field) {
+    gap: 0;
+  }
+
+  .contact form > div {
+    padding-inline: 0;
+  }
+}
+
+@container (width < 12rem) {
+  .contact form label {
+    font-size: min(6.6cqi, 0.75rem);
+    line-height: 1.05;
+  }
+
+  .contact form > div {
+    gap: 0;
+  }
+
+  .contact :global(.form-field) > label {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: var(--stroke);
+    block-size: var(--stroke);
+    overflow: hidden;
+  }
+
+  .contact form {
+    padding-block: 0;
+  }
+
+  .contact label {
+    gap: var(--space-xs);
+  }
+}
+
+@media (max-aspect-ratio: 4/5),
+  (width < 47.5rem) and (orientation: portrait),
   (width <= 53rem) and (height >= 48rem),
   (width <= 32rem) {
   .frame {
     --frame-height: max(100svh, 28rem);
-    --copy-scrim: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--night) 93%, transparent),
-      color-mix(in srgb, var(--night) 52%, transparent) 40%,
-      transparent 95%
-    );
 
     grid-template:
       'intro' auto
-      'photo' minmax(0, 1fr) / minmax(0, 1fr);
+      'photo' minmax(0, 1fr)
+      / minmax(0, 1fr);
   }
+
   .intro:global(.wrap) {
     width: var(--container);
     margin-inline: auto;
     margin-block-start: 0;
     padding-block: var(--s1) var(--space-xs);
   }
+
   .intro h1 {
     font-size: clamp(1.75rem, 6.4vw, 3.5rem);
     max-inline-size: 31rem;
     text-wrap: balance;
   }
+
   .intro h1 span {
     display: inline;
   }
+
   .offerCaption {
     max-inline-size: 94%;
     margin-top: var(--s1);
     font-size: var(--small);
   }
+
   .stage {
-    /* Scale the bulb to the available space below the copy in the stacked composition. */
-    --shelf-inset: var(--shelf-top);
     grid-area: photo;
   }
+}
+
+@media (width <= 32rem) {
   .canvas {
-    --scene-width: min(132vw, max(26.4rem, 92cqh), 43rem);
-    inset-inline-end: auto;
-    inset-inline-start: calc(50% - var(--unit) * 557);
-  }
-  .canvas::after {
-    display: none;
+    --scene-width: min(255cqh, 195vw);
+
+    --scene-end: clamp(100vw - var(--scene-width), 4vw - var(--scene-width) * 0.155, 0rem);
   }
 }
+
+/* Match the responsive preload in S01.tsx. */
+
+@media ((max-aspect-ratio: 4/5) or
+  ((32rem < width < 47.5rem) and (orientation: portrait)) or
+  ((47.5rem <= width <= 53rem) and (height >= 48rem)) or
+  ((22rem < width <= 32rem) and (height > 34rem)) or
+  ((width <= 22rem) and (height > 38rem))) {
+  .frame {
+    --photo: var(--portrait);
+    --photo-approved: var(--portrait-approved);
+
+    --source-width: 1024;
+    --source-height: 1536;
+
+    --box-x: 351;
+    --box-y: 1131;
+    --box-width: 327;
+    --box-depth: 192;
+  }
+
+  .canvas {
+    --scene-width: min(242vw, max(100vw, 178cqh));
+
+    --scene-end: calc((100vw - var(--scene-width)) / 2);
+
+    --trim: min(calc(var(--unit) * 193), var(--photo-height) - var(--frame-height));
+
+    --fade-left: 24%;
+    --fade-right: 79%;
+    --fade-top: 49%;
+  }
+}
+
 @media (width < 47.5rem) and (height < 38rem) {
   .intro h1 {
     font-size: clamp(1.25rem, 5.3vw, 1.75rem);
     max-inline-size: 100%;
   }
 }
+
 @media (width > 53rem) and (height < 44rem) {
   .intro:global(.wrap) {
     margin-block-start: clamp(var(--s2), 8svh, var(--s6));
   }
+
   .intro h1 {
     font-size: min(clamp(1.65rem, 4.25vw, 4.5rem), 10.7cqi);
   }
 }
+
 @media (orientation: landscape) and (height < 32rem) {
-  .frame {
-    --scene-width: min(max(34rem, 144svh), 102vw);
-  }
   .intro:global(.wrap) {
     align-self: center;
     margin-block-start: 0;
   }
+
   .intro h1 {
     font-size: clamp(1.3rem, 3vw, 1.9rem);
   }
+
   .offerCaption {
     margin-block-start: var(--s1);
     font-size: var(--caption);
   }
 }
 
-/* The shorter, wide source keeps a natural face in a vertically tight stacked layout. */
-@media (width <= 32rem) and (height <= 34rem), (width <= 22rem) and (height <= 38rem) {
-  .canvas {
-    --scene-width: clamp(33rem, 116svh, 39rem);
-    inset-inline-start: clamp(calc(100% - var(--unit) * 1485), calc(50% - var(--unit) * 1080), 0rem);
-  }
-  .canvas::after {
-    display: block;
-    inline-size: 100%;
-  }
-}
-
-@media (width > 32rem) and (height < 22.5rem) {
+@media (min-aspect-ratio: 2/1) and (height < 32rem) and (width <= 62.5rem) {
   .frame {
-    --photo-start: 54;
-    --torso-share: 0.15;
-  }
-}
-
-/* Match the responsive preload in S01.tsx. */
-@media (((32rem < width < 47.5rem) and (orientation: portrait)) or ((47.5rem <= width <= 53rem) and (height >= 48rem)) or ((22rem < width <= 32rem) and (height > 34rem)) or ((width <= 22rem) and (height > 38rem))) {
-  .frame {
-    --photo: var(--portrait);
-    --mask: var(--portrait-mask);
-    --photo-approved: var(--portrait-approved);
-    --mask-approved: var(--portrait-approved-mask);
-    --source-width: 1122;
-    --source-height: 1402;
-    --head-end: 460;
-    --box-x: 198;
-    --box-y: 826;
-    --box-width: 718;
-    --box-depth: 424;
+    --stage-height: calc(var(--frame-height) - 3.5rem);
   }
 }

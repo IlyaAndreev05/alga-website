@@ -198,3 +198,13 @@
     flex-shrink: 0;
   }
 }
+
+@media (min-aspect-ratio: 2/1) and (height < 32rem) and (width <= 62.5rem) {
+  .shell:has(+ main > :global(#s01)) {
+    padding-top: var(--space-xs);
+  }
+
+  .shell:has(+ main > :global(#s01)) .mast {
+    --bar-height: 3rem;
+  }
+}
