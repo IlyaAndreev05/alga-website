@@ -53,7 +53,9 @@
   width: var(--landscape-width);
   min-height: calc(var(--landscape-width) * 1024 / 1536);
   margin-inline-end: var(--photo-inset);
-  margin-top: min(0rem, calc(100svh - var(--box-bottom) - var(--space-xs)));
+  --head-top: calc(var(--landscape-width) * 65 / 1536);
+  --head-clearance: calc(var(--nav-height) + var(--s1) - var(--head-top));
+  margin-top: max(var(--head-clearance), min(0rem, calc(100svh - var(--box-bottom) - var(--space-xs))));
   display: flow-root;
   overflow: clip;
 }
@@ -121,6 +123,7 @@
   .stage {
     --landscape-width: clamp(31rem, 139vw, 47rem);
     --box-bottom: calc(var(--landscape-width) * 1250 / 1122);
+    --head-top: calc(var(--landscape-width) * 65 / 1122);
     min-height: calc(var(--landscape-width) * 1310 / 1122);
     margin-inline: 0;
   }
@@ -177,7 +180,10 @@
   .stage {
     --landscape-width: min(84vw, 47rem);
     margin-inline: 0 calc(27% - var(--landscape-width) * 565 / 1122);
-    margin-top: min(var(--s4), calc(100svh - var(--box-bottom) - var(--space-xs)));
+    margin-top: max(
+      var(--head-clearance),
+      min(var(--s4), calc(100svh - var(--box-bottom) - var(--space-xs)))
+    );
   }
   .base {
     mask-image:
@@ -219,7 +225,7 @@
 @media (width < 43.75rem) {
   .stage {
     --landscape-width: clamp(28.5rem, 132vw, 42rem);
-    margin-top: min(13.5rem, calc(100svh - var(--box-bottom) - var(--space-xs)));
+    margin-top: calc(var(--s1) - var(--head-top));
   }
   .intro h1 {
     font-size: clamp(1.7rem, 7vw, var(--hero-title));
@@ -238,6 +244,7 @@
     min-height: calc(var(--landscape-width) * 1024 / 1536);
     margin-inline: 0;
     --box-bottom: calc(var(--landscape-width) * 964 / 1536);
+    --head-top: calc(var(--landscape-width) * 65 / 1536);
   }
   .base {
     aspect-ratio: 1536 / 1024;
@@ -256,18 +263,8 @@
   }
 }
 
-/* On wide phones, the text and the upper part of the portrait share the first rows. */
+/* Keep the portrait under the complete text block, including wrapped copy. */
 @media (32rem <= width < 43.75rem) {
-  .main .frame {
-    display: grid;
-    padding-top: 0;
-  }
-  .main .intro:global(.wrap) {
-    align-self: start;
-    width: 56%;
-    margin-inline: var(--content-inset) 0;
-    padding-top: calc(var(--nav-height) + var(--s1));
-  }
   .intro h1 {
     font-size: clamp(1.7rem, 5.2vw, 2.25rem);
   }
@@ -277,24 +274,12 @@
   .stage {
     --landscape-width: clamp(27rem, 81vw, 37rem);
     left: calc(59% - var(--landscape-width) * 557 / 1122);
-    margin-top: min(clamp(7.5rem, 20vw, 9.5rem), calc(100svh - var(--box-bottom) - var(--space-xs)));
   }
   .base {
     mask-image:
       linear-gradient(to right, transparent, var(--ink) 14%),
       linear-gradient(transparent, var(--ink) 24%);
     mask-composite: intersect;
-  }
-}
-
-@media (width < 32rem) {
-  .main .frame {
-    display: grid;
-    padding-top: 0;
-  }
-  .main .intro:global(.wrap) {
-    align-self: start;
-    padding-top: calc(var(--nav-height) + var(--s1));
   }
 }
 

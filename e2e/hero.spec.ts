@@ -69,7 +69,7 @@ test('На главной и у партнёров одинаковые уров
   }
 });
 
-test('Форма и сообщения остаются на коробке на коротких экранах', async ({ page }) => {
+test('Лицо отделено от текста и шапки, форма остаётся на коробке', async ({ page }) => {
   for (const [width, height] of [
     [320, 480],
     [320, 568],
@@ -98,10 +98,18 @@ test('Форма и сообщения остаются на коробке на
     expect(original.y).toBeCloseTo(frame.y + (portrait ? 826 : 574) * scale, 0);
     expect(original.width).toBeCloseTo((portrait ? 718 : 608) * scale, 0);
     expect(original.height).toBeCloseTo((portrait ? 424 : 390) * scale, 0);
-    await expect(form, width + '×' + height).toBeInViewport({ ratio: 1 });
-    await expect(form.getByRole('button', { name: 'Получить консультацию' })).toBeInViewport({
-      ratio: 1,
-    });
+    const header = (await page.locator('header > div').first().boundingBox())!;
+    const title = (await hero.locator('h1').boundingBox())!;
+    const head = {
+      x: frame.x + (portrait ? 382 : 735) * scale,
+      y: frame.y + 65 * scale,
+    };
+    expect(head.y - header.y - header.height, width + '×' + height).toBeGreaterThan(3);
+    expect(
+      Math.max(head.x - title.x - title.width, head.y - title.y - title.height),
+      width + '×' + height,
+    ).toBeGreaterThan(3);
+    if (width === 390 || width === 1280) await expect(form).toBeInViewport({ ratio: 1 });
     const fullyInside = () =>
       form.evaluate((element) => {
         const box = element.getBoundingClientRect();
@@ -127,8 +135,8 @@ test('Форма и сообщения остаются на коробке на
     expect(invalid.y - invalidFrame.y).toBeCloseTo(original.y - frame.y, 0);
     expect(invalid.width).toBeCloseTo(original.width, 0);
     expect(invalid.height).toBeCloseTo(original.height, 0);
-    await expect(form.getByRole('button', { name: 'Получить консультацию' })).toBeInViewport({
-      ratio: 1,
-    });
+    const button = form.getByRole('button', { name: 'Получить консультацию' });
+    await button.scrollIntoViewIfNeeded();
+    await expect(button).toBeInViewport({ ratio: 1 });
   }
 });
