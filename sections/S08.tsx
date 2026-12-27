@@ -8,7 +8,7 @@ import { SelectControl, InputField, RequiredMark } from '@/components/FormField'
 
 import Link from 'next/link';
 import { useId, useState, useRef } from 'react';
-import { useHasTariffDraft, useTariffSettings } from '@/lib/tariffSettings';
+import { tariffs } from '@/config/tariffs';
 import { calculator as t } from '@/config/calculator';
 import {
   calculate,
@@ -133,9 +133,7 @@ export function Calculator({
   const [extra, setExtra] = useState(false);
   const scheme = rows.some((r) => isFbs(r.id)) ? 'FBS' : 'FBO';
   const input: CalculationInput = { scheme, rows, weekly, items: '', extra };
-  const tariffs = useTariffSettings();
-  const draft = useHasTariffDraft();
-  const result = calculate(input, tariffs);
+  const result = calculate(input);
   const [edited, setEdited] = useState(false);
   const [search, setSearch] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -203,7 +201,6 @@ export function Calculator({
       <div className={s.container}>
         <CalculationHeader prefix={prefix} scheme={scheme} standalone={standalone} />
         <div className={s.entry}>
-          {draft && <p role="status">Расчёт использует локальный черновик тарифов.</p>}
           <div className={s.examples}>
             <strong>Примеры смет</strong>
             {Object.keys(examples).map((name) => (

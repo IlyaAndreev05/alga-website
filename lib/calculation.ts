@@ -94,8 +94,7 @@ export const services = [
 ];
 export const isFbs = (id: string) => id === 'volume' || id === 'dimensions';
 export const adjustable = (id: string) => id.startsWith('X') && Number(id.slice(1)) <= 66;
-export function calculate(input: CalculationInput, settings = tariffs): CalculationResult {
-  const rates = new Map(settings.operations.map((op) => [op.id, op]));
+export function calculate(input: CalculationInput): CalculationResult {
   const errors: Record<string, string> = {};
   const metrics: CalculationResult['metrics'] = [];
   const read = (key: string, raw = '', decimal = false, zero = false) => {
@@ -108,7 +107,7 @@ export function calculate(input: CalculationInput, settings = tariffs): Calculat
   };
   const volume = input.rows.some((r) => r.id === 'volume');
   const weekly = volume ? read('weekly', input.weekly, false, true) : 0;
-  const percent = settings.discounts.filter((d) => weekly >= d.min).at(-1)?.percent ?? 0;
+  const percent = tariffs.discounts.filter((d) => weekly >= d.min).at(-1)?.percent ?? 0;
   if (volume) metrics.push({ label: t.metrics.weekly, value: formatNumber(weekly) });
   let shipments = 0;
   const lines = input.rows.map((row, i): Line => {
@@ -117,7 +116,7 @@ export function calculate(input: CalculationInput, settings = tariffs): Calculat
     if (!service) throw new Error('Unknown service ' + id);
     const field = (k: keyof ServiceRow, decimal = false) => read(i + '-' + k, row[k], decimal);
     let quantity = field('quantity', id === 'X5' || id === 'X7' || id === 'P7');
-    let op = rates.get(id);
+    let op = byId.get(id);
     let detail = '';
     if (isFbs(id)) shipments += quantity;
     if (isFbs(id) || id === 'stock') {
@@ -130,15 +129,15 @@ export function calculate(input: CalculationInput, settings = tariffs): Calculat
         const weight = field('weight', true);
         const sum = Number((a + b + c).toFixed(3));
         const index = bounds.findIndex(([cm, kg]) => sum <= cm && weight <= kg);
-        op = rates.get('X' + (39 + index));
+        op = byId.get('X' + (39 + index));
         detail += ' · ' + formatNumber(sum) + ' см · ' + formatNumber(weight) + ' кг';
       } else {
         detail += ' · ' + formatNumber(liters) + ' л';
         if (id === 'volume') {
           const tier = tiers.find((tier) => liters <= tier.max);
-          op = tier ? rates.get(tier.id) : undefined;
+          op = tier ? byId.get(tier.id) : undefined;
         } else {
-          op = rates.get('P7');
+          op = byId.get('P7');
           detail += ' × ' + formatNumber(quantity) + ' шт.';
           quantity *= liters;
         }
@@ -154,10 +153,10 @@ export function calculate(input: CalculationInput, settings = tariffs): Calculat
     if (limit && quantity > limit)
       errors[i + '-quantity'] = 'До ' + limit + ' паллет за рейс. Добавьте отдельный рейс.';
     const factor = adjustable(op?.id ?? '')
-      ? (settings.factors.find((f) => f.name === row.size)?.value ?? 1)
+      ? (tariffs.factors.find((f) => f.name === row.size)?.value ?? 1)
       : 1;
     const discount =
-      id === 'volume' ? percent : input.extra && adjustable(op?.id ?? '') ? settings.extra : 0;
+      id === 'volume' ? percent : input.extra && adjustable(op?.id ?? '') ? tariffs.extra : 0;
     const rate = op?.price ?? null;
     const cents = Math.round(quantity * (rate ?? 0) * factor * 100 + 1e-7);
     if (!Number.isSafeInteger(cents)) errors[i + '-quantity'] = 'Слишком большой объём';

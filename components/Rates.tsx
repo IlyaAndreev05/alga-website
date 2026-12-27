@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { useHasTariffDraft, useTariffSettings } from '@/lib/tariffSettings';
 import { InputField } from './FormField';
 import { matchesService } from '@/lib/serviceSearch';
 import { Heading } from '@/components/ui/Primitives';
@@ -12,9 +11,6 @@ import s from './Rates.module.css';
 
 export default function Rates() {
   const [query, setQuery] = useState('');
-  const settings = useTariffSettings();
-  const draft = useHasTariffDraft();
-  const rates = new Map(settings.operations.map((op) => [op.id, op.price]));
   const groups = tariffGroups
     .map((group) => ({
       ...group,
@@ -27,9 +23,8 @@ export default function Rates() {
     <section id="rates" className={`wrap ${s.prices}`}>
       <Heading level={2}>{prices.heading}</Heading>
       <p>{prices.hint}</p>
-      {draft && <p role="status">Показан локальный черновик тарифов.</p>}
       <a download href={publicPath('/prices/alga.csv')}>
-        Скачать исходный прайс (CSV)
+        {prices.download}
       </a>
       <InputField
         type="search"
@@ -48,7 +43,7 @@ export default function Rates() {
                 <p>{r.description}</p>
               </div>
               <span>{r.unit}</span>
-              <b>{rates.get(r.id) ?? r.price} ₽</b>
+              <b>{r.price} ₽</b>
             </article>
           ))}
         </section>
