@@ -126,7 +126,7 @@ export default function S17Home() {
             ref={svg}
             role="img"
             aria-label={t.description}
-            viewBox="0 0 814 464"
+            viewBox="-18 0 832 464"
             stroke="var(--ink)"
             strokeWidth="5"
             strokeLinecap="round"
