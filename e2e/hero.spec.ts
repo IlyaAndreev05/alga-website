@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Форма помещается в кадр сайта и совпадает с коробкой на широких экранах', async ({ page }) => {
+test('Форма привязана к коробке при любых пропорциях окна', async ({ page }) => {
   await page.goto('/');
   const photo = page.locator('#s01 picture:first-child img');
   const lead = page.locator('#s01 form');
@@ -26,8 +26,8 @@ test('Форма помещается в кадр сайта и совпадае
       form.x + form.width - frame.x - right * scale,
       form.y + form.height - frame.y - bottom * scale,
     ];
-    if (width >= 700) expect(Math.max(...offsets.map(Math.abs)), String(width)).toBeLessThan(1);
-    else expect(form.y + form.height).toBeLessThan(900);
+    expect(Math.max(...offsets.slice(0, 3).map(Math.abs)), String(width)).toBeLessThan(1);
+    expect(offsets[3]).toBeGreaterThan(-1);
     expect(form.x).toBeGreaterThanOrEqual(0);
     expect(form.x + form.width).toBeLessThanOrEqual(width);
   }
@@ -69,17 +69,32 @@ test('На главной и у партнёров одинаковые уров
   }
 });
 
-test('Кнопка консультации доступна без прокрутки на коротких экранах', async ({ page }) => {
+test('Форма и сообщения остаются на коробке на коротких экранах', async ({ page }) => {
   for (const [width, height] of [
     [320, 480],
-    [320, 568],
     [390, 844],
     [812, 375],
     [1024, 600],
+    [1280, 720],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    const button = page.locator('#s01 button[type=submit]');
-    await expect(button).toBeInViewport({ ratio: 1 });
+    const hero = page.locator('#s01');
+    const photo = hero.locator('picture:first-child img');
+    const form = hero.locator('form');
+    const portrait = width < 700;
+    const frame = (await photo.boundingBox())!;
+    const original = (await form.boundingBox())!;
+    const scale = frame.width / (portrait ? 1122 : 1536);
+    expect(original.x).toBeCloseTo(frame.x + (portrait ? 198 : 857) * scale, 0);
+    expect(original.y).toBeCloseTo(frame.y + (portrait ? 826 : 574) * scale, 0);
+    expect(original.width).toBeCloseTo((portrait ? 718 : 608) * scale, 0);
+    await hero.locator('input[name=contact]').fill('invalid');
+    await expect(hero.locator('input[name=contact]')).toHaveAttribute('aria-invalid', 'true');
+    const invalid = (await form.boundingBox())!;
+    const invalidFrame = (await photo.boundingBox())!;
+    expect(invalid.x - invalidFrame.x).toBeCloseTo(original.x - frame.x, 0);
+    expect(invalid.y - invalidFrame.y).toBeCloseTo(original.y - frame.y, 0);
+    expect(invalid.width).toBeCloseTo(original.width, 0);
   }
 });

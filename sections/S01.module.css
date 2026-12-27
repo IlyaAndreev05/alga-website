@@ -88,6 +88,7 @@
   border-radius: 0;
 }
 .contact form:has([role='alert'], [aria-invalid='true']) {
+  /* Keep the same top and side edges as the box when messages require more room. */
   background: var(--cardboard);
 }
 .contact > form + [role='status'] {
@@ -206,52 +207,42 @@
     linear-gradient(to bottom, color-mix(in srgb, var(--art-lamp-sky) 10%, transparent), transparent 17%);
 }
 
+/* Scale the photograph and its box coordinates as one composition. */
 @media (width < 43.75rem) {
   .stage {
-    --landscape-width: clamp(24rem, 123vw, 40rem);
+    --landscape-width: clamp(27rem, 132vw, 42rem);
     margin-top: calc(-1 * var(--s2));
   }
   .intro h1 {
     font-size: clamp(1.7rem, 7vw, var(--hero-title));
   }
+  .contact form > strong {
+    font-size: clamp(1rem, 4vw, 1.25rem);
+  }
+  .contact label {
+    font-size: var(--caption);
+  }
 }
-@media (width < 43.75rem) {
+
+@media (43.75rem <= width <= 64rem) and (height < 48rem) {
   .stage {
-    min-height: 0;
-    padding-top: var(--s2);
+    --landscape-width: clamp(43rem, 148svh, 84vw);
+    min-height: calc(var(--landscape-width) * 1024 / 1536);
+    margin: 0;
   }
-  .stage .base {
-    inset-block-start: calc(-1 * var(--s8));
+  .base {
+    aspect-ratio: 1536 / 1024;
   }
   .contact {
-    left: auto;
-    width: min(92vw, 29rem);
-    margin: min(22svh, 13rem) auto var(--s2);
+    --face-ratio: 608 / 390;
+    left: calc(100% * 857 / 1536);
+    width: calc(100% * 608 / 1536);
+    margin-top: calc(100% * 574 / 1536);
   }
 }
 
-@media (43.75rem <= width <= 64rem) and (height < 54rem), (width > 64rem) and (height < 52rem) {
-  .stage {
-    min-height: 100svh;
-  }
-  .contact {
-    margin-top: max(var(--nav-height), 37svh);
-  }
-}
-
-@media (width < 43.75rem),
-  (43.75rem <= width <= 64rem) and (height < 54rem),
-  (width > 64rem) and (height < 52rem) {
-  .contact form {
-    aspect-ratio: auto;
-    background: var(--cardboard);
-    border-radius: var(--radius-sm);
-    padding: var(--s1) var(--s2);
-  }
-}
-
-@media (width < 43.75rem) and (height < 32rem) {
-  .contact {
-    margin-top: 8svh;
+@media (width > 64rem) and (height < 52rem) {
+  .frame {
+    --landscape-width: clamp(49rem, 146svh, 106vw);
   }
 }

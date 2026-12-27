@@ -25,7 +25,7 @@ export default function S01() {
         <div data-stage="" className={styles.stage}>
           <picture>
             <source
-              media="(max-width: 64rem)"
+              media="(width < 43.75rem), (max-width: 64rem) and (height >= 48rem)"
               width={1122}
               height={1402}
               srcSet={publicPath('/images/almaz-carry.webp')}
@@ -44,7 +44,7 @@ export default function S01() {
           </picture>
           <picture>
             <source
-              media="(max-width: 64rem)"
+              media="(width < 43.75rem), (max-width: 64rem) and (height >= 48rem)"
               width={1122}
               height={1402}
               srcSet={publicPath('/images/almaz-carry-up.webp')}
