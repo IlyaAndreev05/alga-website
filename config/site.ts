@@ -1,15 +1,12 @@
 // Точка входа редактора. Контакты и последовательность разделов главной.
 const city = 'Казань';
 const street = 'Горьковское шоссе, 28';
-const phone = '+7 905 372-54-65';
-const headerPhone = '+7 953 481-62-49';
-const messenger = headerPhone.replace(/\D/g, '');
+const phone = '+7 (905) 372-54-65';
+const messenger = phone.replace(/\D/g, '');
 export const site = {
   brand: 'АЛГА',
   descriptor: 'ФУЛФИЛМЕНТ ЦЕНТР',
   phone,
-  headerPhone,
-  headerPhoneHref: `tel:+${messenger}`,
   telegram: `https://t.me/+${messenger}`,
   whatsapp: `https://wa.me/${messenger}`,
   max: 'https://max.ru/u/f9LHodD0cOJMeLqTUr_4oM9UpJniUXcb_kAKhQqIeV_XJVBISCn9KqKO_sY',

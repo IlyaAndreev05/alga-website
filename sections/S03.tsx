@@ -1,6 +1,7 @@
 import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
 import { LinkButton } from '@/components/ui/Action';
 import { copy, tasks } from '@/config/content/S03';
+import { contactPath } from '@/config/navigation';
 import { ArrowRight, Check } from 'lucide-react';
 import styles from './S03.module.css';
 
@@ -40,7 +41,7 @@ export default function S03() {
           </div>
         </div>
         <div className={styles.cta}>
-          <LinkButton href="/calculator">
+          <LinkButton href={contactPath}>
             {copy.action}
             <ArrowRight size="var(--icon-md)" aria-hidden />
           </LinkButton>

@@ -4,8 +4,7 @@ import { arrival } from '@/config/navigation';
 import styles from './arrival.module.css';
 
 const contacts = [
-  ['Телефон', site.headerPhone, site.headerPhoneHref],
-  ['Второй телефон', site.phone, site.phoneHref],
+  ['Телефон', site.phone, site.phoneHref],
   ['Почта', site.email, `mailto:${site.email}`],
   ['Telegram', 'Написать в Telegram', site.telegram],
   ['WhatsApp', 'Написать в WhatsApp', site.whatsapp],

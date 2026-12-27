@@ -221,8 +221,8 @@ export function Header() {
         </nav>
         <div className={h.tools}>
           {messengerLinks}
-          <a className={h.phone} href={site.headerPhoneHref} onClick={() => setOpen(false)}>
-            <span>{site.headerPhone}</span>
+          <a className={h.phone} href={site.phoneHref} onClick={() => setOpen(false)}>
+            <span>{site.phone}</span>
             <small>{site.hours}</small>
           </a>
           {actions}
@@ -322,6 +322,9 @@ export function Footer() {
               ))}
             </nav>
             <div className={styles.contacts}>
+              <a href={site.maps} target="_blank" rel="noopener noreferrer">
+                Склад: {site.address}
+              </a>
               <a className={styles.phone} href={site.phoneHref}>
                 {site.phone}
               </a>

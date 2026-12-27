@@ -6,7 +6,7 @@ export const copy = {
   team: 'У АЛГА',
   keep: 'Продажи',
   handoff: 'Склад',
-  action: 'Рассчитать стоимость',
+  action: 'Доверить склад АЛГА',
 };
 export const tasks = [
   'Проверка поставки',
