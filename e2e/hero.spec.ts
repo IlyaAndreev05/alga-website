@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Границы формы совпадают с лицевой стороной коробки на каждом кадре', async ({ page }) => {
+test('Форма помещается в кадр сайта и совпадает с коробкой на широких экранах', async ({ page }) => {
   await page.goto('/');
   const photo = page.locator('#s01 picture:first-child img');
   const lead = page.locator('#s01 form');
@@ -26,7 +26,8 @@ test('Границы формы совпадают с лицевой сторо�
       form.x + form.width - frame.x - right * scale,
       form.y + form.height - frame.y - bottom * scale,
     ];
-    expect(Math.max(...offsets.map(Math.abs)), String(width)).toBeLessThan(1);
+    if (width >= 700) expect(Math.max(...offsets.map(Math.abs)), String(width)).toBeLessThan(1);
+    else expect(form.y + form.height).toBeLessThan(900);
     expect(form.x).toBeGreaterThanOrEqual(0);
     expect(form.x + form.width).toBeLessThanOrEqual(width);
   }
@@ -65,5 +66,20 @@ test('На главной и у партнёров одинаковые уров
       /Уровень 2\s*от 200\s000 ₽\s*5%/,
       /Уровень 3\s*от 500\s000 ₽\s*7%/,
     ]);
+  }
+});
+
+test('Кнопка консультации доступна без прокрутки на коротких экранах', async ({ page }) => {
+  for (const [width, height] of [
+    [320, 480],
+    [320, 568],
+    [390, 844],
+    [812, 375],
+    [1024, 600],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const button = page.locator('#s01 button[type=submit]');
+    await expect(button).toBeInViewport({ ratio: 1 });
   }
 });

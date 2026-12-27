@@ -5,7 +5,7 @@ import type { FieldErrors, UseFormRegisterReturn } from 'react-hook-form';
 import { site } from '@/config/site';
 import { publicPath } from '@/lib/paths';
 import { contactType, maskContact, leadsEnabled, type Lead } from '@/lib/forms';
-import { FormErrors, InputField, RequiredMark } from './FormField';
+import { InputField, RequiredMark } from './FormField';
 import { Button } from './ui/Action';
 
 const sources = {
@@ -118,7 +118,6 @@ type FieldsProps = {
   consentClass: string;
   ready?: boolean;
   showStatus?: boolean;
-  showSummary?: boolean;
 };
 
 export function LeadFields({
@@ -129,14 +128,9 @@ export function LeadFields({
   consentClass,
   ready = true,
   showStatus = true,
-  showSummary = true,
 }: FieldsProps) {
   const { prefix, state, cta } = request;
   const consentId = `${prefix}-consent`;
-  const summary: Record<string, string> = {};
-  for (const [name, error] of Object.entries(errors)) {
-    if (typeof error?.message === 'string') summary[name] = error.message;
-  }
   const pending = state === 'pending';
   return (
     <>
@@ -177,7 +171,6 @@ export function LeadFields({
           {errors.consent.message}
         </p>
       )}
-      {showSummary && <FormErrors errors={summary} prefix={prefix} />}
       <Button
         variant="primary"
         type="submit"

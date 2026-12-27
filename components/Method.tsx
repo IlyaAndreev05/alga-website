@@ -1,10 +1,13 @@
-import { tariffs } from '@/config/tariffs';
+'use client';
+import { useTariffSettings } from '@/lib/tariffSettings';
 import { tiers, formatMoney, formatNumber } from '@/lib/calculation';
 import { Container, Heading, Grid, Card } from './ui/Primitives';
 import { LinkButton } from './ui/Action';
 import s from './Rates.module.css';
 
 export function Method() {
+  const tariffs = useTariffSettings();
+  const prices = new Map(tariffs.operations.map((op) => [op.id, op.price]));
   return (
     <Container id="method" className={s.prices}>
       <Heading level={2}>Как рассчитывается стоимость</Heading>
@@ -28,7 +31,7 @@ export function Method() {
                 <tr key={tier.id}>
                   <th scope="row">{tier.name}</th>
                   <td>{formatNumber(tier.max)}</td>
-                  <td>{formatMoney(tier.price)}</td>
+                  <td>{formatMoney(prices.get(tier.id) ?? tier.price)}</td>
                 </tr>
               ))}
             </tbody>

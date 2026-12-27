@@ -16,7 +16,7 @@ export default function LeadForm({ source = 'hero', details = '', intent }: Prop
     register,
     reset,
     handleSubmit,
-    formState: { errors, isReady, isSubmitted },
+    formState: { errors, isReady },
   } = useForm({
     mode: 'onChange',
     resolver: zodResolver(leadSchema),
@@ -39,7 +39,6 @@ export default function LeadForm({ source = 'hero', details = '', intent }: Prop
         <LeadFields
           request={request}
           ready={isReady}
-          showSummary={isSubmitted}
           showStatus={source !== 'hero'}
           contact={register('contact')}
           consent={register('consent')}

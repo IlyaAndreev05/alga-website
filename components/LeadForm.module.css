@@ -18,13 +18,13 @@
 .form > strong {
   font-family: var(--font);
   font-weight: var(--weight-medium);
-  font-size: var(--body);
+  font-size: var(--subtitle);
   line-height: var(--leading-tight);
   text-align: center;
 }
 .consent {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--s1);
   font-size: var(--caption);
   cursor: pointer;

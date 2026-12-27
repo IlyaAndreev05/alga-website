@@ -1,5 +1,5 @@
 export const copy = {
-  title: 'Один остаток для всех площадок',
+  title: 'Заказы и остатки в MPFIT',
   intro: 'Один раз подключаем ваши магазины к',
   product: 'MPFIT',
   description:

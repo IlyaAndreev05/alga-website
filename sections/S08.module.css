@@ -31,13 +31,13 @@
 .links {
   margin-bottom: var(--card-padding);
 }
-.links a a {
+.links a {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: var(--space-xs);
   font-weight: var(--weight-semibold);
 }
-.links a a {
+.links a {
   display: inline-flex;
   align-items: center;
   min-height: 2.5rem;
@@ -113,9 +113,6 @@
 .hint {
   font-size: var(--caption);
   line-height: var(--leading-body);
-}
-.errors {
-  margin-block: var(--s1);
 }
 .hint {
   margin-bottom: 0;
@@ -231,8 +228,8 @@
 .columns {
   display: grid;
   grid-template-columns:
-    minmax(0, 3fr) minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 1.2fr) minmax(0, 0.8fr)
-    minmax(0, 1.3fr) 4.25rem;
+    minmax(0, 3fr) minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 0.85fr)
+    minmax(0, 1.3fr) 5.5rem;
   gap: var(--s2);
   align-items: center;
   font-size: var(--small);
@@ -262,7 +259,7 @@
   color: var(--ink);
   font-weight: var(--weight-regular);
 }
-.columns > :nth-child(n + 3) small {
+.columns > :nth-child(n + 2) small {
   display: none;
 }
 .sheet > .columns {
@@ -295,9 +292,9 @@
   .serviceColumns > :nth-child(7) {
     grid-column: 7;
   }
-  .serviceColumns > :is(:first-child, :nth-child(2)),
-  .serviceColumns > :nth-child(4):has(select),
-  .serviceColumns > :nth-child(2) > .field {
+  .serviceColumns > :is(:first-child, :nth-child(4)),
+  .serviceColumns > :nth-child(2):has(select),
+  .serviceColumns > :nth-child(4) > .field {
     display: grid;
     grid-row: 1 / span 3;
     grid-template-rows: subgrid;
@@ -309,11 +306,12 @@
     align-self: end;
     min-height: var(--field-height);
   }
-  .serviceColumns > :first-child > small {
+  .serviceColumns > :first-child > small,
+  .serviceColumns > :nth-child(2):has(select) > .itemDiscount {
     grid-row: 3;
   }
   .serviceColumns
-    > :is(:nth-child(3), :nth-child(4):not(:has(select)), :nth-child(5), :nth-child(6), :nth-child(7)) {
+    > :is(:nth-child(3), :nth-child(2):not(:has(select)), :nth-child(5), :nth-child(6), :nth-child(7)) {
     grid-row: 2;
   }
 }
@@ -328,10 +326,48 @@
   .columns > :first-child {
     grid-column: 1/-1;
   }
-  .columns > :nth-child(n + 3) small {
+  .columns > :nth-child(n + 2) small {
     display: block;
   }
   .columns > :last-child {
     justify-self: end;
   }
+}
+
+.entry > .receipt {
+  border-radius: max(var(--radius-sm), calc(var(--radius) - var(--card-padding)));
+}
+.picker {
+  position: relative;
+}
+.matches {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: var(--layer-action);
+  max-height: 19rem;
+  overflow: auto;
+  padding: var(--s2);
+  border: var(--field-border-width) solid var(--field-edge);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.matches button {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: var(--s1);
+}
+.matches button:is(:hover, :focus-visible) {
+  background: var(--milk);
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+}
+.itemDiscount {
+  display: block;
+  font-size: var(--caption);
 }

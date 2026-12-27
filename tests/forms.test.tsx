@@ -47,20 +47,17 @@ it('accepts comma decimals, validates dimensions, URLs, batch and consent', () =
   }
 });
 
-it('connects each error to its field and shows a linked summary', async () => {
+it('connects field errors without duplicating them in a form summary', async () => {
   render(<LeadForm />);
   fireEvent.click(screen.getByRole('button'));
-  const summary = await screen.findByRole('alert');
-  const links = within(summary).getAllByRole('link');
-  expect(links).toHaveLength(2);
-  for (const link of links) {
-    const field = document.getElementById(link.getAttribute('href')!.slice(1))!;
-    expect(field.getAttribute('aria-invalid')).toBe('true');
-    expect(document.getElementById(field.getAttribute('aria-describedby')!)?.textContent).toBe(
-      link.textContent,
-    );
+  const field = screen.getByRole('textbox');
+  await waitFor(() => expect(field.getAttribute('aria-invalid')).toBe('true'));
+  for (const control of [field, screen.getByRole('checkbox')]) {
+    expect(control.getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(control.getAttribute('aria-describedby')!)?.textContent).toBeTruthy();
   }
-  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('textbox')));
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(document.activeElement).toBe(field);
 });
 
 it('locks pending requests, preserves data on failure, retries with the same key and clears on success', async () => {

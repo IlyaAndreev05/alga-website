@@ -60,7 +60,7 @@ function Shipment({ path, arrival = false }: { path: string; arrival?: boolean }
     <g opacity="0">
       <animateMotion
         path={path}
-        dur="7s"
+        dur="4.6667s"
         repeatCount="indefinite"
         keyPoints="0;0;1;1"
         keyTimes={arrival ? '0;0.04;0.38;1' : '0;0.49;0.90;1'}
@@ -70,7 +70,7 @@ function Shipment({ path, arrival = false }: { path: string; arrival?: boolean }
         attributeName="opacity"
         values={arrival ? '0;1;1;0;0' : '0;0;1;1;0;0'}
         keyTimes={arrival ? '0;0.04;0.34;0.39;1' : '0;0.46;0.50;0.88;0.94;1'}
-        dur="7s"
+        dur="4.6667s"
         repeatCount="indefinite"
       />
       <g transform="translate(-25 -16)" strokeWidth="3">
@@ -97,7 +97,7 @@ export default function S17Home() {
       setReduced(motion.matches);
       if (!visible || paused || motion.matches || document.hidden) scene.pauseAnimations();
       else scene.unpauseAnimations();
-      if (motion.matches) scene.setCurrentTime(4.9);
+      if (motion.matches) scene.setCurrentTime(4.9 / 1.5);
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

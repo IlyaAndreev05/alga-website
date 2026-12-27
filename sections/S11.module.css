@@ -9,7 +9,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--s2);
-  border-top: var(--stroke-strong) solid var(--line);
+  border-top: var(--field-border-width) solid var(--line);
   padding-top: var(--s3);
 }
 .issues article > svg {

@@ -33,7 +33,7 @@ export default function S16() {
     register,
     reset,
     handleSubmit,
-    formState: { errors, isReady, isSubmitted },
+    formState: { errors, isReady },
   } = useForm({
     mode: 'onChange',
     resolver: zodResolver(packagingSchema),
@@ -109,7 +109,6 @@ export default function S16() {
           <LeadFields
             request={request}
             ready={isReady}
-            showSummary={isSubmitted}
             contact={register('contact')}
             consent={register('consent')}
             errors={errors}

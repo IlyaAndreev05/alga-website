@@ -4,11 +4,11 @@ import { Button } from '@/components/ui/Action';
 import { Heading } from '@/components/ui/Primitives';
 
 import { EstimateActions } from '@/components/EstimateActions';
-import { SelectControl, InputField, FormErrors, RequiredMark } from '@/components/FormField';
+import { SelectControl, InputField, RequiredMark } from '@/components/FormField';
 
 import Link from 'next/link';
 import { useId, useState, useRef } from 'react';
-import { tariffs } from '@/config/tariffs';
+import { useHasTariffDraft, useTariffSettings } from '@/lib/tariffSettings';
 import { calculator as t } from '@/config/calculator';
 import {
   calculate,
@@ -24,6 +24,7 @@ import {
   type WarehouseInput,
 } from '@/lib/calculation';
 import s from './S08.module.css';
+import { matchesService } from '@/lib/serviceSearch';
 import { trackGoal } from '@/lib/metrics';
 
 type FieldProps = {
@@ -86,7 +87,7 @@ function CalculationHeader({
           <Link href={'/calculator/?scheme=' + scheme}>Открыть калькулятор отдельно</Link>
         )}
         {!standalone && !scheme && <Link href="/warehouse-costs/">{t.warehouse.standalone}</Link>}
-        <Link href="/prices/#method">{t.prices}</Link>
+        <Link href="/prices/#rates">Тарифы и услуги</Link>
         {standalone ? (
           <Link href={scheme ? '/warehouse-costs/' : '/calculator/'}>
             {scheme ? t.compare : t.warehouse.back}
@@ -98,10 +99,6 @@ function CalculationHeader({
     </>
   );
 }
-function CalculationErrors({ prefix, errors }: { prefix: string; errors: Record<string, string> }) {
-  return <FormErrors title={t.errors.title} className={s.errors} errors={errors} prefix={prefix} />;
-}
-
 const dimensions = { length: '20', width: '10', height: '5' };
 const examples: Record<string, ServiceRow[]> = {
   'Косметика · FBS': [
@@ -132,18 +129,45 @@ export function Calculator({
   const started = useRef(false),
     received = useRef(false);
   const [rows, setRows] = useState<ServiceRow[]>([blank(initialScheme === 'FBS' ? 'volume' : 'X16')]);
-  const [weekly, setWeekly] = useState('0'),
-    [items, setItems] = useState('');
+  const [weekly, setWeekly] = useState('0');
   const [extra, setExtra] = useState(false);
   const scheme = rows.some((r) => isFbs(r.id)) ? 'FBS' : 'FBO';
-  const input: CalculationInput = { scheme, rows, weekly, items, extra };
-  const result = calculate(input);
+  const input: CalculationInput = { scheme, rows, weekly, items: '', extra };
+  const tariffs = useTariffSettings();
+  const draft = useHasTariffDraft();
+  const result = calculate(input, tariffs);
   const [edited, setEdited] = useState(false);
+  const [search, setSearch] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [confirmedRows, setConfirmedRows] = useState('');
+  const rowSignature = JSON.stringify(rows);
+  const separateGoods = confirmedRows === rowSignature;
+  const matching = services.filter((op) =>
+    matchesService(search, op.name, op.group, op.description, op.id),
+  );
+  const hasOverlap =
+    rows.some((row) => row.id === 'volume') && rows.some((row) => ['X15', 'X16'].includes(row.id));
+  const canQuote = result.valid && (!hasOverlap || separateGoods);
+  function add(id: string) {
+    if (isFbs(id) && rows.some((row) => isFbs(row.id) && row.id !== id)) return;
+    setRows((previous) => {
+      const last =
+        previous.findLast((row) => row.id === id && row.quantity) ??
+        previous.findLast(
+          (row) =>
+            row.quantity &&
+            services.find((op) => op.id === row.id)?.unit === services.find((op) => op.id === id)?.unit,
+        );
+      const replace = previous.length === 1 && previous[0].id === 'X16' && !previous[0].quantity;
+      return [...(replace ? [] : previous), { ...blank(id), quantity: last?.quantity ?? '' }];
+    });
+    setSearch('');
+    setPickerOpen(false);
+  }
   function load(name: string) {
     if (edited && !window.confirm('Заменить текущую смету примером?')) return;
     setRows(examples[name]);
     setWeekly(examples[name].some((r) => r.id === 'volume') ? '2300' : '0');
-    setItems('');
     setExtra(false);
     setEdited(false);
   }
@@ -155,7 +179,8 @@ export function Calculator({
       className={s.section}
       data-calculator=""
       id="s08"
-      onChangeCapture={() => {
+      onChangeCapture={(event) => {
+        if (event.target instanceof HTMLInputElement && event.target.type === 'search') return;
         setEdited(true);
         if (!started.current) {
           started.current = true;
@@ -178,6 +203,7 @@ export function Calculator({
       <div className={s.container}>
         <CalculationHeader prefix={prefix} scheme={scheme} standalone={standalone} />
         <div className={s.entry}>
+          {draft && <p role="status">Расчёт использует локальный черновик тарифов.</p>}
           <div className={s.examples}>
             <strong>Примеры смет</strong>
             {Object.keys(examples).map((name) => (
@@ -185,6 +211,61 @@ export function Calculator({
                 {name}
               </Button>
             ))}
+          </div>
+          <div
+            className={s.picker}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setPickerOpen(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setPickerOpen(false);
+            }}
+          >
+            <InputField
+              label="Добавить услугу"
+              type="search"
+              placeholder="Например, маркировка"
+              value={search}
+              onFocus={() => setPickerOpen(true)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPickerOpen(true);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && matching.length === 1) {
+                  event.preventDefault();
+                  add(matching[0].id);
+                }
+              }}
+            />
+            {pickerOpen && (
+              <div className={s.matches} aria-label="Услуги по категориям">
+                {!matching.length && <p role="status">Услуги не найдены.</p>}
+                {groups.map((group) => {
+                  const options = matching.filter((op) => op.group === group);
+                  return (
+                    options.length > 0 && (
+                      <div key={group}>
+                        <strong>{group}</strong>
+                        {options.map((op) => (
+                          <Button
+                            key={op.id}
+                            variant="plain"
+                            disabled={
+                              isFbs(op.id) && rows.some((row) => isFbs(row.id) && row.id !== op.id)
+                            }
+                            onClick={() => add(op.id)}
+                          >
+                            {op.name}
+                            {op.description ? ' · ' + op.description : ''}
+                          </Button>
+                        ))}
+                      </div>
+                    )
+                  );
+                })}
+              </div>
+            )}
           </div>
           <div className={s.fields}>
             {rows.some((r) => r.id === 'volume') && (
@@ -195,17 +276,6 @@ export function Calculator({
                 value={weekly}
                 onChange={setWeekly}
                 error={result.errors.weekly}
-              />
-            )}
-            {scheme === 'FBO' && (
-              <QuantityInput
-                id={prefix + '-items'}
-                label="Товаров в партии, шт. (для цены за единицу)"
-                required={false}
-                integer
-                value={items}
-                onChange={setItems}
-                error={result.errors.items}
               />
             )}
             {rows.some((r) => adjustable(r.id) || r.id === 'dimensions') && (
@@ -221,15 +291,14 @@ export function Calculator({
             .
           </p>
           <RequiredHint />
-          {edited && <CalculationErrors prefix={prefix} errors={result.errors} />}
           <div className={s.sheet} role="table" aria-label="Услуги">
             <div className={s.columns} role="row">
-              {['Услуга и метод', 'Количество', 'Тариф', 'Коэфф.', 'Скидка', 'Итого'].map((x) => (
+              {['Наименование', 'Параметры', 'Ед. изм.', 'Количество', 'Тариф', 'Сумма'].map((x) => (
                 <span key={x} role="columnheader">
                   {x}
                 </span>
               ))}
-              <span role="columnheader">Удалить</span>
+              <span role="columnheader">Действия</span>
             </div>
             {rows.map((r, i) => {
               const line = result.lines[i];
@@ -284,6 +353,29 @@ export function Calculator({
                       </small>
                     </div>
                     <div role="cell">
+                      <small>Параметры</small>
+                      {adjustable(r.id) || r.id === 'dimensions' ? (
+                        <SelectControl
+                          aria-label={'Габарит ' + (i + 1)}
+                          value={r.size ?? 'Средний'}
+                          onChange={(e) => update(i, { ...r, size: e.target.value })}
+                        >
+                          {tariffs.factors.map((f) => (
+                            <option key={f.name} value={f.name}>
+                              × {formatNumber(f.value)}
+                            </option>
+                          ))}
+                        </SelectControl>
+                      ) : (
+                        <span>—</span>
+                      )}
+                      {line.discount > 0 && <span className={s.itemDiscount}>−{line.discount}%</span>}
+                    </div>
+                    <div role="cell">
+                      <small>Ед. изм.</small>
+                      {line.unit}
+                    </div>
+                    <div role="cell">
                       {field(
                         'quantity',
                         storage
@@ -302,33 +394,20 @@ export function Calculator({
                       <small>Тариф</small>
                       {isFbs(r.id) ? money(line.rate) : formatMoney(line.rate ?? 0)}
                     </div>
-                    <div role="cell">
-                      <small>Коэфф.</small>
-                      {adjustable(r.id) || r.id === 'dimensions' ? (
-                        <SelectControl
-                          aria-label={'Габарит ' + (i + 1)}
-                          value={r.size ?? 'Средний'}
-                          onChange={(e) => update(i, { ...r, size: e.target.value })}
-                        >
-                          {tariffs.factors.map((f) => (
-                            <option key={f.name} value={f.name}>
-                              × {formatNumber(f.value)}
-                            </option>
-                          ))}
-                        </SelectControl>
-                      ) : (
-                        '1'
-                      )}
-                    </div>
-                    <div role="cell">
-                      <small>Скидка</small>
-                      {line.discount}%
-                    </div>
                     <strong role="cell">
-                      <small>Итого</small>
+                      <small>Сумма</small>
                       {money(line.amount)}
                     </strong>
-                    <div role="cell">
+                    <div role="cell" className={s.rowActions}>
+                      <Button
+                        variant="plain"
+                        aria-label={'Дублировать услугу ' + (i + 1)}
+                        onClick={() =>
+                          setRows((prev) => [...prev.slice(0, i + 1), { ...r }, ...prev.slice(i + 1)])
+                        }
+                      >
+                        ＋
+                      </Button>
                       <Button
                         variant="plain"
                         aria-label={'Удалить услугу ' + (i + 1)}
@@ -368,14 +447,6 @@ export function Calculator({
             })}
           </div>
           <div className={s.examples}>
-            <Button
-              onClick={() => {
-                setRows([...rows, blank('X16')]);
-                setEdited(true);
-              }}
-            >
-              + Добавить услугу
-            </Button>
             {scheme === 'FBS' && (
               <Button
                 variant="light"
@@ -409,10 +480,20 @@ export function Calculator({
               только для других товаров.
             </p>
           )}
+          {hasOverlap && (
+            <label className={s.toggle}>
+              <input
+                type="checkbox"
+                checked={separateGoods}
+                onChange={(event) => setConfirmedRows(event.target.checked ? rowSignature : '')}
+              />
+              Приёмка и маркировка отдельными строками относятся к другим товарам
+            </label>
+          )}
           <aside className={s.receipt}>
             <Heading level={standalone ? 2 : 3}>{t.receipt}</Heading>
             <div aria-live="polite">
-              {result.valid ? (
+              {canQuote ? (
                 <>
                   {result.lines.map((l, i) => (
                     <div key={i}>
@@ -458,7 +539,13 @@ export function Calculator({
                 <p>Выберите услуги и заполните обязательные поля.</p>
               )}
             </div>
-            {result.valid && <EstimateActions input={input} result={result} standalone={standalone} />}
+            {hasOverlap && !separateGoods && (
+              <p role="alert" className="form-errors">
+                Приёмка и маркировка уже входят в сборку FBS по объёму. Удалите повторные услуги или
+                подтвердите, что они для других товаров.
+              </p>
+            )}
+            {canQuote && <EstimateActions input={input} result={result} standalone={standalone} />}
           </aside>
         </div>
       </div>
@@ -476,7 +563,10 @@ export function WarehouseCalculator({ standalone = true }: { standalone?: boolea
     fulfillment: '',
     extra: '',
   });
+  const [requested, setRequested] = useState(false);
+  const comparison = useRef<HTMLElement>(null);
   const result = compareCosts(values);
+  const missingFulfillment = requested && !values.fulfillment.trim();
   const w = t.warehouse;
   const field = (key: keyof WarehouseInput) => (
     <QuantityInput
@@ -485,7 +575,11 @@ export function WarehouseCalculator({ standalone = true }: { standalone?: boolea
       label={w.fields[key]}
       required={key === 'fulfillment'}
       value={values[key]}
-      error={result.errors[key]}
+      error={
+        key === 'fulfillment' && missingFulfillment
+          ? 'Укажите стоимость услуг АЛГА.'
+          : result.errors[key]
+      }
       onChange={(value) => setValues((previous) => ({ ...previous, [key]: value }))}
     />
   );
@@ -501,7 +595,6 @@ export function WarehouseCalculator({ standalone = true }: { standalone?: boolea
         <div className={s.grid}>
           <div className={s.entry}>
             <RequiredHint />
-            <CalculationErrors errors={result.errors} prefix={prefix} />
             <fieldset className={s.step}>
               <legend>{w.own}</legend>
               <p className={s.hint}>{w.ownHint}</p>
@@ -521,8 +614,35 @@ export function WarehouseCalculator({ standalone = true }: { standalone?: boolea
                 {field('extra')}
               </div>
             </fieldset>
+            <Button
+              onClick={() => {
+                setRequested(true);
+                if (result.own !== null && result.outsource !== null) comparison.current?.focus();
+                else {
+                  const first =
+                    Object.keys(result.errors)[0] ??
+                    (!values.fulfillment.trim() ? 'fulfillment' : undefined);
+                  if (first) document.getElementById(prefix + '-' + first)?.focus();
+                }
+              }}
+            >
+              Рассчитать
+            </Button>
+            {requested &&
+              result.own === null &&
+              !missingFulfillment &&
+              !Object.keys(result.errors).length && (
+                <p className="form-errors" role="alert">
+                  Для сравнения добавьте хотя бы одну статью расходов своего склада.
+                </p>
+              )}
           </div>
-          <aside className={s.receipt} aria-labelledby={`${prefix}-comparison`}>
+          <aside
+            ref={comparison}
+            tabIndex={-1}
+            className={s.receipt}
+            aria-labelledby={`${prefix}-comparison`}
+          >
             <Heading level={standalone ? 2 : 3} id={`${prefix}-comparison`}>
               {w.result}
             </Heading>

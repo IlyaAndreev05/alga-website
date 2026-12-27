@@ -35,9 +35,8 @@ def calculator(page,base):
     text=Path(ev.value.path()).read_text(encoding='utf-8-sig')
     assert 'FBS' in text and '285000' in ''.join(text.split())
     field('width').fill('');field('height').fill('-1')
-    errors=page.locator('#s08 [role=alert] a')
+    errors=page.locator('#s08 .form-field-error')
     assert errors.count()==2 and not page.locator('[data-goal=estimate_download]').count()
-    errors.first.click();assert field('width').evaluate('e=>e===document.activeElement')
     field('width').fill('10');assert errors.count()==1
     field('height').fill('501');assert errors.count()==0
     assert 'По запросу' in page.locator('#s08 aside').inner_text()

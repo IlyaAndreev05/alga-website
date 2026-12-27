@@ -422,22 +422,12 @@ input[type='checkbox'] {
   color: var(--success);
   font-weight: var(--weight-semibold);
 }
-.form-errors {
+.form-errors,
+.form-status[data-state='error'] {
   background: var(--paper);
   padding: var(--space-sm);
-  border: var(--stroke) solid currentColor;
+  border: var(--field-border-width) solid currentColor;
   border-radius: var(--radius-sm);
-}
-.form-errors ul {
-  margin: var(--s1) 0 0;
-  padding-inline-start: var(--s3);
-}
-.form-errors a {
-  text-decoration: underline;
-  text-underline-offset: var(--space-xs);
-}
-.form-errors li + li {
-  margin-top: var(--s1);
 }
 
 .form-status a {

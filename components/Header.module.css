@@ -38,10 +38,15 @@
   z-index: var(--layer-below);
   inset: 0 calc(-1 * var(--overhang));
   border-radius: var(--radius-pill);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ink) 15%, transparent),
+    transparent 25%
+  );
 }
 .mast::before,
 .mast nav.open {
-  background: var(--glass-surface);
+  background-color: var(--glass-surface);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   box-shadow: var(--shadow);

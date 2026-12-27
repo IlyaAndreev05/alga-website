@@ -183,3 +183,17 @@ test('Поля строки услуг имеют общий нижний кра
     expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(1);
   }
 });
+
+test('Поиск услуг прощает опечатку и позволяет собрать смету', async ({ page }) => {
+  await page.goto('/prices/');
+  await page.getByRole('searchbox', { name: 'Поиск услуг' }).fill('маркировкка');
+  await expect(page.getByRole('link', { name: 'Маркировка товара', exact: false })).toBeVisible();
+  await page.goto('/calculator/');
+  const search = page.getByRole('searchbox', { name: 'Добавить услугу' });
+  await search.fill('маркировкка');
+  await page.getByRole('button', { name: /Маркировка товара/ }).click();
+  await page.locator('#s08 input[id$="-quantity"]').fill('12');
+  await page.getByRole('button', { name: 'Дублировать услугу 1' }).click();
+  await expect(page.locator('#s08 input[id$="-quantity"]').nth(1)).toHaveValue('12');
+  await expect(page.locator('#s08 aside')).toContainText(/96\s?₽/);
+});
