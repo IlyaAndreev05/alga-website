@@ -9,7 +9,6 @@ import {
   Calculator,
   Menu,
   MessageCircle,
-  Send,
   UserRound,
   X,
 } from 'lucide-react';
@@ -52,8 +51,21 @@ function Logo() {
 }
 
 const messengers = [
-  { label: 'Telegram', href: site.telegram, Icon: Send },
-  { label: 'WhatsApp', href: site.whatsapp, Icon: MessageCircle },
+  {
+    label: 'Telegram',
+    href: site.telegram,
+    path: 'M21.8 3.1 18.6 20c-.2 1.2-1 1.4-2 .8l-5.1-3.9-2.6 2.5c-.3.3-.5.5-1 .5l.4-5.2 9.5-8.6c.4-.4-.1-.6-.6-.3L5.5 13.2.7 11.7c-1-.3-1-1 .2-1.5L20.2 2c1-.4 1.8.1 1.6 1.1Z',
+  },
+  {
+    label: 'WhatsApp',
+    href: site.whatsapp,
+    path: 'M12 1a11 11 0 0 0-9.6 16.4L1 23l5.7-1.5A11 11 0 1 0 12 1Zm0 2a9 9 0 1 1-4.9 16.6l-3.3.9.9-3.3A9 9 0 0 1 12 3ZM8 6.8c-.6 0-1.7 1.2-1.7 2.7 0 2.6 4.1 7.6 8.3 8 1.6.1 3.2-1 3.2-2.7 0-.4-2.8-1.8-3.1-1.7-.4.1-1.1 1.5-1.5 1.5-.8-.1-3.6-2.3-3.7-3.2 0-.3 1.1-1.2 1-1.7l-1.1-2.6c-.2-.4-.8-.3-1.4-.3Z',
+  },
+  {
+    label: 'MAX',
+    href: site.max,
+    path: 'M12 1a11 11 0 1 1-5.3 20.6C4.5 23 1.5 23.2 1.5 21c0-1.6.6-3.6.1-5.5A11 11 0 0 1 12 1Zm0 5a6 6 0 0 0-6 6c0 2 .7 3.9 1.8 5.5l.8-1a6 6 0 1 0 3.4-10.5Z',
+  },
 ] as const;
 
 export function Header() {
@@ -66,7 +78,7 @@ export function Header() {
     const header = shell.current;
     if (!header) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const desktop = window.matchMedia('(width > 62.5rem)');
+    const desktop = window.matchMedia('(min-width: 52rem)');
     const position = () =>
       Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
     let height = header.offsetHeight;
@@ -140,7 +152,7 @@ export function Header() {
 
   const messengerLinks = (
     <div className={h.messengers}>
-      {messengers.map(({ label, href, Icon }) => (
+      {messengers.map(({ label, href, path }) => (
         <LinkButton
           key={label}
           variant="plain"
@@ -151,7 +163,9 @@ export function Header() {
           title={label}
           onClick={() => setOpen(false)}
         >
-          <Icon size="var(--icon-md)" aria-hidden />
+          <svg width="var(--icon-md)" height="var(--icon-md)" viewBox="0 0 24 24" aria-hidden>
+            <path d={path} fill="currentColor" fillRule="evenodd" stroke="none" />
+          </svg>
           <span>{label}</span>
         </LinkButton>
       ))}
@@ -319,7 +333,6 @@ export function Footer() {
                   {label}
                 </a>
               ))}
-              <p>{site.maxContact}</p>
               <a href={site.avito} target="_blank" rel="noopener noreferrer">
                 Авито
               </a>

@@ -1,0 +1,167 @@
+.parcel {
+  display: none;
+}
+.track[data-scroll] {
+  height: 190svh;
+}
+.track[data-scroll] .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: 100%;
+  place-items: center;
+  overflow: clip;
+  padding-top: var(--nav-height);
+  isolation: isolate;
+}
+.track[data-scroll] .parcel {
+  display: block;
+  position: absolute;
+  width: min(45vw, 48svh, 29rem);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  transform: translateY(var(--drop)) scale(var(--approach));
+  opacity: var(--parcel-alpha);
+  pointer-events: none;
+}
+.parcel::before {
+  content: '';
+  position: absolute;
+  inset: 78% -24% -44%;
+  background: radial-gradient(ellipse, var(--scrim), transparent 68%);
+  transform: rotate(-7deg);
+  opacity: 0.6;
+}
+.box {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: perspective(350cqw) rotateX(var(--pitch)) rotateZ(var(--yaw));
+}
+.box > div {
+  position: absolute;
+  box-shadow: inset 0 0 0 0.45cqw var(--art-rim);
+}
+.face {
+  inset: 100% 0 auto;
+  height: 56%;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background: linear-gradient(130deg, var(--art-front-light), var(--art-front-dark));
+  color: var(--art-stamp);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 6%;
+  font-size: 11cqw;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.face::before {
+  content: '';
+  position: absolute;
+  inset: 0 43% 60%;
+  background: var(--art-tape);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 87%, 0 100%);
+}
+.side {
+  inset: 0 100% 0 auto;
+  width: 56%;
+  transform-origin: right;
+  transform: rotateY(-90deg);
+  background: linear-gradient(to left, var(--art-side-light), var(--art-side-dark));
+}
+.well {
+  inset: 0;
+  background: radial-gradient(ellipse at 56% 65%, var(--night), var(--art-inside) 55%, var(--art-kraft));
+}
+.left,
+.right,
+.back,
+.front {
+  background: linear-gradient(125deg, var(--art-cap-light), var(--art-cap-dark));
+}
+.left,
+.right {
+  inset-block: 0;
+  width: 49.9%;
+  background: linear-gradient(45deg, var(--art-kraft), var(--art-lid));
+}
+.left {
+  left: 0;
+  transform-origin: left;
+  transform: translateZ(0.2cqw) rotateY(var(--left));
+}
+.right {
+  right: 0;
+  transform-origin: right;
+  transform: translateZ(0.2cqw) rotateY(var(--right));
+}
+.back,
+.front {
+  inset-inline: 0;
+  height: 49.8%;
+}
+.back {
+  top: 0;
+  transform-origin: top;
+  transform: translateZ(0.55cqw) rotateX(var(--back));
+}
+.front {
+  bottom: 0;
+  transform-origin: bottom;
+  transform: translateZ(0.55cqw) rotateX(var(--front));
+}
+.back::after {
+  content: '';
+  position: absolute;
+  inset: 17% 9% 15% auto;
+  width: 27%;
+  border: 2cqw solid var(--paper);
+  background: repeating-linear-gradient(
+    to right,
+    var(--ink) 0 0.5cqw,
+    var(--paper) 0.5cqw 1cqw,
+    var(--ink) 1cqw 2cqw,
+    var(--paper) 2cqw 3cqw
+  );
+  box-shadow:
+    inset 0 18cqw var(--paper),
+    inset 0 19cqw var(--ink),
+    inset 0 21cqw var(--paper);
+  transform: rotate(4deg);
+}
+.ticket {
+  width: 100%;
+  filter: drop-shadow(var(--shadow));
+}
+.track[data-scroll] .ticket:not(:has(:focus-visible)) {
+  transform: translateY(var(--lift)) perspective(80rem) rotateZ(var(--turn)) rotateX(var(--tilt))
+    scale(var(--zoom));
+  opacity: var(--ticket-alpha);
+  clip-path: inset(-30% -30% calc(var(--reveal) * 1.4 - 26%));
+}
+.track[data-scroll]:not([data-ready]) .ticket:not(:has(:focus-visible)) {
+  pointer-events: none;
+}
+.track:has(:focus-visible) .parcel {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .track[data-scroll],
+  .track[data-scroll] .stage {
+    height: auto;
+    position: static;
+    padding: 0;
+    overflow: visible;
+  }
+  .track[data-scroll] .parcel {
+    display: none;
+  }
+  .track[data-scroll] .ticket:not(:has(:focus-visible)) {
+    transform: none;
+    opacity: 1;
+    clip-path: none;
+  }
+}

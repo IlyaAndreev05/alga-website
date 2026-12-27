@@ -25,7 +25,7 @@ const graph = {
       url: absolute('/'),
       image: absolute('/images/warehouse.webp'),
       hasMap: site.maps,
-      sameAs: [site.twoGis, site.avito],
+      sameAs: [site.twoGis, site.avito, site.max],
       address: {
         '@type': 'PostalAddress',
         postalCode: site.postalCode,

@@ -214,7 +214,7 @@ export function LeadStatus({ state, draft }: { state: State; draft?: string }) {
             ? 'Для связи с командой используйте телефон или почту.'
             : 'Не удалось отправить заявку. Попробуйте ещё раз.'}{' '}
           Позвоните <a href={site.phoneHref}>{site.phone}</a> или напишите{' '}
-          <a href={`mailto:${site.email}`}>{site.email}</a>.
+          <a href={`mailto:${site.email}`}>{site.email}</a> или в <a href={site.max}>MAX</a>.
         </>
       )}
     </p>

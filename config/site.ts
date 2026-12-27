@@ -12,7 +12,7 @@ export const site = {
   headerPhoneHref: `tel:+${messenger}`,
   telegram: `https://t.me/+${messenger}`,
   whatsapp: `https://wa.me/${messenger}`,
-  maxContact: `MAX · ${headerPhone}`,
+  max: 'https://max.ru/u/f9LHodD0cOJMeLqTUr_4oM9UpJniUXcb_kAKhQqIeV_XJVBISCn9KqKO_sY',
   manager: 'Айсылу',
   postalCode: '420004',
   schedule: 'без выходных',

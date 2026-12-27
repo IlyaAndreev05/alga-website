@@ -11,6 +11,7 @@ export function MapLinks() {
         [site.maps, arrival.yandex],
         [site.twoGis, arrival.twoGis],
         [site.avito, 'Авито'],
+        [site.max, 'MAX'],
       ].map(([url, label]) => (
         <LinkButton key={url} variant="light" href={url} rel="noreferrer">
           {label} <ArrowUpRight aria-hidden size="var(--icon-sm)" />

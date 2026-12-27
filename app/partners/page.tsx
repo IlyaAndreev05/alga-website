@@ -23,7 +23,8 @@ export default function PartnersPage() {
             </p>
             <p>
               Обсудить сотрудничество: <a href={site.phoneHref}>{site.phone}</a>,{' '}
-              <a href={`mailto:${site.email}`}>{site.email}</a>. На связи {site.hours} по Москве.
+              <a href={`mailto:${site.email}`}>{site.email}</a> или <a href={site.max}>MAX</a>. На связи{' '}
+              {site.hours} по Москве.
             </p>
           </Stack>
           <Card>

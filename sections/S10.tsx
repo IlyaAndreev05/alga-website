@@ -111,6 +111,7 @@ export default function S10() {
               <Phone size="var(--icon-sm)" aria-hidden />
               {copy.manager}
             </a>
+            <a href={site.max}>MAX</a>
           </div>
           <div className={styles.content}>
             <div className={styles.caption} aria-live="polite" aria-atomic="true" id="s10-detail">

@@ -146,7 +146,15 @@
     --bar-height: 3.75rem;
     gap: var(--space-xs);
   }
-  .tools :global(.btn) span,
+  .tools :global(.btn) span {
+    display: none;
+  }
+  .mast .tools :global(.btn) {
+    width: var(--target);
+    padding: 0;
+  }
+}
+@media (width < 52rem) {
   .mast nav {
     display: none;
   }
@@ -166,10 +174,6 @@
     max-height: calc(100dvh - var(--nav-height) - var(--s2));
     overflow-y: auto;
     border-radius: var(--radius);
-  }
-  .mast .tools :global(.btn) {
-    width: var(--target);
-    padding: 0;
   }
 }
 @media (width < 40rem) {

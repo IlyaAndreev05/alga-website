@@ -22,10 +22,7 @@
   margin-top: var(--s4);
 }
 .sheet {
-  background: var(--milk);
-  padding: var(--card-padding);
   gap: var(--s3);
-  border-radius: var(--radius);
   display: grid;
   min-width: 0;
 }
