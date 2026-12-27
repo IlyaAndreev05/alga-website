@@ -21,8 +21,15 @@
   --box-y: 574;
   --box-width: 608;
   --box-depth: 390;
-  --warehouse-fade-start: 19%;
-  --warehouse-fade-end: 92%;
+  --scene-width: min(max(42rem, 148svh), 96vw, 104rem);
+  --scene-end: max(0rem, calc((100% - 90rem) / 2));
+  --intro-start: calc((100% - var(--container)) / 2);
+  --copy-scrim: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ink) 88%, transparent),
+    color-mix(in srgb, var(--ink) 62%, transparent) 34%,
+    transparent 70%
+  );
 
   display: grid;
   grid-template-areas: 'intro';
@@ -34,13 +41,22 @@
 .intro:global(.wrap) {
   grid-area: intro;
   z-index: var(--layer-action);
-  align-self: center;
-  width: min(37%, 34rem);
-  margin-inline: calc((100% - var(--container)) / 2) 0;
+  align-self: start;
+  container-type: inline-size;
+  margin-block-start: clamp(var(--s4), 10svh, 9.5rem);
+  /* The left edge of the wide portrait's head is 735 units into its 1536-unit source. */
+  width: min(
+    46%,
+    44rem,
+    calc(
+      100% - var(--scene-end) - var(--scene-width) * (1 - 735 / 1536) - var(--intro-start) - var(--s1)
+    )
+  );
+  margin-inline: var(--intro-start) 0;
   text-shadow: var(--hero-shadow);
 }
 .intro h1 {
-  font: var(--weight-bold) clamp(1.7rem, 3.4vw, 3.5rem) / 0.96 var(--font-poster);
+  font: var(--weight-bold) min(clamp(2.2rem, 4.85vw, 5.25rem), 10.7cqi) / 0.96 var(--font-poster);
   letter-spacing: var(--tracking-title);
   text-transform: uppercase;
 }
@@ -52,6 +68,8 @@
   color: var(--hero-caption);
   line-height: var(--leading-tight);
   margin-block: var(--s3) 0;
+  max-inline-size: 94%;
+  text-wrap: balance;
 }
 
 .stage {
@@ -60,7 +78,6 @@
   container-type: size;
 }
 .canvas {
-  --scene-width: min(max(42rem, 148svh), 102vw, 104rem);
   --unit: calc(var(--scene-width) / var(--source-width));
   --photo-height: calc(var(--unit) * var(--source-height));
   --box-height: calc(var(--unit) * var(--box-depth));
@@ -83,10 +100,12 @@
     )
   );
   --torso-size: calc(var(--box-top) - var(--face-size));
+  --counter-top: calc(var(--box-top) + var(--unit) * (912 - var(--box-y)));
+  --counter-depth: calc(var(--box-top) + var(--box-height) + var(--tail-height) - var(--counter-top));
   position: absolute;
   inline-size: var(--scene-width);
   block-size: calc(var(--box-top) + var(--box-height) + var(--tail-height));
-  inset-inline-end: max(0rem, calc((100% - 90rem) / 2));
+  inset-inline-end: var(--scene-end);
   inset-block-end: 0;
 }
 
@@ -102,29 +121,42 @@
   background: var(--cardboard);
 }
 
-.photoLayers,
+/* Align the counter with Almaz's hand in the wide photograph. */
+.canvas::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset-inline-end: min(0rem, calc((90rem - 100cqw) / 2));
+  inline-size: 100vw;
+  inset-block-start: var(--counter-top);
+  block-size: var(--counter-depth);
+  /* Sample only the last 60 source pixels so the counter contains no carton edge. */
+  background: var(--landscape) center bottom / max(100%, var(--counter-depth) * 26) auto no-repeat;
+}
+
+.person,
 .slice,
 .photo {
   position: absolute;
   inset-inline: 0;
   pointer-events: none;
 }
-.photoLayers {
+.person {
   inset-block: 0;
+  z-index: var(--layer-content);
 }
 .warehouse {
-  mask-image:
-    linear-gradient(to bottom, transparent, var(--ink) min(var(--s6), 16%)),
-    linear-gradient(
-      to right,
-      transparent,
-      var(--ink) var(--warehouse-fade-start),
-      var(--ink) var(--warehouse-fade-end),
-      transparent
-    );
-  mask-composite: intersect;
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 0;
+  block-size: var(--frame-height);
+  background: var(--warehouse) right 30% / cover no-repeat;
+  filter: brightness(0.45);
 }
 .lighting {
+  --warehouse-height: max(var(--frame-height), 100cqw * 2 / 3);
+  --lamp-x: calc(100% - var(--warehouse-height) * 0.135);
+  --lamp-y: calc(var(--frame-height) * 0.3 - var(--warehouse-height) * 0.075);
   position: absolute;
   pointer-events: none;
   z-index: var(--layer-art);
@@ -132,11 +164,30 @@
   block-size: var(--frame-height);
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--paper) 9%, transparent), transparent 32%),
-    linear-gradient(225deg, color-mix(in srgb, var(--art-gold) 13%, transparent), transparent 36%),
-    linear-gradient(to bottom, color-mix(in srgb, var(--art-lamp-sky) 10%, transparent), transparent 17%);
+    radial-gradient(
+      ellipse at 92% 18%,
+      color-mix(in srgb, var(--art-gold) 15%, transparent),
+      transparent 38%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--art-lamp-sky) 10%, transparent),
+      transparent 17%
+    ),
+    var(--copy-scrim);
 }
-.person {
-  z-index: var(--layer-content);
+.lighting::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--warehouse) right 30% / cover no-repeat;
+  opacity: 0.78;
+  mask-image: radial-gradient(
+    ellipse calc(var(--warehouse-height) * 0.085) calc(var(--warehouse-height) * 0.057) at var(--lamp-x)
+      var(--lamp-y),
+    var(--ink) 18%,
+    transparent
+  );
 }
 .slice {
   overflow: clip;
@@ -279,8 +330,12 @@
   (width <= 32rem) {
   .frame {
     --frame-height: max(100svh, 28rem);
-    --warehouse-fade-start: 12%;
-    --warehouse-fade-end: 90%;
+    --copy-scrim: linear-gradient(
+      to bottom,
+      var(--night),
+      color-mix(in srgb, var(--night) 78%, transparent) 27%,
+      transparent 68%
+    );
 
     grid-template:
       'intro' auto
@@ -289,10 +344,11 @@
   .intro:global(.wrap) {
     width: var(--container);
     margin-inline: auto;
+    margin-block-start: 0;
     padding-block: var(--s1) var(--space-xs);
   }
   .intro h1 {
-    font-size: clamp(1.5rem, 4.5vw, var(--hero-title));
+    font-size: clamp(1.75rem, 6.4vw, 3.5rem);
     max-inline-size: 31rem;
     text-wrap: balance;
   }
@@ -311,6 +367,9 @@
     inset-inline-end: auto;
     inset-inline-start: calc(50% - var(--unit) * 557);
   }
+  .canvas::after {
+    display: none;
+  }
 }
 @media (width < 47.5rem) and (height < 38rem) {
   .intro h1 {
@@ -318,9 +377,21 @@
     max-inline-size: 100%;
   }
 }
+@media (width > 53rem) and (height < 44rem) {
+  .intro:global(.wrap) {
+    margin-block-start: clamp(var(--s2), 8svh, var(--s6));
+  }
+  .intro h1 {
+    font-size: min(clamp(1.65rem, 4.25vw, 4.5rem), 10.7cqi);
+  }
+}
 @media (orientation: landscape) and (height < 32rem) {
-  .canvas {
+  .frame {
     --scene-width: min(max(34rem, 144svh), 102vw);
+  }
+  .intro:global(.wrap) {
+    align-self: center;
+    margin-block-start: 0;
   }
   .intro h1 {
     font-size: clamp(1.3rem, 3vw, 1.9rem);
@@ -336,6 +407,12 @@
   .canvas {
     --scene-width: clamp(33rem, 116svh, 39rem);
     inset-inline-start: clamp(calc(100% - var(--unit) * 1485), calc(50% - var(--unit) * 1080), 0rem);
+  }
+  .canvas::after {
+    display: block;
+    inset-inline-end: auto;
+    inset-inline-start: calc(-1 * var(--unit) * 250);
+    inline-size: 160vw;
   }
 }
 

@@ -65,7 +65,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Hero: Story = {
-  parameters: { layout: 'fullscreen' },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story: 'Проверьте фон до краёв окна, заголовок и форму на коробке при разных размерах окна.',
+      },
+    },
+  },
   render: () => <S01 />,
 };
 export const Invalid: Story = { args: { invalid: true } };

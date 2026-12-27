@@ -9,7 +9,9 @@ const imagePath = (name: string) => publicPath(`/images/${name}`);
 const image = (name: string) => `url("${imagePath(name)}")`;
 const portraitMedia =
   '(((32rem < width < 47.5rem) and (orientation: portrait)) or ((47.5rem <= width <= 53rem) and (height >= 48rem)) or ((22rem < width <= 32rem) and (height > 34rem)) or ((width <= 22rem) and (height > 38rem)))';
+const warehouse = 'hero-warehouse.webp';
 const photos = {
+  '--warehouse': image(warehouse),
   '--landscape': image('almaz.webp'),
   '--landscape-mask': image('almaz-mask.svg'),
   '--landscape-approved': image('almaz-up.webp'),
@@ -20,14 +22,13 @@ const photos = {
   '--portrait-approved-mask': image('almaz-carry-up-mask.svg'),
 } as React.CSSProperties;
 
-function PhotoLayers({ foreground }: { foreground?: boolean }) {
+function Portrait() {
   return (
     <div
-      className={`${styles.photoLayers} ${foreground ? styles.person : styles.warehouse}`}
-      data-photo-layer={foreground ? 'person' : 'warehouse'}
-      aria-hidden={foreground ? undefined : true}
-      role={foreground ? 'img' : undefined}
-      aria-label={foreground ? 'Алмаз с коробкой на складе АЛГА' : undefined}
+      className={styles.person}
+      data-photo-layer="person"
+      role="img"
+      aria-label="Алмаз с коробкой на складе АЛГА"
     >
       {(['face', 'torso', 'box'] as const).map((part) => (
         <div className={`${styles.slice} ${styles[part]}`} data-photo-part={part} key={part}>
@@ -42,6 +43,7 @@ function PhotoLayers({ foreground }: { foreground?: boolean }) {
 export default function S01() {
   return (
     <>
+      <link rel="preload" as="image" href={imagePath(warehouse)} />
       <link rel="preload" as="image" href={imagePath('almaz.webp')} media={`not ${portraitMedia}`} />
       <link rel="preload" as="image" href={imagePath('almaz-carry.webp')} media={portraitMedia} />
       <Section id="s01" className={styles.hero}>
@@ -55,9 +57,9 @@ export default function S01() {
             <p className={styles.offerCaption}>{site.offerCaption}</p>
           </Container>
           <div data-stage="" className={styles.stage}>
+            <div className={styles.warehouse} data-photo-layer="warehouse" aria-hidden="true" />
             <div className={styles.canvas}>
-              <PhotoLayers />
-              <PhotoLayers foreground />
+              <Portrait />
               <div id="hero-contact" tabIndex={-1} className={styles.contact}>
                 <LeadForm source="hero" />
               </div>

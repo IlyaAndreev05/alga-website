@@ -69,6 +69,7 @@ for (const width of [375, 1440])
     await expect(page.locator('#hero-contact button[type=submit]')).toBeEnabled({ timeout: 30000 });
     await expect(page).toHaveScreenshot('hero-' + width + '.png', {
       animations: 'disabled',
+      timeout: 20000,
       maxDiffPixelRatio: 0.002,
     });
   });
@@ -82,6 +83,17 @@ test('Шапка остаётся на месте до конца первого
   await expect(header).toBeInViewport({ ratio: 0.99 });
   await page.evaluate(() => window.scrollTo({ top: window.innerHeight + 400, behavior: 'instant' }));
   await expect(header).not.toBeInViewport();
+});
+test('Логотип светлеет при наведении без сдвига', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const logo = page.locator('header [data-home-link] svg');
+  const before = await logo.boundingBox();
+  const color = await logo.evaluate((element) => getComputedStyle(element).color);
+  await logo.hover();
+  await expect(logo).not.toHaveCSS('color', color);
+  await expect(logo).toHaveCSS('filter', 'none');
+  expect(await logo.boundingBox()).toEqual(before);
 });
 test('Обсуждение сметы на главной', async ({ page }) => {
   await page.goto('/');

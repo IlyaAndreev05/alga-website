@@ -60,16 +60,20 @@ test('На первом экране одна кнопка консультац�
     [390, 844],
     [512, 650],
     [568, 320],
+    [600, 820],
     [667, 375],
     [640, 720],
     [699, 768],
     [700, 768],
     [768, 900],
     [812, 375],
+    [960, 865],
     [970, 938],
+    [982, 720],
     [1024, 600],
     [1024, 900],
     [1025, 900],
+    [1150, 850],
     [1280, 720],
     [1366, 768],
     [1440, 768],
@@ -78,7 +82,7 @@ test('На первом экране одна кнопка консультац�
   ]) {
     await test.step(width + '×' + height, async () => {
       await page.setViewportSize({ width, height });
-      const { scroll, contentWidth, layers, gradient, source, frame, r, top, header } =
+      const { scroll, contentWidth, layers, gradient, backdrop, source, frame, r, top, header } =
         await hero.evaluate(async (section) => {
           await document.fonts.ready;
           await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -86,16 +90,23 @@ test('На первом экране одна кнопка консультац�
           const box = person.querySelector('[data-photo-part=box] > :first-child')!;
           const face = person.querySelector('[data-photo-part=face] > :first-child')!;
           const light = section.querySelector('[data-lighting]')!;
+          const warehouse = section.querySelector('[data-photo-layer=warehouse]')!;
+          const photo = getComputedStyle(warehouse);
           const level = (el: Element) => parseInt(getComputedStyle(el).zIndex) || 0;
           return {
             scroll: window.scrollY,
             contentWidth: document.documentElement.scrollWidth,
             layers: {
-              warehouse: level(section.querySelector('[data-photo-layer=warehouse]')!),
+              warehouse: level(warehouse),
               light: level(light),
               person: level(person),
             },
             gradient: getComputedStyle(light).backgroundImage,
+            backdrop: {
+              image: photo.backgroundImage,
+              size: photo.backgroundSize,
+              bounds: warehouse.getBoundingClientRect().toJSON(),
+            },
             source: getComputedStyle(box).backgroundImage,
             frame: box.getBoundingClientRect().toJSON(),
             top: face.getBoundingClientRect().toJSON(),
@@ -111,6 +122,12 @@ test('На первом экране одна кнопка консультац�
         ),
       );
       expect(gradient).toContain('linear-gradient');
+      expect(backdrop.image).toContain('/images/hero-warehouse.webp');
+      expect(backdrop.size).toBe('cover');
+      expect(backdrop.bounds.left).toBe(0);
+      expect(backdrop.bounds.top).toBeCloseTo(0, 0);
+      expect(backdrop.bounds.width).toBe(width);
+      expect(backdrop.bounds.height).toBeGreaterThanOrEqual(height);
       expect(layers.warehouse).toBeLessThan(layers.light);
       expect(layers.light).toBeLessThan(layers.person);
 
