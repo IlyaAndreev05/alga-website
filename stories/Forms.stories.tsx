@@ -5,15 +5,15 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { LeadFields } from '@/components/LeadFields';
 import { leadSchema } from '@/lib/forms';
 import styles from '@/components/LeadForm.module.css';
+import S01 from '@/sections/S01';
 import PackagingForm from '@/sections/S16';
 
 type PreviewProps = {
   state: ComponentProps<typeof LeadFields>['request']['state'];
   invalid?: boolean;
-  hero?: boolean;
 };
 
-function FormExample({ state, invalid, hero }: PreviewProps) {
+function FormExample({ state, invalid }: PreviewProps) {
   const prefix = useId();
   const {
     register,
@@ -24,11 +24,7 @@ function FormExample({ state, invalid, hero }: PreviewProps) {
     defaultValues: { contact: '', consent: false },
   });
   return (
-    <form
-      className={`${styles.form} ${hero ? styles.hero : ''}`}
-      noValidate
-      onSubmit={handleSubmit(() => undefined)}
-    >
+    <form className={styles.form} noValidate onSubmit={handleSubmit(() => undefined)}>
       <LeadFields
         request={{ state, prefix, cta: 'Получить консультацию' }}
         consentClass={styles.consent}
@@ -59,16 +55,19 @@ const meta = {
     docs: {
       description: {
         component:
-          'Телефон и email вводятся в одно поле. Маска применяется при потере фокуса. Отправьте пустую форму для проверки перехода из списка ошибок к полям. Демо консультации не отправляет данные.',
+          'Телефон и email вводятся в одно поле. Маска применяется при потере фокуса. Отправьте пустую форму, чтобы проверить сообщения об ошибках.',
       },
     },
   },
-  args: { state: 'idle', invalid: false, hero: false },
+  args: { state: 'idle', invalid: false },
 } satisfies Meta<typeof FormExample>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
-export const Hero: Story = { args: { hero: true } };
+export const Hero: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => <S01 />,
+};
 export const Invalid: Story = { args: { invalid: true } };
 export const Pending: Story = { args: { state: 'pending' } };
 export const Success: Story = { args: { state: 'success' } };

@@ -6,33 +6,41 @@
   color: var(--paper);
 }
 
-/* Both cells contribute height. Validation messages may extend below the photograph. */
 .frame {
+  --frame-height: max(100svh, 20rem);
+  --photo: var(--landscape);
+  --mask: var(--landscape-mask);
+  --photo-approved: var(--landscape-approved);
+  --mask-approved: var(--landscape-approved-mask);
+  --source-width: 1536;
+  --source-height: 1024;
+  --photo-start: 0;
+  --head-end: 320;
+  --torso-share: 0.3;
+  --box-x: 857;
+  --box-y: 574;
+  --box-width: 608;
+  --box-depth: 390;
+  --warehouse-fade-start: 19%;
+  --warehouse-fade-end: 92%;
+
   display: grid;
+  grid-template-areas: 'intro';
   grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  /* Keep both poses at the same scale and position. */
-  --landscape-width: clamp(68.75rem, 150svh, 106vw);
-  --box-bottom: calc(var(--landscape-width) * 964 / 1536);
-  --photo-inset: max(0rem, calc((100% - max(90rem, var(--landscape-width))) / 2));
-  --content-inset: calc((100% - var(--container)) / 2);
+  block-size: var(--frame-height);
+  padding-block-start: var(--nav-height);
 }
-.frame > * {
-  grid-area: 1/1;
-}
+
 .intro:global(.wrap) {
-  z-index: var(--layer-content);
-  width: min(
-    42%,
-    38.75rem,
-    calc(100% - var(--photo-inset) - var(--content-inset) - var(--landscape-width) * 0.54)
-  );
-  margin-inline: var(--content-inset) 0;
-  padding-top: var(--nav-height);
+  grid-area: intro;
+  z-index: var(--layer-action);
+  align-self: center;
+  width: min(37%, 34rem);
+  margin-inline: calc((100% - var(--container)) / 2) 0;
   text-shadow: var(--hero-shadow);
 }
 .intro h1 {
-  font: var(--weight-bold) var(--hero-title) / 0.96 var(--font-poster);
+  font: var(--weight-bold) clamp(1.7rem, 3.4vw, 3.5rem) / 0.96 var(--font-poster);
   letter-spacing: var(--tracking-title);
   text-transform: uppercase;
 }
@@ -43,61 +51,160 @@
   font-weight: var(--weight-regular);
   color: var(--hero-caption);
   line-height: var(--leading-tight);
-  text-wrap: balance;
-  margin-block: var(--s3) var(--s2);
+  margin-block: var(--s3) 0;
 }
+
 .stage {
+  grid-area: intro;
   position: relative;
-  align-self: start;
-  justify-self: end;
-  width: var(--landscape-width);
-  min-height: calc(var(--landscape-width) * 1024 / 1536);
-  margin-inline-end: var(--photo-inset);
-  --head-top: calc(var(--landscape-width) * 65 / 1536);
-  --head-clearance: calc(var(--nav-height) + var(--s1) - var(--head-top));
-  margin-top: max(var(--head-clearance), min(0rem, calc(100svh - var(--box-bottom) - var(--space-xs))));
-  display: flow-root;
+  container-type: size;
+}
+.canvas {
+  --scene-width: min(max(42rem, 148svh), 102vw, 104rem);
+  --unit: calc(var(--scene-width) / var(--source-width));
+  --photo-height: calc(var(--unit) * var(--source-height));
+  --box-height: calc(var(--unit) * var(--box-depth));
+  --contact-x: calc(var(--unit) * var(--box-x));
+  --contact-width: calc(var(--unit) * var(--box-width));
+  --tail-height: min(calc(var(--photo-height) - var(--unit) * (var(--box-y) + var(--box-depth))), 5cqh);
+  --box-top: max(
+    4.5rem,
+    min(
+      calc(var(--unit) * (var(--box-y) - var(--photo-start))),
+      calc(100cqh - var(--box-height) - var(--tail-height))
+    )
+  );
+  /* Keep the same box proportions. Take the rest of the compression in the shirt first. */
+  --face-size: min(
+    calc(var(--unit) * (var(--head-end) - var(--photo-start))),
+    calc(
+      var(--box-top) -
+        max(var(--space-sm), var(--unit) * (var(--box-y) - var(--head-end)) * var(--torso-share))
+    )
+  );
+  --torso-size: calc(var(--box-top) - var(--face-size));
+  position: absolute;
+  inline-size: var(--scene-width);
+  block-size: calc(var(--box-top) + var(--box-height) + var(--tail-height));
+  inset-inline-end: max(0rem, calc((100% - 90rem) / 2));
+  inset-block-end: 0;
+}
+
+/* The photographed face covers this base as soon as its image arrives. */
+.canvas::before {
+  content: '';
+  position: absolute;
+  z-index: var(--layer-art);
+  inset-inline-start: var(--contact-x);
+  inset-block-start: var(--box-top);
+  inline-size: var(--contact-width);
+  block-size: var(--box-height);
+  background: var(--cardboard);
+}
+
+.photoLayers,
+.slice,
+.photo {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.photoLayers {
+  inset-block: 0;
+}
+.warehouse {
+  mask-image:
+    linear-gradient(to bottom, transparent, var(--ink) min(var(--s6), 16%)),
+    linear-gradient(
+      to right,
+      transparent,
+      var(--ink) var(--warehouse-fade-start),
+      var(--ink) var(--warehouse-fade-end),
+      transparent
+    );
+  mask-composite: intersect;
+}
+.lighting {
+  position: absolute;
+  pointer-events: none;
+  z-index: var(--layer-art);
+  inset: auto 0 0;
+  block-size: var(--frame-height);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--paper) 9%, transparent), transparent 32%),
+    linear-gradient(225deg, color-mix(in srgb, var(--art-gold) 13%, transparent), transparent 36%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--art-lamp-sky) 10%, transparent), transparent 17%);
+}
+.person {
+  z-index: var(--layer-content);
+}
+.slice {
   overflow: clip;
 }
-.base {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  aspect-ratio: 1536 / 1024;
-  object-fit: contain;
+.face {
+  --sample-start: var(--photo-start);
+  --sample-length: calc(var(--head-end) - var(--photo-start));
+  --slice-size: var(--face-size);
+  inset-block-start: 0;
+  block-size: var(--slice-size);
 }
-@media (width > 64rem) {
-  .stage {
-    mask-image: linear-gradient(to right, transparent, var(--ink) 14%);
-  }
+.torso {
+  --sample-start: var(--head-end);
+  --sample-length: calc(var(--box-y) - var(--head-end));
+  --slice-size: var(--torso-size);
+  inset-block-start: var(--face-size);
+  block-size: var(--slice-size);
 }
-@media (width > 90rem) {
-  .stage {
-    mask-image: linear-gradient(to right, transparent, var(--ink) 14%, var(--ink) 96%, transparent);
-  }
+.box {
+  --sample-start: var(--box-y);
+  --sample-length: var(--box-depth);
+  --slice-size: var(--box-height);
+  inset-block-start: var(--box-top);
+  block-size: calc(var(--box-height) + var(--tail-height));
 }
-/* Match each photographed front face. The cardboard itself is the form background. */
+.photo {
+  --sample-unit: calc(var(--slice-size) / var(--sample-length));
+  inset-block-start: calc(-1 * var(--sample-start) * var(--sample-unit));
+  block-size: calc(var(--source-height) * var(--sample-unit));
+  background: var(--photo) center / 100% 100% no-repeat;
+}
+.person .photo {
+  mask: var(--mask) center / 100% 100% no-repeat;
+}
+.photo.approval {
+  background-image: var(--photo-approved);
+  opacity: 0;
+}
+.person .approval {
+  mask-image: var(--mask-approved);
+}
+.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .photo {
+  opacity: 0;
+}
+.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
+  opacity: 1;
+}
+
 .contact {
-  position: relative;
-  z-index: var(--layer-content);
-  left: calc(100% * 857 / 1536);
-  width: calc(100% * 608 / 1536);
-  margin-top: calc(100% * 574 / 1536);
-  --box-height: calc(var(--landscape-width) * 390 / 1536);
+  position: absolute;
+  z-index: var(--layer-action);
+  inset-inline-start: var(--contact-x);
+  inset-block-start: var(--box-top);
+  inline-size: var(--contact-width);
+  container-type: inline-size;
+  scroll-margin-top: calc(var(--nav-height) + var(--s1));
 }
 .contact form {
-  width: 100%;
   height: var(--box-height);
-  grid-template-rows: auto minmax(min-content, 1fr) auto;
-  align-content: stretch;
-  padding: clamp(var(--space-xs), 1.15vw, var(--s2));
+  grid-template-rows: auto min-content auto;
+  align-content: space-evenly;
+  padding: clamp(var(--space-xs), 3cqi, var(--s2));
   gap: var(--space-xs);
   background: transparent;
   border-radius: 0;
 }
-.contact form:has([role='alert'], [aria-invalid='true']) {
-  /* Keep the same top and side edges as the box when messages require more room. */
-  background: var(--cardboard);
+.contact form > strong {
+  font-size: clamp(var(--normal), 6.5cqi, var(--subtitle));
 }
 .contact > [role='status'] {
   margin-top: var(--space-xs);
@@ -108,238 +215,150 @@
   background: var(--night);
   border-radius: var(--radius-sm);
 }
-@media (max-width: 64rem) {
-  .frame {
-    display: block;
-    padding-top: var(--nav-height);
-    position: relative;
-  }
-  .intro:global(.wrap) {
-    position: relative;
-    width: var(--container);
-    margin-inline: auto;
-    padding-top: var(--s1);
-  }
-  .stage {
-    --landscape-width: clamp(31rem, 139vw, 47rem);
-    --box-bottom: calc(var(--landscape-width) * 1250 / 1122);
-    --head-top: calc(var(--landscape-width) * 65 / 1122);
-    min-height: calc(var(--landscape-width) * 1310 / 1122);
-    margin-inline: 0;
-  }
-  .contact {
-    --box-height: calc(var(--landscape-width) * 424 / 1122);
-    left: calc(100% * 198 / 1122);
-    width: calc(100% * 718 / 1122);
-    margin-top: calc(100% * 826 / 1122);
-  }
-  .base {
-    aspect-ratio: 1122/1402;
-    mask-image: linear-gradient(transparent, var(--ink) 22%);
-  }
+.contact > [data-state='error'] {
+  color: var(--field-error);
+  background: var(--paper);
+}
+/* External feedback is allowed to grow the section while the composition stays fixed. */
+.hero:has(.contact [aria-invalid='true']):global(.section) {
+  padding-block-end: calc(var(--s8) + var(--s6));
+}
+.hero:has(.contact [role='status']):global(.section) {
+  padding-block-end: calc(var(--s8) * 2);
+}
+
+@container (width < 24rem) {
   .contact form {
-    gap: var(--space-xs);
-    padding: var(--space-xs) 6%;
+    padding: var(--space-xs) var(--s1);
   }
   .contact :global(.form-field) {
     gap: var(--space-xs);
   }
   .contact label {
+    font-size: var(--caption);
     line-height: var(--leading-tight);
   }
   .contact form button,
   .contact form input:not([type='checkbox']) {
     min-height: var(--target);
-    padding: var(--space-xs) var(--s1);
-  }
-}
-@media (width < 43.75rem) {
-  .stage {
-    justify-self: normal;
-    left: calc(50% - var(--landscape-width) * 557 / 1122);
-  }
-  .main .frame {
-    background:
-      linear-gradient(to bottom, transparent, var(--night) 44%),
-      var(--photo) top left / 340% auto no-repeat;
-  }
-  .offerCaption {
-    margin-block: var(--s2) 0;
-  }
-}
-@media (43.75rem <= width <= 64rem) {
-  .main .frame {
-    display: grid;
-    padding-top: 0;
-  }
-  .main .intro:global(.wrap) {
-    width: 42%;
-    margin-inline: 4% 0;
-    padding-top: var(--nav-height);
-  }
-  .stage {
-    --landscape-width: min(84vw, 47rem);
-    margin-inline: 0 calc(27% - var(--landscape-width) * 565 / 1122);
-    margin-top: max(
-      var(--head-clearance),
-      min(var(--s4), calc(100svh - var(--box-bottom) - var(--space-xs)))
-    );
-  }
-  .base {
-    mask-image:
-      linear-gradient(to right, transparent, var(--ink) 14%),
-      linear-gradient(transparent, var(--ink) 23%);
-    mask-composite: intersect;
-  }
-}
-.stage .approval {
-  pointer-events: none;
-  opacity: 0;
-}
-.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) .approval {
-  opacity: 1;
-}
-.contact > [data-state='error'] {
-  color: var(--field-error);
-  background: var(--paper);
-}
-
-.stage:has(input[name='contact']:is(:focus, :not(:placeholder-shown))) picture:first-child img {
-  opacity: 0;
-}
-.hero {
-  position: relative;
-}
-.hero::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--paper) 9%, transparent), transparent 32%),
-    linear-gradient(225deg, color-mix(in srgb, var(--art-gold) 13%, transparent), transparent 36%),
-    linear-gradient(to bottom, color-mix(in srgb, var(--art-lamp-sky) 10%, transparent), transparent 17%);
-}
-
-/* Scale the photograph and its box coordinates as one composition. */
-@media (width < 43.75rem) {
-  .stage {
-    --landscape-width: clamp(28.5rem, 132vw, 42rem);
-    margin-top: calc(var(--s1) - var(--head-top));
-  }
-  .intro h1 {
-    font-size: clamp(1.7rem, 7vw, var(--hero-title));
-  }
-  .contact form > strong {
-    font-size: clamp(1rem, 4vw, 1.25rem);
-  }
-  .contact label {
-    font-size: var(--caption);
-  }
-}
-
-@media (43.75rem <= width <= 64rem) and (height < 48rem) {
-  .stage {
-    --landscape-width: clamp(43rem, 148svh, 84vw);
-    min-height: calc(var(--landscape-width) * 1024 / 1536);
-    margin-inline: 0;
-    --box-bottom: calc(var(--landscape-width) * 964 / 1536);
-    --head-top: calc(var(--landscape-width) * 65 / 1536);
-  }
-  .base {
-    aspect-ratio: 1536 / 1024;
-  }
-  .contact {
-    --box-height: calc(var(--landscape-width) * 390 / 1536);
-    left: calc(100% * 857 / 1536);
-    width: calc(100% * 608 / 1536);
-    margin-top: calc(100% * 574 / 1536);
-  }
-}
-
-@media (width > 64rem) and (height < 52rem) {
-  .frame {
-    --landscape-width: clamp(49rem, 146svh, 106vw);
-  }
-}
-
-/* Keep the portrait under the complete text block, including wrapped copy. */
-@media (32rem <= width < 43.75rem) {
-  .intro h1 {
-    font-size: clamp(1.7rem, 5.2vw, 2.25rem);
-  }
-  .offerCaption {
-    max-width: 77%;
-  }
-  .stage {
-    --landscape-width: clamp(27rem, 81vw, 37rem);
-    left: calc(59% - var(--landscape-width) * 557 / 1122);
-  }
-  .base {
-    mask-image:
-      linear-gradient(to right, transparent, var(--ink) 14%),
-      linear-gradient(transparent, var(--ink) 24%);
-    mask-composite: intersect;
-  }
-}
-
-@media (height < 38rem) and (width < 43.75rem) {
-  .intro:global(.wrap) h1 {
-    font-size: clamp(1.25rem, 5.3vw, 1.75rem);
-  }
-  .offerCaption {
-    font-size: var(--small);
-  }
-}
-
-/* A narrow box has room for the fields and the labelled action. */
-.contact {
-  container-type: inline-size;
-}
-@container (width < 23rem) {
-  .contact form {
-    padding: var(--space-xs) var(--s1);
-  }
-  .contact label {
-    font-size: var(--caption);
-    line-height: var(--leading-tight);
-  }
-  .contact form input:not([type='checkbox']) {
-    min-height: var(--target);
     padding-block: var(--space-xs);
+    font-size: var(--normal);
   }
 }
 @container (width < 18.5rem) {
   .contact form {
-    grid-template-rows: minmax(min-content, 1fr) auto;
+    grid-template-rows: min-content auto;
   }
   .contact form > strong {
-    display: none;
+    position: absolute;
+    block-size: var(--stroke);
+    inline-size: var(--stroke);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .contact form button {
+    font-size: var(--caption);
+  }
+  .contact form button,
+  .contact form input:not([type='checkbox']) {
+    min-height: clamp(2.25rem, 15cqi, var(--target));
+  }
+}
+@container (width < 15.5rem) {
+  .contact form {
+    --field-choice-size: var(--s3);
+    padding-inline: var(--space-xs);
+  }
+  .contact label {
+    font-size: calc(var(--caption) * 0.875);
   }
 }
 
-.introAction:global(.btn) {
-  display: none;
-}
-.contact {
-  scroll-margin-top: calc(var(--nav-height) + var(--s1));
-}
-@media (width <= 64rem), (height < 47rem) {
-  .introAction:global(.btn) {
-    display: inline-flex;
-    margin-block: var(--s1) var(--s2);
+@media (width < 47.5rem) and (orientation: portrait),
+  (width <= 53rem) and (height >= 48rem),
+  (width <= 32rem) {
+  .frame {
+    --frame-height: max(100svh, 28rem);
+    --warehouse-fade-start: 12%;
+    --warehouse-fade-end: 90%;
+
+    grid-template:
+      'intro' auto
+      'photo' minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .intro:global(.wrap) {
+    width: var(--container);
+    margin-inline: auto;
+    padding-block: var(--s1) var(--space-xs);
+  }
+  .intro h1 {
+    font-size: clamp(1.5rem, 4.5vw, var(--hero-title));
+    max-inline-size: 31rem;
+    text-wrap: balance;
+  }
+  .intro h1 span {
+    display: inline;
+  }
+  .offerCaption {
+    margin-top: var(--s1);
+    font-size: var(--small);
+  }
+  .stage {
+    grid-area: photo;
+  }
+  .canvas {
+    --scene-width: min(132vw, max(26.4rem, 92cqh), 43rem);
+    inset-inline-end: auto;
+    inset-inline-start: calc(50% - var(--unit) * 557);
   }
 }
-
-@media (width >= 43.75rem) and (height < 28rem) {
-  .main .intro:global(.wrap) {
-    align-self: start;
+@media (width < 47.5rem) and (height < 38rem) {
+  .intro h1 {
+    font-size: clamp(1.25rem, 5.3vw, 1.75rem);
+    max-inline-size: 100%;
+  }
+}
+@media (orientation: landscape) and (height < 32rem) {
+  .canvas {
+    --scene-width: min(max(34rem, 144svh), 102vw);
   }
   .intro h1 {
     font-size: clamp(1.3rem, 3vw, 1.9rem);
   }
   .offerCaption {
-    margin-block: var(--s1) 0;
+    margin-block-start: var(--s1);
     font-size: var(--caption);
+  }
+}
+
+/* The shorter, wide source keeps a natural face in a vertically tight stacked layout. */
+@media (width <= 32rem) and (height <= 34rem), (width <= 22rem) and (height <= 38rem) {
+  .canvas {
+    --scene-width: clamp(33rem, 116svh, 39rem);
+    inset-inline-start: clamp(calc(100% - var(--unit) * 1485), calc(50% - var(--unit) * 1080), 0rem);
+  }
+}
+
+@media (width > 32rem) and (height < 22.5rem) {
+  .frame {
+    --photo-start: 54;
+    --torso-share: 0.15;
+  }
+}
+
+/* Match the responsive preload in S01.tsx. */
+@media (((32rem < width < 47.5rem) and (orientation: portrait)) or ((47.5rem <= width <= 53rem) and (height >= 48rem)) or ((22rem < width <= 32rem) and (height > 34rem)) or ((width <= 22rem) and (height > 38rem))) {
+  .frame {
+    --photo: var(--portrait);
+    --mask: var(--portrait-mask);
+    --photo-approved: var(--portrait-approved);
+    --mask-approved: var(--portrait-approved-mask);
+    --source-width: 1122;
+    --source-height: 1402;
+    --head-end: 460;
+    --box-x: 198;
+    --box-y: 826;
+    --box-width: 718;
+    --box-depth: 424;
   }
 }

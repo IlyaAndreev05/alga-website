@@ -66,6 +66,7 @@ for (const width of [375, 1440])
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('#hero-contact button[type=submit]')).toBeEnabled({ timeout: 30000 });
     await expect(page).toHaveScreenshot('hero-' + width + '.png', {
       animations: 'disabled',
       maxDiffPixelRatio: 0.002,

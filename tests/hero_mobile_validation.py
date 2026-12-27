@@ -50,14 +50,14 @@ with sync_playwright() as pw:
         assert_unclipped(form.locator('input[name=consent]'))
         assert_unclipped(button)
         button.click()
-        summary = form.get_by_role('alert')
-        summary.wait_for()
-        assert summary.locator('a').count() == 2
-        assert_unclipped(summary)
-        errors = form.locator('.form-field-error')
-        assert errors.count() == 2, errors.all_text_contents()
-        for index in range(2):
-            assert_unclipped(errors.nth(index))
+        errors = page.locator('#hero-contact .form-field-error')
+        expect(errors).to_have_count(2)
+        assert form.locator('.form-field-error').count() == 0
+        for field in ('contact', 'consent'):
+            control = form.locator(f'input[name={field}]')
+            error_id = control.get_attribute('aria-describedby')
+            assert error_id
+            assert_unclipped(errors.and_(page.locator(f'[id="{error_id}"]')))
         assert_unclipped(button)
         caption = page.locator('#s01 [data-intro] p').bounding_box()
         assert caption['y'] + caption['height'] <= form.bounding_box()['y']

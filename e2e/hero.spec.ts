@@ -1,43 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('Форма привязана к коробке при любых пропорциях окна', async ({ page }) => {
-  await page.goto('/');
-  const photo = page.locator('#s01 picture:first-child img');
-  const lead = page.locator('#s01 form');
-  for (const width of [320, 375, 699, 700, 768, 1024, 1025, 1280, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    });
-
-    await expect
-      .poll(() => photo.evaluate((image: HTMLImageElement) => image.currentSrc))
-      .toContain(width <= 1024 ? 'almaz-carry.webp' : 'almaz.webp');
-    const frame = await photo.boundingBox();
-    const form = await lead.boundingBox();
-    if (!frame || !form) throw new Error('Первый экран не виден');
-    const [left, top, right, bottom, sourceWidth] =
-      width <= 1024 ? [198, 826, 916, 1250, 1122] : [857, 574, 1465, 964, 1536];
-    const scale = frame.width / sourceWidth;
-    const offsets = [
-      form.x - frame.x - left * scale,
-      form.y - frame.y - top * scale,
-      form.x + form.width - frame.x - right * scale,
-      form.y + form.height - frame.y - bottom * scale,
-    ];
-    expect(Math.max(...offsets.slice(0, 3).map(Math.abs)), String(width)).toBeLessThan(1);
-    expect(offsets[3]).toBeGreaterThan(-1);
-    expect(form.x).toBeGreaterThanOrEqual(0);
-    expect(form.x + form.width).toBeLessThanOrEqual(width);
-  }
-});
 test('Контакты, реакция Алмаза и экскурсия', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('header a[href="tel:+79534816249"]')).toBeVisible();
   await expect(page.locator('footer a[href="tel:+79053725465"]')).toBeVisible();
   await page.locator('#s01 input[name=contact]').focus();
-  await expect(page.locator('#s01 picture + picture img')).toHaveCSS('opacity', '1');
+  await expect(
+    page.locator('#s01 [data-photo-layer=person] [data-photo-part=face] > :last-child'),
+  ).toHaveCSS('opacity', '1');
   await expect(page.locator('#s21 video')).toHaveCount(0);
   const journey = page.locator('#s10');
   await expect(journey.locator('svg[viewBox="0 0 800 420"]')).toBeVisible();
@@ -69,7 +39,19 @@ test('На главной и у партнёров одинаковые уров
   }
 });
 
-test('Лицо отделено от текста и шапки, форма остаётся на коробке', async ({ page }) => {
+test('На первом экране одна кнопка консультации и вся форма на коробке', async ({ page }) => {
+  test.setTimeout(180_000);
+  const hero = page.locator('#s01');
+  const form = hero.locator('#hero-contact form');
+  const submit = form.locator('button[type=submit]');
+  const contact = form.locator('input[name=contact]');
+  const consent = form.locator('input[name=consent]');
+  await page.goto('/');
+  await expect(hero.locator('button')).toHaveCount(1);
+  await expect(submit).toHaveAccessibleName(/^(Получить консультацию|Подготовить письмо)$/);
+  await expect(hero.locator('a[href="#hero-contact"]')).toHaveCount(0);
+  await expect(hero.getByRole('link', { name: 'Получить консультацию' })).toHaveCount(0);
+
   for (const [width, height] of [
     [320, 480],
     [320, 568],
@@ -77,84 +59,198 @@ test('Лицо отделено от текста и шапки, форма ос
     [375, 667],
     [390, 844],
     [512, 650],
+    [568, 320],
+    [667, 375],
     [640, 720],
     [699, 768],
+    [700, 768],
+    [768, 900],
     [812, 375],
+    [970, 938],
     [1024, 600],
+    [1024, 900],
+    [1025, 900],
     [1280, 720],
+    [1366, 768],
     [1440, 768],
+    [1440, 900],
     [1920, 900],
+  ]) {
+    await test.step(width + '×' + height, async () => {
+      await page.setViewportSize({ width, height });
+      const { scroll, contentWidth, layers, gradient, source, frame, r, top, header } =
+        await hero.evaluate(async (section) => {
+          await document.fonts.ready;
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const person = section.querySelector('[data-photo-layer=person]')!;
+          const box = person.querySelector('[data-photo-part=box] > :first-child')!;
+          const face = person.querySelector('[data-photo-part=face] > :first-child')!;
+          const light = section.querySelector('[data-lighting]')!;
+          const level = (el: Element) => parseInt(getComputedStyle(el).zIndex) || 0;
+          return {
+            scroll: window.scrollY,
+            contentWidth: document.documentElement.scrollWidth,
+            layers: {
+              warehouse: level(section.querySelector('[data-photo-layer=warehouse]')!),
+              light: level(light),
+              person: level(person),
+            },
+            gradient: getComputedStyle(light).backgroundImage,
+            source: getComputedStyle(box).backgroundImage,
+            frame: box.getBoundingClientRect().toJSON(),
+            top: face.getBoundingClientRect().toJSON(),
+            r: section.querySelector('form')!.getBoundingClientRect().toJSON(),
+            header: document.querySelector('header > div')!.getBoundingClientRect().toJSON(),
+          };
+        });
+      expect(scroll).toBe(0);
+      expect(contentWidth).toBeLessThanOrEqual(width);
+      await Promise.all(
+        [hero.locator('h1'), hero.locator('[data-intro] p'), form, contact, consent, submit].map(
+          (element) => expect(element).toBeInViewport({ ratio: 1 }),
+        ),
+      );
+      expect(gradient).toContain('linear-gradient');
+      expect(layers.warehouse).toBeLessThan(layers.light);
+      expect(layers.light).toBeLessThan(layers.person);
+
+      // Measure against the actual image slices, independently of the CSS positioning variables.
+      expect(source).toMatch(/almaz(-carry)?\.webp/);
+      const portrait = source.includes('carry');
+      const [x, y, w, h, sw, sh] = portrait
+        ? [198, 826, 718, 424, 1122, 1402]
+        : [857, 574, 608, 390, 1536, 1024];
+      expect(r.x).toBeCloseTo(frame.x + (x * frame.width) / sw, 0);
+      expect(r.y).toBeCloseTo(frame.y + (y * frame.height) / sh, 0);
+      expect(r.width).toBeCloseTo((w * frame.width) / sw, 0);
+      expect(r.height).toBeCloseTo((h * frame.height) / sh, 0);
+      const headX = top.x + ((portrait ? 382 : 735) * top.width) / sw;
+      const headY = top.y + (65 * top.height) / sh;
+      // Block-level spans extend into empty space. Check each line of printed text.
+      const lines = await hero.locator('[data-intro] h1, [data-intro] p').evaluateAll((elements) =>
+        elements.flatMap((element) => {
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          const bounds = [];
+          while (walker.nextNode()) {
+            const range = document.createRange();
+            range.selectNodeContents(walker.currentNode);
+            bounds.push(
+              ...Array.from(range.getClientRects(), (rect) => ({
+                right: rect.right,
+                top: rect.top,
+                bottom: rect.bottom,
+              })),
+            );
+          }
+          return bounds;
+        }),
+      );
+      expect(headY - header.y - header.height).toBeGreaterThan(3);
+      for (const line of lines) {
+        expect(line.top - header.y - header.height).toBeGreaterThan(0);
+        expect(
+          Math.max(
+            headX - line.right,
+            headY - line.bottom,
+            line.top - (top.y + ((portrait ? 460 : 368) * top.height) / sh),
+          ),
+        ).toBeGreaterThan(3);
+        expect(Math.max(r.x - line.right, r.y - line.bottom)).toBeGreaterThan(0);
+      }
+      const issues = await form.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const errors: string[] = [];
+        const controls = Array.from(
+          element.querySelectorAll('input, label, button, strong, label > span:not([aria-hidden])'),
+        ).filter((child) => child.getBoundingClientRect().width > 1);
+        for (const [index, control] of controls.entries()) {
+          const rect = control.getBoundingClientRect();
+          if (
+            rect.left < box.left - 1 ||
+            rect.top < box.top - 1 ||
+            rect.right > box.right + 1 ||
+            rect.bottom > box.bottom + 1
+          ) {
+            errors.push('За краем формы: ' + control.tagName);
+          }
+          for (const other of controls.slice(index + 1)) {
+            if (control.contains(other)) continue;
+            const b = other.getBoundingClientRect();
+            if (
+              Math.min(rect.bottom, b.bottom) - Math.max(rect.top, b.top) > 1 &&
+              Math.min(rect.right, b.right) - Math.max(rect.left, b.left) > 1
+            ) {
+              errors.push('Наложение: ' + control.tagName + ' и ' + other.tagName);
+            }
+          }
+        }
+        for (const child of [element.parentElement!, element, ...element.querySelectorAll('*')]) {
+          const style = getComputedStyle(child);
+          if (
+            (/auto|scroll/.test(style.overflowY) && child.scrollHeight > child.clientHeight + 1) ||
+            (/auto|scroll/.test(style.overflowX) && child.scrollWidth > child.clientWidth + 1)
+          ) {
+            errors.push('Внутренняя прокрутка: ' + child.tagName);
+          }
+        }
+        return errors;
+      });
+      expect(issues).toEqual([]);
+    });
+  }
+});
+
+test('Ошибка контакта появляется под коробкой и не сдвигает форму', async ({ page }) => {
+  for (const [width, height] of [
+    [320, 480],
+    [390, 844],
+    [812, 375],
+    [970, 938],
+    [1024, 900],
+    [1280, 720],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const hero = page.locator('#s01');
+    const form = hero.locator('#hero-contact form');
+    const field = form.locator('input[name=contact]');
+    await expect(form.locator('button[type=submit]')).toBeEnabled({ timeout: 30000 });
+    const before = (await form.boundingBox())!;
+    await field.pressSequentially('invalid');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    const error = hero.locator('.form-field-error').first();
+    await expect(error).toBeVisible();
+    await expect(form.locator('.form-field-error')).toHaveCount(0);
+    const after = (await form.boundingBox())!;
+    expect(after.x).toBeCloseTo(before.x, 0);
+    expect(after.y + (await page.evaluate(() => window.scrollY))).toBeCloseTo(before.y, 0);
+    expect(after.width).toBeCloseTo(before.width, 0);
+    expect(after.height).toBeCloseTo(before.height, 0);
+    expect((await error.boundingBox())!.y).toBeGreaterThanOrEqual(after.y + after.height - 1);
+  }
+});
+
+test('Обе ошибки пустой формы полностью помещаются в секции на коротких экранах', async ({ page }) => {
+  for (const [width, height] of [
+    [320, 480],
+    [568, 320],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     const hero = page.locator('#s01');
-    const photo = hero.locator('picture:first-child img');
-    const form = hero.locator('form');
-    const portrait = width < 700;
-    const frame = (await photo.boundingBox())!;
-    const original = (await form.boundingBox())!;
-    const scale = frame.width / (portrait ? 1122 : 1536);
-    expect(original.x).toBeCloseTo(frame.x + (portrait ? 198 : 857) * scale, 0);
-    expect(original.y).toBeCloseTo(frame.y + (portrait ? 826 : 574) * scale, 0);
-    expect(original.width).toBeCloseTo((portrait ? 718 : 608) * scale, 0);
-    expect(original.height).toBeCloseTo((portrait ? 424 : 390) * scale, 0);
-    const header = (await page.locator('header > div').first().boundingBox())!;
-    const title = (await hero.locator('h1').boundingBox())!;
-    const head = {
-      x: frame.x + (portrait ? 382 : 735) * scale,
-      y: frame.y + 65 * scale,
-    };
-    expect(head.y - header.y - header.height, width + '×' + height).toBeGreaterThan(3);
-    expect(
-      Math.max(head.x - title.x - title.width, head.y - title.y - title.height),
-      width + '×' + height,
-    ).toBeGreaterThan(3);
-    if (width === 1280) await expect(form).toBeInViewport({ ratio: 1 });
-    const fullyInside = () =>
-      form.evaluate((element) => {
-        const box = element.getBoundingClientRect();
-        return (
-          Array.from(element.querySelectorAll('input, label, button')).every((control) => {
-            const rect = control.getBoundingClientRect();
-            return rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1;
-          }) &&
-          !Array.from(element.querySelectorAll('*')).some((child) =>
-            ['auto', 'scroll'].includes(getComputedStyle(child).overflowY),
-          )
-        );
-      });
-    expect(await fullyInside(), width + '×' + height).toBe(true);
-    await hero.locator('input[name=contact]').fill('invalid');
-    await expect(hero.locator('input[name=contact]')).toHaveAttribute('aria-invalid', 'true');
-    await expect(hero.locator('.form-field-error').first()).toBeVisible();
-    await expect(form.locator('.form-field-error')).toHaveCount(0);
-    expect(await fullyInside(), width + '×' + height).toBe(true);
-    const invalid = (await form.boundingBox())!;
-    const invalidFrame = (await photo.boundingBox())!;
-    expect(invalid.x - invalidFrame.x).toBeCloseTo(original.x - frame.x, 0);
-    expect(invalid.y - invalidFrame.y).toBeCloseTo(original.y - frame.y, 0);
-    expect(invalid.width).toBeCloseTo(original.width, 0);
-    expect(invalid.height).toBeCloseTo(original.height, 0);
-    const button = form.getByRole('button', { name: 'Получить консультацию' });
-    await button.scrollIntoViewIfNeeded();
-    await expect(button).toBeInViewport({ ratio: 1 });
-  }
-});
-
-test('На коротком экране можно перейти к консультации с первого экрана', async ({ page }) => {
-  for (const [width, height] of [
-    [320, 480],
-    [375, 667],
-    [512, 650],
-    [640, 720],
-    [812, 375],
-  ]) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    const action = page.locator('#s01').getByRole('link', { name: 'Получить консультацию' });
-    await expect(action).toBeInViewport({ ratio: 1 });
-    await action.click();
-    await expect(page.locator('#hero-contact')).toBeFocused();
-    await expect(page.locator('#hero-contact input[name=contact]')).toBeInViewport();
+    const form = hero.locator('#hero-contact form');
+    await page.evaluate(() => document.fonts.ready);
+    await form.locator('button[type=submit]').click();
+    const errors = hero.locator('.form-field-error');
+    await expect(errors).toHaveCount(2);
+    const section = (await hero.boundingBox())!;
+    const box = (await form.boundingBox())!;
+    for (const error of await errors.all()) {
+      await expect(error).toBeVisible();
+      const bounds = (await error.boundingBox())!;
+      expect(bounds.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(section.y + section.height);
+    }
   }
 });
