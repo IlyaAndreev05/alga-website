@@ -161,6 +161,7 @@ export default function S02() {
           ))}
         </div>
         <Accordion className={s.directory} title={catalogLabel}>
+          <Link href="/prices#method">FBS · Сборка и хранение</Link>
           {tariffGroups.map(({ name, anchor }) => (
             <Link key={anchor} href={'/prices#' + anchor}>
               {name}

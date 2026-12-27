@@ -1,9 +1,9 @@
-import { tariffs, type Tariffs } from '../config/tariffs.ts';
+import { operations, type Operation } from '../config/tariffs.ts';
 
-type Group = { name: string; anchor: string; operations: Tariffs['operations'] };
+type Group = { name: string; anchor: string; operations: Operation[] };
 
 /** Keep the source order and the original deep link to each group's first operation. */
-function groupOperations(operations: Tariffs['operations']) {
+function groupOperations(operations: Operation[]) {
   const groups = new Map<string, Group>();
   for (const item of operations) {
     const group = groups.get(item.group);
@@ -18,4 +18,4 @@ function groupOperations(operations: Tariffs['operations']) {
   return Array.from(groups.values());
 }
 
-export const tariffGroups = groupOperations(tariffs.operations);
+export const tariffGroups = groupOperations(operations);

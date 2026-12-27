@@ -47,7 +47,7 @@ function EstimateRequest({ details }: { details: string }) {
         aria-haspopup="dialog"
         onClick={() => ref.current?.showModal()}
       >
-        Обсудить смету
+        Обсудить поставку
       </Button>
       <dialog
         ref={ref}
@@ -62,7 +62,7 @@ function EstimateRequest({ details }: { details: string }) {
         >
           <X aria-hidden size="var(--icon-md)" />
         </IconButton>
-        <h2 id={heading}>Обсудить смету</h2>
+        <h2 id={heading}>Обсудить поставку</h2>
         <LeadForm source="calculator" intent="estimate" details={details} />
       </dialog>
     </>

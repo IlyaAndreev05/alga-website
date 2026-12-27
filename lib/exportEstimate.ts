@@ -22,7 +22,7 @@ async function workbook(input: CalculationInput, result: CalculationResult) {
       'Коэффициент',
       'Скидка, %',
       'Экономия',
-      'Параметры',
+      'Детали расчёта',
     ].map(label),
     ...result.lines.map((line) => [
       { value: line.name, wrap: true },

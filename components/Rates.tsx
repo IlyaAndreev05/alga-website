@@ -15,7 +15,7 @@ export default function Rates() {
     .map((group) => ({
       ...group,
       operations: group.operations.filter((op) =>
-        matchesService(query, op.name, op.group, op.description, op.id),
+        matchesService(query, op.name, op.group, op.unit, op.id),
       ),
     }))
     .filter((group) => group.operations.length);
@@ -40,16 +40,16 @@ export default function Rates() {
             <article className={s.line} key={r.id} id={r.id.toLowerCase()} tabIndex={-1}>
               <div>
                 <a href={'#' + r.id.toLowerCase()}>{r.name}</a>
-                <p>{r.description}</p>
+                {r.adjustable && <p>По габариту</p>}
               </div>
               <span>{r.unit}</span>
-              <b>{r.price} ₽</b>
+              <b>{r.price.toLocaleString('ru-RU')} ₽</b>
             </article>
           ))}
         </section>
       ))}
-      <p>{prices.fbs}</p>
-      <LinkButton variant="primary" href="/calculator?scheme=FBS">
+      <p>{prices.fbo}</p>
+      <LinkButton variant="primary" href="/calculator/?scheme=FBO">
         {prices.calculator}
       </LinkButton>
     </section>
