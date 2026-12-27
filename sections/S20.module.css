@@ -29,10 +29,6 @@
   display: grid;
   min-width: 0;
 }
-.sheet a:last-child {
-  text-decoration: underline;
-  text-underline-offset: var(--space-xs);
-}
 .sheet p {
   color: var(--muted);
 }

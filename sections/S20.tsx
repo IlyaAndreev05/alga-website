@@ -6,7 +6,6 @@ import { Person } from './S10Scene';
 
 import s from './S20.module.css';
 
-import Link from 'next/link';
 function Cargo() {
   return (
     <svg className={s.cargo} viewBox="0 0 510 176" aria-hidden="true">
@@ -59,7 +58,6 @@ export function PartnersOffer() {
         <div className={s.sheet}>
           <Heading level={2}>{words.friend}</Heading>
           <Text>{words.reward}</Text>
-          <Link href="/partners">{words.more} →</Link>
         </div>
         <svg
           className={s.friends}
