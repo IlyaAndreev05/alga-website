@@ -330,3 +330,16 @@
     margin-block: var(--s1) var(--s2);
   }
 }
+
+@media (width >= 43.75rem) and (height < 28rem) {
+  .main .intro:global(.wrap) {
+    align-self: start;
+  }
+  .intro h1 {
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+  }
+  .offerCaption {
+    margin-block: var(--s1) 0;
+    font-size: var(--caption);
+  }
+}
