@@ -15,13 +15,15 @@ export function Loyalty({ level }: { level: 2 | 3 }) {
         {loyalty.tiers.map(({ revenue, discount }, index) => (
           <li key={revenue}>
             <LoyaltyPortrait strength={index} />
-            <div className={s.level}>
-              <span>Уровень {index + 1}</span>
-              <span>от {rubles.format(revenue)} ₽</span>
+            <div className={s.summary}>
+              <div className={s.level}>
+                <span>Уровень {index + 1}</span>
+                <span>от {rubles.format(revenue)} ₽</span>
+              </div>
+              <strong className={ui.badge} aria-label={`Скидка ${discount} процентов`}>
+                {discount}%
+              </strong>
             </div>
-            <strong className={ui.badge} aria-label={`Скидка ${discount} процентов`}>
-              {discount}%
-            </strong>
           </li>
         ))}
       </ol>

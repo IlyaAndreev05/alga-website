@@ -18,8 +18,7 @@
 }
 .program li {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: center;
+  justify-items: center;
   gap: var(--s1);
   align-items: center;
   padding: var(--s2);
@@ -27,9 +26,13 @@
   background: var(--page);
 }
 .program svg {
-  grid-column: 1 / -1;
   width: min(100%, 9rem);
-  justify-self: center;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
 }
 .level {
   display: grid;

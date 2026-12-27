@@ -58,6 +58,7 @@ export default function TicketScene({ children }: { children: ReactNode }) {
         'data-scroll',
         !reduce.matches && card.offsetHeight <= window.innerHeight * 0.78,
       );
+      root.style.setProperty('--ticket-height', `${card.offsetHeight}px`);
       run = root.offsetHeight - panel.offsetHeight;
       if (!frame) update();
     }

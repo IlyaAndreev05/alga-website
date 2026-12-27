@@ -1,8 +1,14 @@
 .parcel {
   display: none;
 }
+:global(.section):has(> .track[data-scroll]) {
+  display: flow-root;
+  padding-bottom: 0;
+}
 .track[data-scroll] {
-  height: 190svh;
+  /* One viewport for the sticky stage, plus 108svh of active scrolling. */
+  height: 208svh;
+  margin-bottom: min(0px, calc((var(--ticket-height) + var(--nav-height) - 100svh) / 2));
 }
 .track[data-scroll] .stage {
   position: sticky;
