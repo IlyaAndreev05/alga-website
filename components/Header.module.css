@@ -123,8 +123,12 @@
 .tools .messengers span {
   display: none;
 }
+@media (min-width: 32rem) {
+  .mast nav .messengers {
+    display: none;
+  }
+}
 @media (min-width: 40rem) {
-  .mast nav .messengers,
   .mast nav :global(.btn) {
     display: none;
   }
@@ -177,7 +181,11 @@
   }
 }
 @media (width < 40rem) {
-  .mast .tools :global(.btn),
+  .mast .tools :global(.btn) {
+    display: none;
+  }
+}
+@media (width < 32rem) {
   .tools .messengers {
     display: none;
   }
