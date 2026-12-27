@@ -81,7 +81,7 @@ function CalculationHeader({
       <Heading level={standalone ? 1 : 2} className={s.title} id={`${prefix}-title`}>
         {scheme ? t.title : t.warehouse.title}
       </Heading>
-      <p className={s.intro}>{scheme ? t.intro : t.warehouse.intro}</p>
+      {!scheme && <p className={s.intro}>{t.warehouse.intro}</p>}
       <nav className={s.links} aria-label={scheme ? t.navigation : t.warehouse.navigation}>
         {!standalone && scheme && (
           <Link href={'/calculator/?scheme=' + scheme}>Открыть калькулятор отдельно</Link>
@@ -605,7 +605,6 @@ export function WarehouseCalculator({ standalone = true }: { standalone?: boolea
             </fieldset>
             <fieldset className={s.step}>
               <legend>{w.outsource}</legend>
-              <p className={s.hint}>{w.outsourceHint}</p>
               <div className={s.fields}>
                 {field('fulfillment')}
                 {field('extra')}

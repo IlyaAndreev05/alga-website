@@ -18,7 +18,11 @@ export default function S03() {
         <div className={styles.board}>
           <div className={styles.seller}>
             <Heading level={3}>{copy.seller}</Heading>
-            <strong>{copy.keep}</strong>
+            <div className={styles.focus}>
+              {copy.keep.map((item) => (
+                <strong key={item}>{item}</strong>
+              ))}
+            </div>
             <ul aria-hidden="true">
               {tasks.map((task) => (
                 <li key={task}>

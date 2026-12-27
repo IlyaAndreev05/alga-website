@@ -32,9 +32,8 @@
 }
 .controls {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1);
-  margin: var(--s4) 0 var(--s2);
+  justify-content: flex-end;
+  margin: var(--s2) 0 var(--s1);
 }
 .controls button,
 .story button {
@@ -48,16 +47,9 @@
 }
 .controls button {
   border: var(--stroke) solid var(--line);
-  padding-inline: var(--s2);
-  font-size: var(--small);
-  font-weight: var(--weight-semibold);
-}
-.controls button:last-child {
-  margin-left: auto;
   padding: 0;
 }
 .controls button:hover,
-.controls button[aria-expanded='true'],
 .story button {
   background: var(--ink);
   color: var(--paper);
@@ -204,17 +196,6 @@
   }
 }
 @media (max-width: 35rem) {
-  .controls {
-    gap: var(--space-xs);
-    margin-block: var(--s3) 0;
-  }
-  .controls button {
-    padding-inline: var(--s1);
-    gap: var(--space-xs);
-  }
-  .controls button:not(:last-child) svg {
-    display: none;
-  }
   .story {
     padding: var(--s2);
     font-size: var(--caption);

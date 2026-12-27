@@ -3,18 +3,12 @@ import S02 from '@/sections/S02';
 import S03 from '@/sections/S03';
 import S04 from '@/sections/S04';
 import S05 from '@/sections/S05';
-import S06 from '@/sections/S06';
 import S07 from '@/sections/S07';
 import S08 from '@/sections/S08';
 import S09 from '@/sections/S09';
 import S10 from '@/sections/S10';
-import S11 from '@/sections/S11';
 import S12 from '@/sections/S12';
-import S13 from '@/sections/S13';
-import S14 from '@/sections/S14';
-import S16 from '@/sections/S16';
 import S17 from '@/sections/S17Home';
-import S18 from '@/sections/S18';
 import S19 from '@/sections/S19';
 import S20, { PartnersOffer as S26, LoyaltyOffer as S27 } from '@/sections/S20';
 import S21 from '@/sections/S21';
@@ -32,18 +26,12 @@ const sections = {
   S03,
   S04,
   S05,
-  S06,
   S07,
   S08,
   S09,
   S10,
-  S11,
   S12,
-  S13,
-  S14,
-  S16,
   S17,
-  S18,
   S19,
   S20,
   S21,

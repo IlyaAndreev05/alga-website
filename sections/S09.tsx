@@ -1,6 +1,6 @@
 'use client';
 import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
-import { Button, IconButton, LinkButton } from '@/components/ui/Action';
+import { IconButton, LinkButton } from '@/components/ui/Action';
 import { copy, examples } from '@/config/content/S09';
 
 import { useEffect, useRef, useState } from 'react';
@@ -42,20 +42,6 @@ export default function S09() {
           </div>
         </div>
         <div className={s.controls}>
-          {examples.map(({ name, icon: Icon }, i) => (
-            <Button
-              variant="plain"
-              key={name}
-
-              aria-expanded={selected !== null && selected % examples.length === i}
-              aria-controls="shipment-story"
-              data-goal="case_view"
-              onClick={(e) => belt.current?.choose(i, e.currentTarget)}
-            >
-              <Icon size="var(--icon-md)" aria-hidden="true" />
-              {name}
-            </Button>
-          ))}
           <IconButton
             aria-label={paused ? copy.play : copy.pause}
             title={paused ? copy.play : copy.pause}
