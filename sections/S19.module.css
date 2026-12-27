@@ -8,17 +8,6 @@
   display: grid;
   gap: var(--s3);
 }
-.controls button {
-  justify-self: start;
-}
-.controls button + p {
-  margin-top: calc(-1 * var(--s2));
-}
-.controls button:disabled {
-  opacity: var(--disabled-opacity);
-  cursor: default;
-}
-.controls > p:last-child,
 .sheet > p:last-child {
   color: var(--muted);
 }
@@ -120,15 +109,9 @@
   .controls {
     gap: var(--s2);
   }
-  .controls button + p {
-    margin-top: 0;
-  }
 }
 @media (max-width: 30rem) {
   .sheet {
     padding: var(--s2);
-  }
-  .controls button {
-    padding-inline: var(--s2);
   }
 }

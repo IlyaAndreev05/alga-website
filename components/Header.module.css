@@ -70,6 +70,9 @@
 .mast :global(.outline),
 .menu {
   color: var(--glass-link);
+}
+.mast a:not(:global(.btn)),
+.menu {
   transition:
     color var(--motion-fast) var(--ease),
     background-color var(--motion-fast) var(--ease);

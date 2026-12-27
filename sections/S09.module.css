@@ -74,6 +74,10 @@
   margin-top: max(-14vw, -14rem);
   min-height: 0;
 }
+.stage .spindle,
+.stage .glint {
+  animation-direction: reverse;
+}
 /* Each steel cylinder turns in place. The gap between rollers never moves. */
 .glint {
   animation: roll 870ms linear infinite paused;

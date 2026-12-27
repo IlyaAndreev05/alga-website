@@ -197,7 +197,8 @@ export function connectConveyor(
     frame = 0;
     const dt = last ? Math.min(40, now - last) : 0;
     last = now;
-    offset = mod(offset + (dt * 0.069) / belt.length, 1);
+    // The right-hand bend mirrors the path, so decreasing distance moves cartons right.
+    offset = mod(offset - (dt * 0.069) / belt.length, 1);
     draw();
     schedule();
   }

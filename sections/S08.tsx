@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Action';
 import { Heading } from '@/components/ui/Primitives';
 
 import { EstimateActions } from '@/components/EstimateActions';
-import { SelectControl, InputField, RequiredMark } from '@/components/FormField';
+import { SelectControl, InputField } from '@/components/FormField';
 
 import Link from 'next/link';
 import { useId, useState, useRef } from 'react';
@@ -282,12 +282,6 @@ export function Calculator({
               </label>
             )}
           </div>
-          <p className={s.hint}>
-            Коэффициент по габариту складской работы —{' '}
-            {tariffs.factors.map((f) => f.name.toLowerCase() + ' × ' + formatNumber(f.value)).join(', ')}
-            .
-          </p>
-          <RequiredHint />
           <div className={s.sheet} role="table" aria-label="Услуги">
             <div className={s.columns} role="row">
               {['Наименование', 'Параметры', 'Ед. изм.', 'Количество', 'Тариф', 'Сумма'].map((x) => (
@@ -591,7 +585,6 @@ export function WarehouseCalculator({ standalone = true }: { standalone?: boolea
         <CalculationHeader prefix={prefix} standalone={standalone} />
         <div className={s.grid}>
           <div className={s.entry}>
-            <RequiredHint />
             <fieldset className={s.step}>
               <legend>{w.own}</legend>
               <p className={s.hint}>{w.ownHint}</p>
@@ -686,12 +679,4 @@ export function WarehouseCalculator({ standalone = true }: { standalone?: boolea
 
 export default function S08() {
   return <Calculator />;
-}
-
-function RequiredHint() {
-  return (
-    <p className={s.hint}>
-      <RequiredMark /> {t.required}
-    </p>
-  );
 }

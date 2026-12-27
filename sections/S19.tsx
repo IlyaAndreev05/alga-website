@@ -1,11 +1,9 @@
 'use client';
 import { Container, Heading, Section, Text } from '@/components/ui/Primitives';
-import { Button } from '@/components/ui/Action';
 import { copy } from '@/config/content/S19';
 
 import { InputField } from '@/components/FormField';
 import { useState } from 'react';
-import { TrendingUp } from 'lucide-react';
 import styles from './S19.module.css';
 
 const cells = Array.from({ length: 60 }, (_, i) => i);
@@ -13,9 +11,8 @@ const cells = Array.from({ length: 60 }, (_, i) => i);
 export default function S19() {
   const [capacity, setCapacity] = useState('200');
   const [peak, setPeak] = useState(300);
-  const [rangeEnd, setRangeEnd] = useState(500);
   const limit = Number(capacity);
-  const valid = limit > 0;
+  const valid = /^[0-9]{1,5}$/.test(capacity) && limit > 0;
   const packed = Math.min(peak, limit);
   const remaining = peak - packed;
   const filled = Math.round((packed / peak) * cells.length);
@@ -36,7 +33,6 @@ export default function S19() {
             value={capacity}
             onChange={(event) => {
               setCapacity(event.target.value);
-              setRangeEnd(Math.max(500, peak));
             }}
           />
           <div>
@@ -48,27 +44,12 @@ export default function S19() {
               id="shift-peak"
               type="range"
               min={1}
-              max={Math.max(rangeEnd, limit * 3, peak)}
+              max={Math.max(500, valid ? limit * 3 : 0, peak)}
               value={peak}
               onChange={(event) => setPeak(Number(event.target.value))}
               className={`ym-disable-keys ${styles.slider}`}
             />
           </div>
-          <Button
-            aria-describedby="shift-growth"
-            onClick={() => {
-              const next = Math.ceil(peak * 1.5);
-              setRangeEnd(Math.max(rangeEnd, next));
-              setPeak(next);
-            }}
-            disabled={peak >= 999999}
-          >
-            {copy.button}
-            <TrendingUp aria-hidden size="var(--icon-md)" />
-          </Button>
-          <Text tone="small" id="shift-growth">
-            {copy.scenario}
-          </Text>
         </div>
         <div className={styles.sheet}>
           <div className={styles.chart} aria-hidden>
@@ -89,7 +70,7 @@ export default function S19() {
               <b className="display">{valid ? remaining : '—'}</b>
             </span>
           </output>
-          <Text tone="small">{copy.note}</Text>
+          <Text tone="small">{valid && remaining === 0 ? copy.fits : copy.note}</Text>
         </div>
       </Container>
     </Section>

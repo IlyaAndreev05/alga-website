@@ -88,8 +88,9 @@
   outline-offset: calc(-1 * var(--space-xs));
 }
 
-.board button::before,
-.board button::after {
+.board::before,
+.board::after {
+  pointer-events: none;
   content: '';
   position: absolute;
   top: var(--s2);
@@ -109,7 +110,7 @@
     var(--pin) bottom / 0.625rem 0.625rem no-repeat;
 }
 
-.board button::after {
+.board::after {
   left: auto;
   right: calc(var(--inset) / 2 - 0.3125rem);
 }
