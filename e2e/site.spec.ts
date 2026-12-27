@@ -61,15 +61,21 @@ test('Доступность главной', async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
 });
-for (const width of [375, 1440])
+for (const [width, height] of [
+  [375, 850],
+  [655, 740],
+  [915, 823],
+  [1440, 850],
+])
   test('@visual Первый экран ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 850 });
+    await page.setViewportSize({ width, height });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('#hero-contact button[type=submit]')).toBeEnabled({ timeout: 30000 });
     await expect(page).toHaveScreenshot('hero-' + width + '.png', {
       animations: 'disabled',
       timeout: 20000,
+      threshold: 0.035,
       maxDiffPixelRatio: 0.002,
     });
   });

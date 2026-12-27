@@ -196,10 +196,10 @@
 }
 /* External feedback is allowed to grow the section while the composition stays fixed. */
 .hero:has(.contact [aria-invalid='true']):global(.section) {
-  padding-block-end: calc(var(--s8) + var(--s6));
+  padding-block-end: calc(var(--s8) * 3);
 }
 .hero:has(.contact [role='status']):global(.section) {
-  padding-block-end: calc(var(--s8) * 2);
+  padding-block-end: calc(var(--s8) * 4);
 }
 
 @container (width < 24rem) {
@@ -218,6 +218,15 @@
     min-height: var(--target);
     padding-block: var(--space-xs);
     font-size: var(--normal);
+  }
+}
+@container (18.5rem <= width < 20rem) {
+  .contact form {
+    gap: calc(var(--space-xs) / 2);
+  }
+  .contact form button,
+  .contact form input:not([type='checkbox']) {
+    min-height: calc(var(--target) - var(--space-xs));
   }
 }
 @container (width < 18.5rem) {
@@ -424,5 +433,17 @@
 @media (min-aspect-ratio: 2/1) and (height < 32rem) and (width <= 62.5rem) {
   .frame {
     --stage-height: calc(var(--frame-height) - 3.5rem);
+  }
+}
+
+/* At ultrawide ratios the forearm reaches the third line of the heading. */
+@media (min-aspect-ratio: 9/4) and (width >= 120rem) {
+  .intro:global(.wrap) {
+    width: min(
+      44rem,
+      calc(
+        100% - var(--scene-end) - var(--scene-width) * (1 - 688 / 1536) - var(--intro-start) - var(--s1)
+      )
+    );
   }
 }

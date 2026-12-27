@@ -1,3 +1,4 @@
+import { preload } from 'react-dom';
 import LeadForm from '@/components/LeadForm';
 import { Container, Heading, Section } from '@/components/ui/Primitives';
 import { site } from '@/config/site';
@@ -16,53 +17,47 @@ const photos = {
 } as React.CSSProperties;
 
 export default function S01() {
+  // React emits the preload links in the document head, once per resource.
+  for (const name of ['almaz-full', 'almaz-full-up', 'almaz-full-carry', 'almaz-full-carry-up']) {
+    const approved = name.endsWith('-up');
+    preload(imagePath(`${name}.webp`), {
+      as: 'image',
+      fetchPriority: approved ? 'low' : 'high',
+      media: approved
+        ? undefined
+        : name.startsWith('almaz-full-carry')
+          ? portraitMedia
+          : `not ${portraitMedia}`,
+    });
+  }
   return (
-    <>
-      {['almaz-full', 'almaz-full-up', 'almaz-full-carry', 'almaz-full-carry-up'].map((name) => (
-        <link
-          key={name}
-          rel="preload"
-          as="image"
-          href={imagePath(`${name}.webp`)}
-          fetchPriority={name.endsWith('-up') ? 'low' : 'high'}
-
-          media={
-            name.endsWith('-up')
-              ? undefined
-              : name.startsWith('almaz-full-carry')
-                ? portraitMedia
-                : `not ${portraitMedia}`
-          }
-        />
-      ))}
-      <Section id="s01" className={styles.hero}>
-        <div data-frame="" className={styles.frame} style={photos}>
-          <Container data-intro="" className={styles.intro}>
-            <Heading level={1}>
-              {site.offer.map((line) => (
-                <span key={line}>{line} </span>
-              ))}
-            </Heading>
-            <p className={styles.offerCaption}>{site.offerCaption}</p>
-          </Container>
-          <div data-stage="" className={styles.stage}>
-            <div className={styles.canvas}>
-              <div
-                className={styles.person}
-                data-photo-layer="person"
-                role="img"
-                aria-label="Алмаз с коробкой на складе АЛГА"
-              >
-                <div className={styles.photo} />
-              </div>
-              <div data-lighting="" className={styles.lighting} aria-hidden="true" />
-              <div id="hero-contact" tabIndex={-1} className={styles.contact}>
-                <LeadForm source="hero" />
-              </div>
+    <Section id="s01" className={styles.hero}>
+      <div data-frame="" className={styles.frame} style={photos}>
+        <Container data-intro="" className={styles.intro}>
+          <Heading level={1}>
+            {site.offer.map((line) => (
+              <span key={line}>{line} </span>
+            ))}
+          </Heading>
+          <p className={styles.offerCaption}>{site.offerCaption}</p>
+        </Container>
+        <div data-stage="" className={styles.stage}>
+          <div className={styles.canvas}>
+            <div
+              className={styles.person}
+              data-photo-layer="person"
+              role="img"
+              aria-label="Алмаз с коробкой на складе АЛГА"
+            >
+              <div className={styles.photo} />
+            </div>
+            <div data-lighting="" className={styles.lighting} aria-hidden="true" />
+            <div id="hero-contact" tabIndex={-1} className={styles.contact}>
+              <LeadForm source="hero" />
             </div>
           </div>
         </div>
-      </Section>
-    </>
+      </div>
+    </Section>
   );
 }
