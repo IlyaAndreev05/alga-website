@@ -3,13 +3,12 @@ import { ChoiceGroup } from '@/components/ui/ChoiceGroup';
 import { Container, Heading, Section } from '@/components/ui/Primitives';
 import { LinkButton } from '@/components/ui/Action';
 import { copy, situations } from '@/config/content/S06';
-import { SelectControl } from '@/components/FormField';
+import { SearchField } from '@/components/SearchField';
 
 import { useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
-  ChevronDown,
   PackageOpen,
   Clock3,
   ChartNoAxesCombined,
@@ -45,20 +44,14 @@ export default function S06() {
               onChange={setIndex}
               suffix={<ArrowRight size="var(--icon-md)" aria-hidden />}
             />
-            <label className={css.mobile}>
-              <SelectControl
-                aria-label={copy.button}
-                value={index}
-                onChange={(event) => setIndex(Number(event.target.value))}
-              >
-                {situations.map(([name], i) => (
-                  <option key={name} value={i}>
-                    {name}
-                  </option>
-                ))}
-              </SelectControl>
-              <ChevronDown aria-hidden />
-            </label>
+            <div className={css.mobile}>
+              <SearchField
+                label={copy.button}
+                value={String(index)}
+                onChange={(v) => setIndex(Number(v))}
+                options={situations.map(([label], i) => ({ label, value: String(i) }))}
+              />
+            </div>
           </div>
           <div className={css.panel}>
             <div key={person} aria-live="polite" className={css.answer}>

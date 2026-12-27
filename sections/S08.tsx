@@ -1,4 +1,6 @@
 'use client';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { SearchField } from '@/components/SearchField';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Action';
 import { Heading } from '@/components/ui/Primitives';
@@ -192,17 +194,13 @@ export function Calculator({
         <CalculationHeader prefix={prefix} scheme={scheme} standalone={standalone} />
 
         <div className={s.modes}>
-          {(['FBO', 'FBS'] as const).map((x) => (
-            <Button
-              variant="plain"
-              type="button"
-              key={x}
-              aria-pressed={scheme === x}
-              onClick={() => setScheme(x)}
-            >
-              {x === 'FBO' ? 'Поставка FBO' : 'Заказы FBS'}
-            </Button>
-          ))}
+          <SegmentedControl<Scheme>
+            name={prefix}
+            label="Схема работы"
+            value={scheme}
+            onChange={setScheme}
+            options={['FBO', 'FBS'].map((value) => ({ value: value as Scheme, label: value }))}
+          />
         </div>
         <div className={s.layout}>
           <div className={s.entry}>
@@ -224,18 +222,18 @@ export function Calculator({
                       {goods.length > 1 && remove(i)}
                     </div>
                     <div className={s.params}>
-                      <label>
-                        Как указать объём
-                        <select
-                          value={r.liters === undefined ? 'cm' : 'l'}
-                          onChange={(e) =>
-                            change(i, { liters: e.target.value === 'cm' ? undefined : '' })
-                          }
-                        >
-                          <option value="l">В литрах</option>
-                          <option value="cm">По габаритам</option>
-                        </select>
-                      </label>
+                      <SearchField
+                        fieldClassName={s.field}
+                        label="Как указать объём"
+                        value={r.liters === undefined ? 'cm' : 'l'}
+                        onChange={(v) =>
+                          change(i, { liters: v === 'cm' ? undefined : (r.liters ?? '') })
+                        }
+                        options={[
+                          { value: 'l', label: 'В литрах' },
+                          { value: 'cm', label: 'По габаритам' },
+                        ]}
+                      />
                       {r.liters === undefined ? (
                         <>
                           {field(i, 'length', t.fields.length)}
@@ -269,14 +267,13 @@ export function Calculator({
                     error={items ? result.errors.items : undefined}
                     onChange={setItems}
                   />
-                  <label>
-                    Габарит товара
-                    <select value={size} onChange={(e) => setSize(e.target.value)}>
-                      {Object.keys(factors).map((k) => (
-                        <option key={k}>{k}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <SearchField
+                    fieldClassName={s.field}
+                    label="Габарит товара"
+                    value={size}
+                    onChange={setSize}
+                    options={Object.keys(factors).map((value) => ({ value, label: value }))}
+                  />
                 </div>
                 {tariffGroups.map(({ name, operations: list }, index) => {
                   const selected = jobs
@@ -297,39 +294,34 @@ export function Calculator({
                         {selected.length > 0 && ` (${selected.length})`}
                       </summary>
                       {delivery && (
-                        <label>
-                          Направление
-                          <select value={city} onChange={(e) => setCity(e.target.value)}>
-                            {cities.map((c, i) => (
-                              <option key={c} value={i}>
-                                {c}
-                              </option>
-                            ))}
-                            <option value="pickup">Забор груза</option>
-                          </select>
-                        </label>
+                        <SearchField
+                          label="Направление"
+                          value={city}
+                          onChange={setCity}
+                          options={[
+                            ...cities.map((label, i) => ({ label, value: String(i) })),
+                            { value: 'pickup', label: 'Забор груза' },
+                          ]}
+                        />
                       )}
-                      <select
-                        aria-label={'Добавить: ' + name}
+                      <SearchField
+                        label={'Добавить: ' + name}
                         value=""
-                        onChange={(e) => {
-                          const op = operations.find((o) => o.id === e.target.value);
+                        placeholder="Выберите услугу"
+                        options={choices.map((o) => ({
+                          value: o.id,
+                          label:
+                            o.name + ' · ' + formatMoney(o.price * (o.adjustable ? factors[size] : 1)),
+                        }))}
+                        onChange={(v) => {
+                          const op = operations.find((o) => o.id === v);
                           if (op)
                             setJobs([
                               ...jobs,
                               { id: op.id, quantity: op.unit.startsWith('шт') ? items : '', days: '1' },
                             ]);
                         }}
-                      >
-                        <option value="" disabled>
-                          + Выберите услугу
-                        </option>
-                        {choices.map((o) => (
-                          <option key={o.id} value={o.id}>
-                            {o.name} · {formatMoney(o.price * (o.adjustable ? factors[size] : 1))}
-                          </option>
-                        ))}
-                      </select>
+                      />
                       {selected.map(
                         ({ op, i }) =>
                           op && (

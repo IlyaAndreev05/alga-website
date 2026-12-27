@@ -85,19 +85,6 @@
     position: relative;
     margin-top: var(--s1);
   }
-  .mobile > select[aria-label] {
-    appearance: none;
-    width: 100%;
-    padding-inline-end: calc(var(--field-padding) + var(--s4));
-    text-overflow: ellipsis;
-  }
-  .mobile svg {
-    position: absolute;
-    right: var(--s2);
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-  }
   .panel a {
     max-width: 100%;
     white-space: normal;
@@ -117,17 +104,5 @@
       opacity: 1;
       transform: translateX(0);
     }
-  }
-}
-
-@supports (appearance: base-select) {
-  .mobile > select[aria-label] {
-    appearance: base-select;
-    display: flex;
-    align-items: center;
-    padding-block: 0;
-  }
-  .mobile > select[aria-label]::picker-icon {
-    display: none;
   }
 }

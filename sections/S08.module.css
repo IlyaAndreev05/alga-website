@@ -230,14 +230,8 @@
   font-size: var(--subtitle);
 }
 .modes {
-  display: flex;
-  width: fit-content;
-  padding: var(--space-xs);
-  border-radius: var(--radius);
-  background: var(--paper);
   margin-bottom: var(--s2);
 }
-.modes button,
 .bar,
 .remove {
   padding: var(--s1) var(--s2);
@@ -246,7 +240,7 @@
   border-radius: var(--radius);
   cursor: pointer;
 }
-.modes button[aria-pressed='true'],
+
 .bar {
   background: var(--ink);
   color: var(--paper);
@@ -262,27 +256,6 @@
 }
 .group > * + * {
   margin-top: var(--s2);
-}
-.layout select {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  padding: var(--s1);
-  min-height: var(--target);
-  border: var(--field-border-width) solid var(--field-edge);
-  border-radius: var(--radius-sm);
-  background: var(--milk);
-  color: var(--ink);
-  font: inherit;
-  text-overflow: ellipsis;
-  appearance: auto;
-}
-.layout label:has(select) {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-xs);
-  align-content: start;
 }
 .layout .service strong {
   text-align: start;

@@ -1,0 +1,44 @@
+.control {
+  position: relative;
+  min-width: 0;
+}
+.control input {
+  width: 100%;
+  padding-inline-end: var(--s4);
+  text-overflow: ellipsis;
+}
+.control > svg {
+  position: absolute;
+  right: var(--s2);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.list {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  inset-inline: 0;
+  z-index: var(--layer-action);
+  max-height: min(16rem, 35dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  padding: var(--space-xs);
+  border-radius: var(--radius-sm);
+  border: var(--field-border-width) solid var(--field-edge);
+}
+.list > div {
+  padding: var(--s1);
+  min-height: var(--target);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--small);
+}
+.list [data-active='true'],
+.list [role='option']:hover {
+  background: var(--accent-soft);
+}
+.list [aria-selected='true'] {
+  font-weight: var(--weight-bold);
+}
