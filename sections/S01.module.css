@@ -26,9 +26,11 @@
   --intro-start: calc((100% - var(--container)) / 2);
   --copy-scrim: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--ink) 88%, transparent),
-    color-mix(in srgb, var(--ink) 62%, transparent) 34%,
-    transparent 70%
+    var(--night) 17%,
+    color-mix(in srgb, var(--night) 98%, transparent) 25%,
+    color-mix(in srgb, var(--night) 82%, transparent) 34%,
+    color-mix(in srgb, var(--night) 45%, transparent) 46%,
+    transparent 65%
   );
 
   display: grid;
@@ -68,11 +70,17 @@
   color: var(--hero-caption);
   line-height: var(--leading-tight);
   margin-block: var(--s3) 0;
-  max-inline-size: 94%;
+  /* Keep the caption clear of the raised arm when the contact input has focus. */
+  max-inline-size: min(94%, 25em);
   text-wrap: balance;
 }
 
 .stage {
+  /* The lamp is at (1430, 90) in the 1536 × 1024 photo. Keep it below the navigation or intro. */
+  --shelf-top: calc(var(--frame-height) - 100cqh);
+  --shelf-inset: 0rem;
+  --shelf-height: max(var(--frame-height) - var(--shelf-inset), 100cqw * 2 / 3);
+  --shelf-right: min(0rem, 32cqw - var(--shelf-height) * 0.21);
   grid-area: intro;
   position: relative;
   container-type: size;
@@ -100,7 +108,7 @@
     )
   );
   --torso-size: calc(var(--box-top) - var(--face-size));
-  --counter-top: calc(var(--box-top) + var(--unit) * (912 - var(--box-y)));
+  --counter-top: calc(var(--box-top) + var(--unit) * (901 - var(--box-y)));
   --counter-depth: calc(var(--box-top) + var(--box-height) + var(--tail-height) - var(--counter-top));
   position: absolute;
   inline-size: var(--scene-width);
@@ -109,11 +117,11 @@
   inset-block-end: 0;
 }
 
-/* The photographed face covers this base as soon as its image arrives. */
+/* Keep the fallback above the counter while the matching photo and mask load. */
 .canvas::before {
   content: '';
   position: absolute;
-  z-index: var(--layer-art);
+  z-index: var(--layer-content);
   inset-inline-start: var(--contact-x);
   inset-block-start: var(--box-top);
   inline-size: var(--contact-width);
@@ -125,13 +133,17 @@
 .canvas::after {
   content: '';
   position: absolute;
+  z-index: var(--layer-art);
   pointer-events: none;
   inset-inline-end: min(0rem, calc((90rem - 100cqw) / 2));
   inline-size: 100vw;
   inset-block-start: var(--counter-top);
   block-size: var(--counter-depth);
-  /* Sample only the last 60 source pixels so the counter contains no carton edge. */
-  background: var(--landscape) center bottom / max(100%, var(--counter-depth) * 26) auto no-repeat;
+  /* Only the bottom 108 source pixels are wood across the entire photograph. */
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--night) 80%, transparent), transparent 83%),
+    var(--warehouse) center bottom / max(100%, var(--counter-depth) * 14.5) auto no-repeat;
+  filter: brightness(0.8);
 }
 
 .person,
@@ -145,47 +157,45 @@
   inset-block: 0;
   z-index: var(--layer-content);
 }
-.warehouse {
+.warehouse,
+.lighting {
   position: absolute;
   pointer-events: none;
   inset: auto 0 0;
   block-size: var(--frame-height);
-  background: var(--warehouse) right 30% / cover no-repeat;
-  filter: brightness(0.45);
+}
+.warehouse,
+.lighting::after {
+  padding-block-start: var(--shelf-inset);
+  background: var(--warehouse) right var(--shelf-right) top calc(var(--shelf-top) - var(--shelf-inset)) /
+    cover no-repeat;
+  background-origin: content-box;
+}
+.warehouse {
+  filter: brightness(0.54) blur(0.125rem);
 }
 .lighting {
-  --warehouse-height: max(var(--frame-height), 100cqw * 2 / 3);
-  --lamp-x: calc(100% - var(--warehouse-height) * 0.135);
-  --lamp-y: calc(var(--frame-height) * 0.3 - var(--warehouse-height) * 0.075);
-  position: absolute;
-  pointer-events: none;
   z-index: var(--layer-art);
-  inset: auto 0 0;
-  block-size: var(--frame-height);
   background:
-    linear-gradient(135deg, color-mix(in srgb, var(--paper) 9%, transparent), transparent 32%),
-    radial-gradient(
-      ellipse at 92% 18%,
-      color-mix(in srgb, var(--art-gold) 15%, transparent),
-      transparent 38%
-    ),
+    linear-gradient(135deg, color-mix(in srgb, var(--paper) 4%, transparent), transparent 30%),
+    linear-gradient(225deg, color-mix(in srgb, var(--art-gold) 6%, transparent), transparent 35%),
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--art-lamp-sky) 10%, transparent),
-      transparent 17%
+      var(--night) var(--shelf-top),
+      transparent calc(var(--shelf-top) + var(--shelf-height) * 0.14)
     ),
     var(--copy-scrim);
 }
 .lighting::after {
+  --lamp-x: calc(100% - var(--shelf-right) - var(--shelf-height) * 0.103);
+  --lamp-y: calc(var(--shelf-top) + var(--shelf-height) * 0.088);
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--warehouse) right 30% / cover no-repeat;
-  opacity: 0.78;
   mask-image: radial-gradient(
-    ellipse calc(var(--warehouse-height) * 0.085) calc(var(--warehouse-height) * 0.057) at var(--lamp-x)
+    ellipse calc(var(--shelf-height) * 0.23) calc(var(--shelf-height) * 0.087) at var(--lamp-x)
       var(--lamp-y),
-    var(--ink) 18%,
+    var(--ink) 55%,
     transparent
   );
 }
@@ -197,14 +207,15 @@
   --sample-length: calc(var(--head-end) - var(--photo-start));
   --slice-size: var(--face-size);
   inset-block-start: 0;
-  block-size: var(--slice-size);
+  /* Overlap the adjoining clips to cover subpixel rounding at fractional scales. */
+  block-size: calc(var(--slice-size) + var(--stroke));
 }
 .torso {
   --sample-start: var(--head-end);
   --sample-length: calc(var(--box-y) - var(--head-end));
   --slice-size: var(--torso-size);
   inset-block-start: var(--face-size);
-  block-size: var(--slice-size);
+  block-size: calc(var(--slice-size) + var(--stroke));
 }
 .box {
   --sample-start: var(--box-y);
@@ -331,10 +342,10 @@
   .frame {
     --frame-height: max(100svh, 28rem);
     --copy-scrim: linear-gradient(
-      to bottom,
-      var(--night),
-      color-mix(in srgb, var(--night) 78%, transparent) 27%,
-      transparent 68%
+      to right,
+      color-mix(in srgb, var(--night) 93%, transparent),
+      color-mix(in srgb, var(--night) 52%, transparent) 40%,
+      transparent 95%
     );
 
     grid-template:
@@ -356,10 +367,13 @@
     display: inline;
   }
   .offerCaption {
+    max-inline-size: 94%;
     margin-top: var(--s1);
     font-size: var(--small);
   }
   .stage {
+    /* Scale the bulb to the available space below the copy in the stacked composition. */
+    --shelf-inset: var(--shelf-top);
     grid-area: photo;
   }
   .canvas {
@@ -410,9 +424,7 @@
   }
   .canvas::after {
     display: block;
-    inset-inline-end: auto;
-    inset-inline-start: calc(-1 * var(--unit) * 250);
-    inline-size: 160vw;
+    inline-size: 100%;
   }
 }
 

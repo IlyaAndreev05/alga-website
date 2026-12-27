@@ -9,7 +9,7 @@ const imagePath = (name: string) => publicPath(`/images/${name}`);
 const image = (name: string) => `url("${imagePath(name)}")`;
 const portraitMedia =
   '(((32rem < width < 47.5rem) and (orientation: portrait)) or ((47.5rem <= width <= 53rem) and (height >= 48rem)) or ((22rem < width <= 32rem) and (height > 34rem)) or ((width <= 22rem) and (height > 38rem)))';
-const warehouse = 'hero-warehouse.webp';
+const warehouse = 'hero-shelves.webp';
 const photos = {
   '--warehouse': image(warehouse),
   '--landscape': image('almaz.webp'),
@@ -44,8 +44,15 @@ export default function S01() {
   return (
     <>
       <link rel="preload" as="image" href={imagePath(warehouse)} />
-      <link rel="preload" as="image" href={imagePath('almaz.webp')} media={`not ${portraitMedia}`} />
-      <link rel="preload" as="image" href={imagePath('almaz-carry.webp')} media={portraitMedia} />
+      {['almaz', 'almaz-up', 'almaz-carry', 'almaz-carry-up'].map((name) => (
+        <link
+          key={name}
+          rel="preload"
+          as="image"
+          href={imagePath(`${name}.webp`)}
+          media={name.startsWith('almaz-carry') ? portraitMedia : `not ${portraitMedia}`}
+        />
+      ))}
       <Section id="s01" className={styles.hero}>
         <div data-frame="" className={styles.frame} style={photos}>
           <Container data-intro="" className={styles.intro}>
@@ -58,13 +65,13 @@ export default function S01() {
           </Container>
           <div data-stage="" className={styles.stage}>
             <div className={styles.warehouse} data-photo-layer="warehouse" aria-hidden="true" />
+            <div data-lighting="" className={styles.lighting} aria-hidden="true" />
             <div className={styles.canvas}>
               <Portrait />
               <div id="hero-contact" tabIndex={-1} className={styles.contact}>
                 <LeadForm source="hero" />
               </div>
             </div>
-            <div data-lighting="" className={styles.lighting} aria-hidden="true" />
           </div>
         </div>
       </Section>

@@ -58,6 +58,7 @@ test('На первом экране одна кнопка консультац�
     [360, 640],
     [375, 667],
     [390, 844],
+    [430, 932],
     [512, 650],
     [568, 320],
     [600, 820],
@@ -66,6 +67,7 @@ test('На первом экране одна кнопка консультац�
     [699, 768],
     [700, 768],
     [768, 900],
+    [768, 1024],
     [812, 375],
     [960, 865],
     [970, 938],
@@ -79,6 +81,7 @@ test('На первом экране одна кнопка консультац�
     [1440, 768],
     [1440, 900],
     [1920, 900],
+    [2560, 1080],
   ]) {
     await test.step(width + '×' + height, async () => {
       await page.setViewportSize({ width, height });
@@ -87,11 +90,13 @@ test('На первом экране одна кнопка консультац�
           await document.fonts.ready;
           await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const person = section.querySelector('[data-photo-layer=person]')!;
+          const canvas = person.parentElement!;
           const box = person.querySelector('[data-photo-part=box] > :first-child')!;
           const face = person.querySelector('[data-photo-part=face] > :first-child')!;
           const light = section.querySelector('[data-lighting]')!;
           const warehouse = section.querySelector('[data-photo-layer=warehouse]')!;
           const photo = getComputedStyle(warehouse);
+          const lamp = getComputedStyle(light, '::after');
           const level = (el: Element) => parseInt(getComputedStyle(el).zIndex) || 0;
           return {
             scroll: window.scrollY,
@@ -100,10 +105,16 @@ test('На первом экране одна кнопка консультац�
               warehouse: level(warehouse),
               light: level(light),
               person: level(person),
+              fallback: Number(getComputedStyle(canvas, '::before').zIndex),
+              counter: Number(getComputedStyle(canvas, '::after').zIndex),
             },
             gradient: getComputedStyle(light).backgroundImage,
             backdrop: {
               image: photo.backgroundImage,
+              position: photo.backgroundPosition,
+              lampImage: lamp.backgroundImage,
+              lampPosition: lamp.backgroundPosition,
+              overlay: light.getBoundingClientRect().toJSON(),
               size: photo.backgroundSize,
               bounds: warehouse.getBoundingClientRect().toJSON(),
             },
@@ -122,7 +133,11 @@ test('На первом экране одна кнопка консультац�
         ),
       );
       expect(gradient).toContain('linear-gradient');
-      expect(backdrop.image).toContain('/images/hero-warehouse.webp');
+      expect(gradient).not.toContain('url(');
+      expect(backdrop.image).toContain('/images/hero-shelves.webp');
+      expect(backdrop.overlay).toEqual(backdrop.bounds);
+      expect(backdrop.lampImage).toBe(backdrop.image);
+      expect(backdrop.lampPosition).toBe(backdrop.position);
       expect(backdrop.size).toBe('cover');
       expect(backdrop.bounds.left).toBe(0);
       expect(backdrop.bounds.top).toBeCloseTo(0, 0);
@@ -130,6 +145,8 @@ test('На первом экране одна кнопка консультац�
       expect(backdrop.bounds.height).toBeGreaterThanOrEqual(height);
       expect(layers.warehouse).toBeLessThan(layers.light);
       expect(layers.light).toBeLessThan(layers.person);
+      expect(layers.counter).toBeLessThan(layers.fallback);
+      expect(layers.fallback).toBeLessThanOrEqual(layers.person);
 
       // Measure against the actual image slices, independently of the CSS positioning variables.
       expect(source).toMatch(/almaz(-carry)?\.webp/);
