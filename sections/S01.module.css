@@ -317,3 +317,16 @@
     display: none;
   }
 }
+
+.introAction:global(.btn) {
+  display: none;
+}
+.contact {
+  scroll-margin-top: calc(var(--nav-height) + var(--s1));
+}
+@media (width <= 64rem), (height < 47rem) {
+  .introAction:global(.btn) {
+    display: inline-flex;
+    margin-block: var(--s1) var(--s2);
+  }
+}

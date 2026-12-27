@@ -1,4 +1,5 @@
 import { Container, Heading, Section } from '@/components/ui/Primitives';
+import { LinkButton } from '@/components/ui/Action';
 import { publicPath } from '@/lib/paths';
 import styles from './S01.module.css';
 
@@ -21,6 +22,9 @@ export default function S01() {
             ))}
           </Heading>
           <p className={styles.offerCaption}>{site.offerCaption}</p>
+          <LinkButton href="#hero-contact" variant="primary" className={styles.introAction}>
+            Получить консультацию
+          </LinkButton>
         </Container>
         <div data-stage="" className={styles.stage}>
           <picture>
@@ -60,7 +64,7 @@ export default function S01() {
               fetchPriority="low"
             />
           </picture>
-          <div className={styles.contact}>
+          <div id="hero-contact" tabIndex={-1} className={styles.contact}>
             <LeadForm source="hero" />
           </div>
         </div>

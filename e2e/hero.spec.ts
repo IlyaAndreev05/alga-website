@@ -109,7 +109,7 @@ test('Лицо отделено от текста и шапки, форма ос
       Math.max(head.x - title.x - title.width, head.y - title.y - title.height),
       width + '×' + height,
     ).toBeGreaterThan(3);
-    if (width === 390 || width === 1280) await expect(form).toBeInViewport({ ratio: 1 });
+    if (width === 1280) await expect(form).toBeInViewport({ ratio: 1 });
     const fullyInside = () =>
       form.evaluate((element) => {
         const box = element.getBoundingClientRect();
@@ -138,5 +138,23 @@ test('Лицо отделено от текста и шапки, форма ос
     const button = form.getByRole('button', { name: 'Получить консультацию' });
     await button.scrollIntoViewIfNeeded();
     await expect(button).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('На коротком экране можно перейти к консультации с первого экрана', async ({ page }) => {
+  for (const [width, height] of [
+    [320, 480],
+    [375, 667],
+    [512, 650],
+    [640, 720],
+    [812, 375],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const action = page.locator('#s01').getByRole('link', { name: 'Получить консультацию' });
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await action.click();
+    await expect(page.locator('#hero-contact')).toBeFocused();
+    await expect(page.locator('#hero-contact input[name=contact]')).toBeInViewport();
   }
 });
