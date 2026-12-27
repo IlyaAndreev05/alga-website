@@ -99,6 +99,7 @@
 .phone {
   display: grid;
   align-content: center;
+  text-align: center;
   min-height: var(--target);
   white-space: nowrap;
   line-height: var(--leading-tight);
@@ -119,9 +120,12 @@
 .menu {
   display: none;
 }
-@media (width > 62.5rem) {
-  .mast nav :global(.btn),
-  .messengers span {
+.tools .messengers span {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .mast nav .messengers,
+  .mast nav :global(.btn) {
     display: none;
   }
 }
@@ -142,7 +146,7 @@
     --bar-height: 3.75rem;
     gap: var(--space-xs);
   }
-  .mast .tools :global(.btn),
+  .tools :global(.btn) span,
   .mast nav {
     display: none;
   }
@@ -162,6 +166,16 @@
     max-height: calc(100dvh - var(--nav-height) - var(--s2));
     overflow-y: auto;
     border-radius: var(--radius);
+  }
+  .mast .tools :global(.btn) {
+    width: var(--target);
+    padding: 0;
+  }
+}
+@media (width < 40rem) {
+  .mast .tools :global(.btn),
+  .tools .messengers {
+    display: none;
   }
   .messengers {
     flex-wrap: wrap;

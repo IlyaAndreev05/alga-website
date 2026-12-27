@@ -138,6 +138,25 @@ export function Header() {
     };
   }, [open]);
 
+  const messengerLinks = (
+    <div className={h.messengers}>
+      {messengers.map(({ label, href, Icon }) => (
+        <LinkButton
+          key={label}
+          variant="plain"
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={label}
+          title={label}
+          onClick={() => setOpen(false)}
+        >
+          <Icon size="var(--icon-md)" aria-hidden />
+          <span>{label}</span>
+        </LinkButton>
+      ))}
+    </div>
+  );
   const actions = (
     <>
       <LinkButton
@@ -183,26 +202,11 @@ export function Header() {
               {label}
             </a>
           ))}
-          <div className={h.messengers}>
-            {messengers.map(({ label, href, Icon }) => (
-              <LinkButton
-                key={label}
-                variant="plain"
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                title={label}
-                onClick={() => setOpen(false)}
-              >
-                <Icon size="var(--icon-md)" aria-hidden />
-                <span>{label}</span>
-              </LinkButton>
-            ))}
-          </div>
+          {messengerLinks}
           {actions}
         </nav>
         <div className={h.tools}>
+          {messengerLinks}
           <a className={h.phone} href={site.headerPhoneHref} onClick={() => setOpen(false)}>
             <span>{site.headerPhone}</span>
             <small>{site.hours}</small>

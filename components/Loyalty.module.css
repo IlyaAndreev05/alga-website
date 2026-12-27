@@ -18,7 +18,8 @@
 }
 .program li {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto auto;
+  justify-content: center;
   gap: var(--s1);
   align-items: center;
   padding: var(--s2);
@@ -46,11 +47,5 @@
 @media (width < 44rem) {
   .program ol {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .program li {
-    grid-template-columns: minmax(0, 5rem) 1fr auto;
-  }
-  .program svg {
-    grid-column: 1;
   }
 }

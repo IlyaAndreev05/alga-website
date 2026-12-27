@@ -1,7 +1,13 @@
 .layout {
   display: grid;
+  align-items: center;
   justify-items: center;
-  gap: var(--s3);
+  gap: var(--s4);
+}
+.intro {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
   text-align: center;
 }
 .layout p {
@@ -9,7 +15,7 @@
   margin: 0;
 }
 .scene {
-  width: min(100%, 54rem);
+  width: min(100%, 36rem);
   position: relative;
 }
 .scene > svg {
@@ -29,4 +35,13 @@
 }
 .pause:hover {
   background: var(--orange);
+}
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .intro {
+    justify-items: start;
+    text-align: left;
+  }
 }

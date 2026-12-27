@@ -12,7 +12,6 @@ import S11 from '@/sections/S11';
 import S12 from '@/sections/S12';
 import S13 from '@/sections/S13';
 import S14 from '@/sections/S14';
-import S15 from '@/sections/S15';
 import S16 from '@/sections/S16';
 import S17 from '@/sections/S17Home';
 import S18 from '@/sections/S18';
@@ -42,7 +41,6 @@ const sections = {
   S12,
   S13,
   S14,
-  S15,
   S16,
   S17,
   S18,

@@ -117,10 +117,16 @@ export default function S17Home() {
   return (
     <Section id="s17" aria-labelledby="s17-title">
       <Container className={s.layout}>
-        <Heading level={2} id="s17-title">
-          {t.title}
-        </Heading>
-        <p>{t.copy}</p>
+        <div className={s.intro}>
+          <Heading level={2} id="s17-title">
+            {t.title}
+          </Heading>
+          <p>{t.copy}</p>
+          <LinkButton href={contactPath}>
+            {t.cta}
+            <ArrowRight size="var(--icon-md)" aria-hidden />
+          </LinkButton>
+        </div>
         <div className={s.scene}>
           <svg
             ref={svg}
@@ -191,10 +197,6 @@ export default function S17Home() {
             </IconButton>
           )}
         </div>
-        <LinkButton href={contactPath}>
-          {t.cta}
-          <ArrowRight size="var(--icon-md)" aria-hidden />
-        </LinkButton>
       </Container>
     </Section>
   );
