@@ -40,6 +40,7 @@ export default function LeadForm({ source = 'hero', details = '', intent }: Prop
           request={request}
           ready={isReady}
           showStatus={source !== 'hero'}
+          fieldsClass={source === 'hero' ? styles.heroFields : undefined}
           contact={register('contact')}
           consent={register('consent')}
           errors={errors}

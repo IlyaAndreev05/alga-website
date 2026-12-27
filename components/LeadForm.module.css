@@ -15,6 +15,16 @@
   border-radius: var(--radius-sm);
   align-content: space-evenly;
 }
+.heroFields {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--space-xs) / 2);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: var(--space-xs);
+}
+
 .form > strong {
   font-family: var(--font);
   font-weight: var(--weight-medium);

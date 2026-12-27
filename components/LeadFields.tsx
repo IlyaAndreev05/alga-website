@@ -118,6 +118,7 @@ type FieldsProps = {
   consentClass: string;
   ready?: boolean;
   showStatus?: boolean;
+  fieldsClass?: string;
 };
 
 export function LeadFields({
@@ -128,11 +129,12 @@ export function LeadFields({
   consentClass,
   ready = true,
   showStatus = true,
+  fieldsClass,
 }: FieldsProps) {
   const { prefix, state, cta } = request;
   const consentId = `${prefix}-consent`;
   const pending = state === 'pending';
-  return (
+  const fields = (
     <>
       <InputField
         {...contact}
@@ -171,6 +173,11 @@ export function LeadFields({
           {errors.consent.message}
         </p>
       )}
+    </>
+  );
+  return (
+    <>
+      {fieldsClass ? <div className={fieldsClass}>{fields}</div> : fields}
       <Button
         variant="primary"
         type="submit"

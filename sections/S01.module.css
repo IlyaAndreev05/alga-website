@@ -13,6 +13,7 @@
   align-items: center;
   /* Keep both poses at the same scale and position. */
   --landscape-width: clamp(68.75rem, 150svh, 106vw);
+  --box-bottom: calc(var(--landscape-width) * 964 / 1536);
   --photo-inset: max(0rem, calc((100% - max(90rem, var(--landscape-width))) / 2));
   --content-inset: calc((100% - var(--container)) / 2);
 }
@@ -52,6 +53,7 @@
   width: var(--landscape-width);
   min-height: calc(var(--landscape-width) * 1024 / 1536);
   margin-inline-end: var(--photo-inset);
+  margin-top: min(0rem, calc(100svh - var(--box-bottom) - var(--space-xs)));
   display: flow-root;
   overflow: clip;
 }
@@ -79,11 +81,15 @@
   left: calc(100% * 857 / 1536);
   width: calc(100% * 608 / 1536);
   margin-top: calc(100% * 574 / 1536);
-  --face-ratio: 608 / 390;
+  height: calc(var(--landscape-width) * 390 / 1536);
 }
 .contact form {
   width: 100%;
-  aspect-ratio: var(--face-ratio);
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  padding: clamp(var(--space-xs), 1.15vw, var(--s2));
+  gap: var(--space-xs);
   background: transparent;
   border-radius: 0;
 }
@@ -114,11 +120,12 @@
   }
   .stage {
     --landscape-width: clamp(31rem, 139vw, 47rem);
+    --box-bottom: calc(var(--landscape-width) * 1250 / 1122);
     min-height: calc(var(--landscape-width) * 1310 / 1122);
     margin-inline: 0;
   }
   .contact {
-    --face-ratio: 718 / 424;
+    height: calc(var(--landscape-width) * 424 / 1122);
     left: calc(100% * 198 / 1122);
     width: calc(100% * 718 / 1122);
     margin-top: calc(100% * 826 / 1122);
@@ -170,7 +177,7 @@
   .stage {
     --landscape-width: min(84vw, 47rem);
     margin-inline: 0 calc(27% - var(--landscape-width) * 565 / 1122);
-    margin-top: var(--s4);
+    margin-top: min(var(--s4), calc(100svh - var(--box-bottom) - var(--space-xs)));
   }
   .base {
     mask-image:
@@ -210,8 +217,8 @@
 /* Scale the photograph and its box coordinates as one composition. */
 @media (width < 43.75rem) {
   .stage {
-    --landscape-width: clamp(27rem, 132vw, 42rem);
-    margin-top: calc(-1 * var(--s2));
+    --landscape-width: clamp(28.5rem, 132vw, 42rem);
+    margin-top: min(15rem, calc(100svh - var(--box-bottom) - var(--space-xs)));
   }
   .intro h1 {
     font-size: clamp(1.7rem, 7vw, var(--hero-title));
@@ -228,13 +235,14 @@
   .stage {
     --landscape-width: clamp(43rem, 148svh, 84vw);
     min-height: calc(var(--landscape-width) * 1024 / 1536);
-    margin: 0;
+    margin-inline: 0;
+    --box-bottom: calc(var(--landscape-width) * 964 / 1536);
   }
   .base {
     aspect-ratio: 1536 / 1024;
   }
   .contact {
-    --face-ratio: 608 / 390;
+    height: calc(var(--landscape-width) * 390 / 1536);
     left: calc(100% * 857 / 1536);
     width: calc(100% * 608 / 1536);
     margin-top: calc(100% * 574 / 1536);
@@ -268,12 +276,58 @@
   .stage {
     --landscape-width: clamp(27rem, 81vw, 37rem);
     left: calc(59% - var(--landscape-width) * 557 / 1122);
-    margin-top: clamp(8.5rem, 23vw, 10.5rem);
+    margin-top: min(clamp(8.5rem, 23vw, 10.5rem), calc(100svh - var(--box-bottom) - var(--space-xs)));
   }
   .base {
     mask-image:
       linear-gradient(to right, transparent, var(--ink) 14%),
       linear-gradient(transparent, var(--ink) 13%);
     mask-composite: intersect;
+  }
+}
+
+@media (width < 32rem) {
+  .main .frame {
+    display: grid;
+    padding-top: 0;
+  }
+  .main .intro:global(.wrap) {
+    align-self: start;
+    padding-top: calc(var(--nav-height) + var(--s1));
+  }
+}
+
+@media (height < 38rem) and (width < 43.75rem) {
+  .intro:global(.wrap) h1 {
+    font-size: clamp(1.25rem, 5.3vw, 1.75rem);
+  }
+  .offerCaption {
+    font-size: var(--small);
+  }
+}
+
+/* A narrow box has room for the fields and the labelled action. */
+.contact {
+  container-type: inline-size;
+}
+@container (width < 23rem) {
+  .contact form {
+    padding: var(--space-xs) var(--s1);
+  }
+  .contact label {
+    font-size: var(--caption);
+    line-height: var(--leading-tight);
+  }
+  .contact form input:not([type='checkbox']) {
+    min-height: var(--target);
+    padding-block: var(--space-xs);
+  }
+}
+@container (width < 18.5rem) {
+  .contact form {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .contact form > strong {
+    display: none;
   }
 }

@@ -72,10 +72,18 @@ test('На главной и у партнёров одинаковые уров
 test('Форма и сообщения остаются на коробке на коротких экранах', async ({ page }) => {
   for (const [width, height] of [
     [320, 480],
+    [320, 568],
+    [360, 640],
+    [375, 667],
     [390, 844],
+    [512, 650],
+    [640, 720],
+    [699, 768],
     [812, 375],
     [1024, 600],
     [1280, 720],
+    [1440, 768],
+    [1920, 900],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
@@ -89,6 +97,11 @@ test('Форма и сообщения остаются на коробке на
     expect(original.x).toBeCloseTo(frame.x + (portrait ? 198 : 857) * scale, 0);
     expect(original.y).toBeCloseTo(frame.y + (portrait ? 826 : 574) * scale, 0);
     expect(original.width).toBeCloseTo((portrait ? 718 : 608) * scale, 0);
+    expect(original.height).toBeCloseTo((portrait ? 424 : 390) * scale, 0);
+    await expect(form, width + '×' + height).toBeInViewport({ ratio: 1 });
+    await expect(form.getByRole('button', { name: 'Получить консультацию' })).toBeInViewport({
+      ratio: 1,
+    });
     await hero.locator('input[name=contact]').fill('invalid');
     await expect(hero.locator('input[name=contact]')).toHaveAttribute('aria-invalid', 'true');
     const invalid = (await form.boundingBox())!;
@@ -96,5 +109,9 @@ test('Форма и сообщения остаются на коробке на
     expect(invalid.x - invalidFrame.x).toBeCloseTo(original.x - frame.x, 0);
     expect(invalid.y - invalidFrame.y).toBeCloseTo(original.y - frame.y, 0);
     expect(invalid.width).toBeCloseTo(original.width, 0);
+    expect(invalid.height).toBeCloseTo(original.height, 0);
+    await expect(form.getByRole('button', { name: 'Получить консультацию' })).toBeInViewport({
+      ratio: 1,
+    });
   }
 });
