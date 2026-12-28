@@ -5,4 +5,4 @@
 :HL["/alga-website/_next/static/chunks/18cq47r1609ow.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"contacts","h":96,"c":"$Q2"}]]
-0:{"b":"t2QF0ckihcyzpULh0Uncp","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"qS5I91jR2NqiZdsjGEE0E","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
