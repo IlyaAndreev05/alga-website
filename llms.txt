@@ -1,0 +1,25 @@
+# АЛГА — фулфилмент в Казани
+
+> Фулфилмент в Казани для Wildberries и Ozon. Поставки FBO, сборка заказов FBS, хранение и кросс-докинг. Посмотрите склад и рассчитайте стоимость партии.
+
+## Страницы и статьи
+
+- [АЛГА — фулфилмент в Казани](https://ilyaandreev05.github.io/alga-website/)
+- [Поставки FBO из Казани](https://ilyaandreev05.github.io/alga-website/fbo/)
+- [Сборка заказов FBS](https://ilyaandreev05.github.io/alga-website/fbs/)
+- [Хранение товаров в Казани](https://ilyaandreev05.github.io/alga-website/storage/)
+- [Упаковка для Wildberries и Ozon](https://ilyaandreev05.github.io/alga-website/packing/)
+- [Тарифы фулфилмента FBO и FBS](https://ilyaandreev05.github.io/alga-website/prices/)
+- [Документы для работы с АЛГА](https://ilyaandreev05.github.io/alga-website/documents/)
+- [Калькулятор фулфилмента FBO и FBS](https://ilyaandreev05.github.io/alga-website/calculator/)
+- [Сравнение расходов на склад](https://ilyaandreev05.github.io/alga-website/warehouse-costs/)
+- [Для партнёров](https://ilyaandreev05.github.io/alga-website/partners/)
+- [Контакты АЛГА — склад в Казани](https://ilyaandreev05.github.io/alga-website/contacts/)
+- [Блог АЛГА](https://ilyaandreev05.github.io/alga-website/blog/)
+- [Один день на складе АЛГА в Казани](https://ilyaandreev05.github.io/alga-website/blog/sklad-kazan/)
+- [Как два богатыря порядок на складах Казани навели](https://ilyaandreev05.github.io/alga-website/blog/alga/)
+- [Как выбрать упаковку для товара](https://ilyaandreev05.github.io/alga-website/blog/packing/)
+- [Как подготовить поставку на склад Ozon](https://ilyaandreev05.github.io/alga-website/blog/ozon/)
+- [Как отгрузить короба на Wildberries](https://ilyaandreev05.github.io/alga-website/blog/wb/)
+- [Как выбрать фулфилмент для маркетплейсов](https://ilyaandreev05.github.io/alga-website/blog/kak-vybrat-fulfilment/)
+- [Сравнение фулфилментов по цене, срокам и условиям](https://ilyaandreev05.github.io/alga-website/blog/sravnenie-fulfilmentov/)
