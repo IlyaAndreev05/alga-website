@@ -3,15 +3,7 @@ import { IconButton, LinkButton } from '@/components/ui/Action';
 import { Container, Heading } from '@/components/ui/Primitives';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  ArrowUp,
-  ArrowUpRight,
-  Calculator,
-  Menu,
-  MessageCircle,
-  UserRound,
-  X,
-} from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Calculator, Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { site } from '@/config/site';
 import { navigation as copy } from '@/config/navigation';
 import { publicPath } from '@/lib/paths';
