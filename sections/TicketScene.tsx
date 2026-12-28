@@ -14,23 +14,22 @@ function paint(track: HTMLElement, p: number) {
   const settle = ease(p, 0.82, 0.91);
   const rebound = ease(p, 0.91, 0.96);
   const leave = ease(p, 0.57, 0.82);
-  const set = (key: string, value: string | number) =>
-    track.style.setProperty(`--${key}`, String(value));
-  set('approach', 0.68 + near * 0.32 - leave * 0.4);
-  set('back', `${146 * ease(p, 0.27, 0.43)}deg`);
-  set('front', `${-150 * ease(p, 0.34, 0.5)}deg`);
-  set('left', `${-144 * ease(p, 0.42, 0.56)}deg`);
-  set('right', `${149 * ease(p, 0.48, 0.62)}deg`);
-  set('drop', `${-20 + 10 * near + 105 * leave}%`);
-  set('pitch', `${24 + 31 * near - 18 * leave}deg`);
-  set('yaw', `${-36 + 23 * near + 9 * leave}deg`);
-  set('parcel-alpha', 1 - leave);
-  set('ticket-alpha', ease(p, 0.42, 0.56));
-  set('lift', `${5 - 10 * launch + 6 * settle - rebound}svh`);
-  set('zoom', 0.09 + 0.93 * launch - 0.03 * settle + 0.01 * rebound);
-  set('turn', `${-22 + 25 * launch - 4 * settle + rebound}deg`);
-  set('tilt', `${59 * (1 - launch)}deg`);
-  set('reveal', `${65 * (1 - ease(p, 0.42, 0.65))}%`);
+  const set = (key: string, value: string | number) => track.style.setProperty(key, String(value));
+  set('--approach', 0.68 + near * 0.32 - leave * 0.4);
+  set('--back', `${146 * ease(p, 0.27, 0.43)}deg`);
+  set('--front', `${-150 * ease(p, 0.34, 0.5)}deg`);
+  set('--left', `${-144 * ease(p, 0.42, 0.56)}deg`);
+  set('--right', `${149 * ease(p, 0.48, 0.62)}deg`);
+  set('--drop', `${-20 + 10 * near + 105 * leave}%`);
+  set('--pitch', `${24 + 31 * near - 18 * leave}deg`);
+  set('--yaw', `${-36 + 23 * near + 9 * leave}deg`);
+  set('--parcel-alpha', 1 - leave);
+  set('--ticket-alpha', ease(p, 0.42, 0.56));
+  set('--lift', `${5 - 10 * launch + 6 * settle - rebound}svh`);
+  set('--zoom', 0.09 + 0.93 * launch - 0.03 * settle + 0.01 * rebound);
+  set('--turn', `${-22 + 25 * launch - 4 * settle + rebound}deg`);
+  set('--tilt', `${59 * (1 - launch)}deg`);
+  set('--reveal', `${65 * (1 - ease(p, 0.42, 0.65))}%`);
   track.toggleAttribute('data-ready', p >= 0.75);
 }
 

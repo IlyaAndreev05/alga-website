@@ -13,6 +13,7 @@ import {
   Stack,
   Text,
 } from '@/components/ui/Primitives';
+import { SelectControl } from '@/components/FormField';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { calculator } from '@/config/calculator';
 import type { Scheme } from '@/lib/calculation';
@@ -109,3 +110,15 @@ export const SchemeSelector: Story = {
   render: () => <SchemeExample />,
 };
 export const DisabledOption: Story = { render: () => <SchemeExample disabled /> };
+
+export const SelectField: Story = {
+  render: () => (
+    <Stack>
+      <label htmlFor="scheme-select">Схема работы</label>
+      <SelectControl id="scheme-select" defaultValue="FBO">
+        <option value="FBO">FBO</option>
+        <option value="FBS">FBS</option>
+      </SelectControl>
+    </Stack>
+  ),
+};

@@ -252,7 +252,7 @@
 .group summary {
   cursor: pointer;
   font-weight: var(--weight-bold);
-  font-size: 1.15em;
+  font-size: var(--subtitle);
 }
 .group > * + * {
   margin-top: var(--s2);

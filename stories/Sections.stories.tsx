@@ -1,3 +1,9 @@
+import SellerSituations from '@/sections/S06';
+import ReceivingDiscrepancies from '@/sections/S13';
+import PackagingExamples from '@/sections/S14';
+import PackagingLayers from '@/sections/S15';
+import FbsOrderFlow from '@/sections/S18';
+import WarehouseTour from '@/sections/S24';
 import Issues from '@/sections/S11';
 import Warehouse, { WarehouseFilms } from '@/sections/S21';
 import Stock from '@/sections/S23';
@@ -117,3 +123,11 @@ export const LoyaltyLevels: Story = { render: () => <LoyaltyOffer /> };
 export const Partnerships: Story = { render: () => <PartnersOffer /> };
 export const BlogVideos: Story = { render: () => <WarehouseFilms /> };
 export const SellerQuestions: Story = { render: () => <Issues /> };
+
+// Keep alternative screens available for review without changing the published landing page.
+export const ArchivedSellerSituations: Story = { render: () => <SellerSituations /> };
+export const ArchivedReceivingDiscrepancies: Story = { render: () => <ReceivingDiscrepancies /> };
+export const ArchivedPackagingExamples: Story = { render: () => <PackagingExamples /> };
+export const ArchivedPackagingLayers: Story = { render: () => <PackagingLayers /> };
+export const ArchivedFbsOrderFlow: Story = { render: () => <FbsOrderFlow /> };
+export const ArchivedWarehouseTour: Story = { render: () => <WarehouseTour /> };

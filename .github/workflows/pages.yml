@@ -37,9 +37,14 @@ jobs:
           test -s out/calculator/index.html
           test -s out/blog/index.html
           grep -q 'data-parcel' out/index.html
-          grep -q '/alga-website/images/duo.webp' out/index.html
+          grep -q 'data-photo-layer="person"' out/index.html
+          grep -q '/alga-website/images/almaz-full.webp' out/index.html
+          for frame in almaz-full almaz-full-up almaz-full-carry almaz-full-carry-up; do
+            test -s "out/images/$frame.webp"
+          done
           grep -q '/alga-website/images/team.webp' out/index.html
-          test -s out/images/alga.mp4
+          grep -q '/alga-website/video/intro.mp4' out/index.html
+          test -s out/video/intro.mp4
           grep -q 'Ильнар</span>' out/index.html
           tar -cf "$RUNNER_TEMP/site.tar" -C out .
       - uses: actions/upload-artifact@v4
