@@ -13,7 +13,7 @@ for (const route of routes)
       if (message.type() === 'error' && /hydration|react error/i.test(message.text()))
         errors.push(message.text());
     });
-    const response = await page.goto(route);
+    const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
     expect(response?.ok()).toBe(true);
     await expect(page.locator('main')).toBeVisible();
     await expect(page.locator('h1')).toHaveCount(1);
@@ -34,8 +34,12 @@ test('Клавиатура и расчёт FBS', async ({ page }) => {
   await expect(page.locator('[inert] #s08')).toHaveCount(0, { timeout: 30000 });
   const calc = page.locator('#s08');
   const fbs = calc.getByRole('radio', { name: 'FBS' });
+  await expect(calc.getByRole('heading', { name: /Ваш товар/, level: 2 })).toBeVisible();
   await fbs.focus();
   await fbs.press('Space');
+  await expect(
+    calc.getByRole('heading', { name: 'Обработка заказов со склада АЛГА', level: 2 }),
+  ).toBeVisible();
   const weekly = calc.getByLabel(/Отгрузки за неделю/);
   await weekly.fill('1000');
   await calc.getByLabel(/Объём единицы/).fill('0,5');
@@ -109,7 +113,7 @@ test('Логотип светлеет при наведении без сдви�
 test('Обсуждение сметы на главной', async ({ page }) => {
   await page.goto('/');
   const calc = page.locator('#s08');
-  await calc.getByLabel(/Количество товара/).fill('100');
+  await calc.getByRole('textbox', { name: /Количество товара/ }).fill('100');
   await calc.getByText('Как определить габарит товара?').click();
   await expect(calc.getByText(/Сложите длину/)).toBeVisible();
   await calc.locator('summary').filter({ hasText: 'Доставка' }).click();
@@ -130,6 +134,107 @@ test('Обсуждение сметы на главной', async ({ page }) => 
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(request).toBeFocused();
+});
+
+test('Крупная поставка: обычный вид, фокус и общий диалог', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const cta = page.getByRole('link', { name: 'Рассчитать крупную поставку' });
+  const dialog = page.getByRole('dialog', { name: 'Рассчитать крупную поставку' });
+  await expect(cta).toHaveAttribute('href', '/contacts/#contact-channels');
+  await cta.scrollIntoViewIfNeeded();
+  await expect(cta).toHaveCSS('box-shadow', 'none');
+  const background = await cta.evaluate((el) => getComputedStyle(el).backgroundColor);
+  if (test.info().project.name === 'chromium') {
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('#s20').screenshot({ path: test.info().outputPath('bulk-mobile.png') });
+  }
+  await cta.hover();
+  await page.mouse.down();
+  await expect(cta).toHaveCSS('transform', 'none');
+  await page.mouse.up();
+  await expect(dialog.getByRole('textbox', { name: /Телефон или email/ })).toBeVisible();
+  await expect(page).toHaveURL('/');
+  await dialog.getByRole('button', { name: 'Закрыть' }).click();
+  await expect(cta).toBeFocused();
+  await page.mouse.move(0, 0);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(cta).toBeFocused();
+  await expect(cta).toHaveCSS('outline-style', 'none');
+  await expect(cta).toHaveCSS('box-shadow', 'none');
+  await expect(cta).toHaveCSS('text-decoration-line', 'underline');
+  await expect(cta).toHaveCSS('background-color', background);
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(cta).toBeFocused();
+});
+
+test('Плавающие кнопки используют стекло шапки без светлой кромки', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo({ top: window.innerHeight, behavior: 'instant' }));
+  const top = page.getByRole('button', { name: 'Наверх' });
+  const chat = page.getByRole('button', { name: 'Чат с менеджером в разработке' });
+  await expect(top).toBeVisible();
+  await expect(chat).toBeVisible();
+  await expect(chat).toBeDisabled();
+  const glass = await page.locator('header > .wrap').evaluate((mast) => {
+    const style = getComputedStyle(mast, '::before');
+    return [style.backgroundColor, style.backdropFilter, style.boxShadow];
+  });
+  for (const button of [chat, top]) {
+    await expect(button).toHaveCSS('background-color', glass[0]);
+    await expect(button).toHaveCSS('backdrop-filter', glass[1]);
+    await expect(button).toHaveCSS('box-shadow', glass[2]);
+  }
+  await top.click();
+  await expect(page.locator('header [data-home-link]')).toBeFocused();
+});
+
+test('Иконка гирлянды не сжимается и не подпрыгивает при нажатии', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Гирлянда' });
+  const icon = button.locator('svg');
+  await button.hover();
+  await page.mouse.down();
+  await expect(icon).toHaveCSS('transform', 'none');
+  await page.mouse.up();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(icon).toHaveCSS('animation-name', 'none');
+});
+
+test.describe('Главная без JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('ссылка открывает контакты без запуска приложения для звонков', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Рассчитать крупную поставку' }).click();
+    await expect(page).toHaveURL('/contacts/#contact-channels');
+    const channels = page.locator('#contact-channels');
+    await expect(channels.locator('a[href^="tel:"]')).toBeVisible();
+    await expect(channels.locator('a[href^="mailto:"]')).toBeVisible();
+    await expect(channels.getByRole('link', { name: 'Написать в MAX' })).toBeVisible();
+  });
+
+  test('калькулятор оставляет ссылку на тарифы, но не предлагает ввод без JavaScript', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const calc = page.locator('#s08');
+    await expect(calc.getByRole('heading', { name: 'Калькулятор фулфилмента' })).toBeVisible();
+    await expect(calc.getByRole('link', { name: 'Тарифы и услуги' })).toBeVisible();
+    const quantity = calc.locator('[inert] input[id$="items"]');
+    await expect(quantity).toHaveCount(1);
+    expect(
+      await quantity.evaluate((input) => {
+        input.focus();
+        return document.activeElement === input;
+      }),
+    ).toBe(false);
+  });
 });
 
 test('MAX и единый номер в подвале', async ({ page }) => {
@@ -204,14 +309,18 @@ test('Ноутбук следует за мышью за пределами ил
 test('Поля строки услуг имеют общий нижний край при ошибке количества', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/calculator/');
-  const quantity = page.getByLabel(/Количество товара/);
+  await page.evaluate(() => document.fonts.ready);
+  const quantity = page.getByRole('textbox', { name: /Количество товара/ });
   const size = page.getByLabel('Габарит товара');
   for (const value of ['2', '0']) {
     await quantity.fill(value);
     await expect(quantity).toHaveAttribute('aria-invalid', String(value === '0'));
-    const a = await quantity.boundingBox(),
-      b = await size.boundingBox();
-    expect(Math.abs(a!.y + a!.height - b!.y - b!.height)).toBeLessThan(1);
+    await expect
+      .poll(async () => {
+        const [a, b] = await Promise.all([quantity.boundingBox(), size.boundingBox()]);
+        return a && b ? Math.abs(a.y + a.height - b.y - b.height) : Infinity;
+      })
+      .toBeLessThan(1);
   }
 });
 test('Поиск услуг прощает опечатку и позволяет собрать смету', async ({ page }) => {

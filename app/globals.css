@@ -155,7 +155,7 @@ h3,
 .btn.outline:where(:hover, :focus-visible):not(:disabled) {
   box-shadow: inset 0 0 0 var(--stroke-strong) var(--paper);
 }
-.btn:where(:hover, :focus-visible):not(:disabled) {
+.btn:where(:hover):not(:disabled) {
   background-color: var(--hover-bg);
 }
 .btn:disabled {
@@ -250,10 +250,6 @@ select option {
 }
 .btn:focus-visible {
   outline-color: var(--ink);
-  box-shadow: 0 0 0 var(--space-xs) var(--paper);
-}
-.btn:active:not(:disabled) {
-  transform: translateY(var(--stroke));
 }
 .btn[aria-busy='true'] {
   cursor: progress;

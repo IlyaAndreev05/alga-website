@@ -1,4 +1,5 @@
 .control {
+  display: grid;
   position: relative;
   min-width: 0;
 }

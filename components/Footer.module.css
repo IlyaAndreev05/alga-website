@@ -103,14 +103,11 @@
   color: var(--glass-link);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-shadow);
-  transition:
-    color var(--motion-fast) var(--ease),
-    background-color var(--motion-fast) var(--ease);
+  box-shadow: var(--shadow);
+  transition: color var(--motion-fast) var(--ease);
 }
 .top:is(:hover, :focus-visible) {
   color: var(--paper);
-  background: color-mix(in srgb, var(--glass-surface) 75%, var(--night));
 }
 .top:focus-visible {
   outline-color: var(--orange);
@@ -168,10 +165,10 @@
   font-size: var(--small);
   border-radius: var(--radius-md);
   padding: var(--s1) var(--s2);
-  background: color-mix(in srgb, var(--glass-surface) 75%, var(--night));
+  background: var(--glass-surface);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow);
   color: var(--paper);
   visibility: hidden;
 }

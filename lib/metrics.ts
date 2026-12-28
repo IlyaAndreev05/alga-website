@@ -85,6 +85,7 @@ let state: AnalyticsState = 'disabled';
 let expires = 0;
 let timer: number | undefined;
 let started = false;
+let loaded = false;
 let script: HTMLScriptElement | undefined;
 let bootstrap: Tag | undefined;
 let generation = 0;
@@ -235,7 +236,6 @@ function stop(clear: boolean) {
     script.remove();
     script = undefined;
   }
-  if (bootstrap?.a) bootstrap.a.length = 0;
   if (active) {
     try {
       host.ym?.(analytics.id, 'destruct');
@@ -243,8 +243,11 @@ function stop(clear: boolean) {
       /* Do not interrupt withdrawal. */
     }
   }
-  if (host.ym === bootstrap) delete host.ym;
-  bootstrap = undefined;
+  if (!loaded && bootstrap) {
+    if (bootstrap.a) bootstrap.a.length = 0;
+    if (host.ym === bootstrap) delete host.ym;
+    bootstrap = undefined;
+  }
   if (clear) clearIdentifiers();
   policy?.remove();
   policy = undefined;
@@ -278,6 +281,29 @@ function hit() {
   }
 }
 
+function initialize() {
+  const ym = (window as Host).ym;
+  if (started || !ym || !permitted()) return;
+  try {
+    ym(analytics.id, 'init', {
+      defer: true,
+      ssr: true,
+      sendTitle: false,
+      webvisor: analytics.webvisor,
+      clickmap: false,
+      trackLinks: false,
+      accurateTrackBounce: false,
+      trackHash: false,
+      url: publicPath(current || '/'),
+      referrer: '',
+    });
+    started = true;
+    hit();
+  } catch {
+    stop(false);
+  }
+}
+
 function start() {
   if (started || script || !permitted()) return;
   const host = window as Host;
@@ -286,6 +312,11 @@ function start() {
   policy.name = 'referrer';
   policy.content = 'no-referrer';
   document.head.appendChild(policy);
+  if (loaded && host.ym) {
+    initialize();
+    return;
+  }
+  loaded = false;
   if (!host.ym) {
     const queue: Tag = (...args) => {
       queue.a?.push(args);
@@ -304,25 +335,15 @@ function start() {
     if (token === generation) stop(false);
   };
   tag.onload = () => {
-    if (token !== generation || started || !permitted() || !host.ym || host.ym === bootstrap) return;
-    try {
-      host.ym(analytics.id, 'init', {
-        defer: true,
-        ssr: true,
-        sendTitle: false,
-        webvisor: analytics.webvisor,
-        clickmap: false,
-        trackLinks: false,
-        accurateTrackBounce: false,
-        trackHash: false,
-        url: publicPath(current || '/'),
-        referrer: '',
-      });
-      started = true;
-      hit();
-    } catch {
+    if (token !== generation || !permitted()) return;
+    if (!host.ym) {
       stop(false);
+      return;
     }
+    // The SDK can handle the queue without replacing the original ym function.
+    loaded = true;
+    bootstrap = undefined;
+    initialize();
   };
   document.head.appendChild(tag);
 }

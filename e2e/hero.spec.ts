@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 test('Контакты, реакция Алмаза и экскурсия', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('header a[href="tel:+79534816249"]')).toBeVisible();
+  await expect(page.locator('header a[href="tel:+79053725465"]').first()).toBeVisible();
   await expect(page.locator('footer a[href="tel:+79053725465"]')).toBeVisible();
   await page.locator('#s01 input[name=contact]').focus();
   await expect(page.locator('#s01 [data-photo-layer=person] > :only-child')).toHaveCSS(

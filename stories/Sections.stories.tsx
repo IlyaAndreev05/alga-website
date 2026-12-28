@@ -118,7 +118,22 @@ export const Inventory: Story = {
   },
   render: () => <Stock />,
 };
-export const Containers: Story = { render: () => <Bulk /> };
+export const Containers: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'На оранжевом фоне используется стандартная тёмная кнопка. Она открывает общий контактный диалог; без JavaScript ссылка ведёт к каналам связи.',
+      },
+    },
+  },
+  render: () => (
+    <>
+      <LeadDialog />
+      <Bulk />
+    </>
+  ),
+};
 export const LoyaltyLevels: Story = { render: () => <LoyaltyOffer /> };
 export const Partnerships: Story = { render: () => <PartnersOffer /> };
 export const BlogVideos: Story = { render: () => <WarehouseFilms /> };
