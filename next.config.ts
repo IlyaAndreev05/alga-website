@@ -1,4 +1,3 @@
-import bundleAnalyzer from '@next/bundle-analyzer';
 import type { NextConfig } from 'next';
 import { indexable } from './config/indexing';
 const redirects = [
@@ -38,4 +37,10 @@ const config: NextConfig = {
           permanent: false,
         })),
 };
-export default bundleAnalyzer({ enabled: process.env.ANALYZE === 'true', openAnalyzer: false })(config);
+export default async function nextConfig(): Promise<NextConfig> {
+  if (process.env.ANALYZE !== 'true') return config;
+
+  // Production installs omit this dev-only plugin, so load it only for analysis.
+  const { default: bundleAnalyzer } = await import('@next/bundle-analyzer');
+  return bundleAnalyzer({ enabled: true, openAnalyzer: false })(config);
+}
