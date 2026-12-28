@@ -1,4 +1,4 @@
-const enabled: boolean = false;
+const enabled = process.env.NEXT_PUBLIC_ALGA_METRIKA === '1';
 const webvisor: boolean = false;
 const days = 180;
 const storageKey = 'alga:analytics-choice';

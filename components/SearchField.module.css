@@ -24,16 +24,14 @@
   overscroll-behavior: contain;
   background: var(--paper);
   box-shadow: var(--shadow);
-  padding: var(--space-xs);
   border-radius: var(--radius-sm);
   border: var(--field-border-width) solid var(--field-edge);
 }
 .list > div {
   display: grid;
   align-items: center;
-  padding: var(--s1);
+  padding: var(--s1) calc(var(--s1) + var(--space-xs));
   min-height: var(--target);
-  border-radius: max(0rem, calc(var(--radius-sm) - var(--space-xs) - var(--field-border-width)));
   cursor: pointer;
   font-size: var(--small);
 }

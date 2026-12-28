@@ -9,6 +9,7 @@ const redirects = [
 ];
 const exporting = process.env.STATIC_EXPORT === '1';
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_ALGA_METRIKA: indexable ? '1' : '0' },
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || '',
   ...(exporting ? { output: 'export', images: { unoptimized: true } } : {}),
   devIndicators: false,
