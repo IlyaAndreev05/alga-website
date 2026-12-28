@@ -265,7 +265,6 @@ function BackToTop() {
       </span>
       <IconButton
         className={styles.top}
-
         aria-label={copy.top}
         title={copy.top}
         onClick={() => {
