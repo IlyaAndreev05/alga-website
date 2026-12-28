@@ -10,6 +10,7 @@ vi.mock('@/config/analytics', async (importOriginal) => {
 let metrics: typeof Metrics;
 let unbind: () => void;
 const counter = 115217323;
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const vendorScript = () => document.querySelector<HTMLScriptElement>('script[src*="mc.yandex.ru"]');
 
 beforeEach(async () => {
@@ -45,7 +46,7 @@ it('sends one hit after consent with the same ym function and stops on withdrawa
   ]);
   expect(dispatch.mock.calls[0][0][2]).toMatchObject({ defer: true, webvisor: false });
   expect(dispatch.mock.calls[1][0].slice(2)).toEqual([
-    '/',
+    `${basePath}/`,
     { referer: '', title: '', params: { page_id: 'home' } },
   ]);
   metrics.recordPage('/?contact=private#pricing');
@@ -66,7 +67,7 @@ it('sends one hit after consent with the same ym function and stops on withdrawa
     'init',
     'hit',
   ]);
-  expect(dispatch.mock.calls[4][0][2]).toBe('/calculator');
+  expect(dispatch.mock.calls[4][0][2]).toBe(`${basePath}/calculator`);
 });
 
 it('does not initialize if consent is revoked before the script finishes', () => {
