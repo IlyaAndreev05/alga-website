@@ -10,7 +10,7 @@ import { EstimateActions } from '@/components/EstimateActions';
 import { InputField } from '@/components/FormField';
 
 import Link from 'next/link';
-import { useId, useState, useRef } from 'react';
+import { useId, useState, useRef, useSyncExternalStore } from 'react';
 import { operations, factors } from '@/config/tariffs';
 import { calculator as t } from '@/config/calculator';
 import {
@@ -112,6 +112,11 @@ const cities = [
   'Новосемейкино',
 ];
 const product = (): ServiceRow => ({ id: 'volume', quantity: '', liters: '', days: '30', stock: '' });
+// Keep server-rendered fields inert until React can keep edits in state.
+const subscribeToHydration = () => () => {};
+const browserReady = () => true;
+const serverReady = () => false;
+
 export function Calculator({
   standalone = false,
   initialScheme = 'FBO',
@@ -120,6 +125,7 @@ export function Calculator({
   initialScheme?: Scheme;
 }) {
   const prefix = useId();
+  const ready = useSyncExternalStore(subscribeToHydration, browserReady, serverReady);
   const started = useRef(false),
     received = useRef(false);
   const [scheme, setScheme] = useState<Scheme>(initialScheme);
@@ -194,7 +200,7 @@ export function Calculator({
       <div className={s.container}>
         <CalculationHeader prefix={prefix} scheme={scheme} standalone={standalone} />
 
-        <div className={s.modes}>
+        <div className={s.modes} inert={!ready} aria-busy={!ready || undefined}>
           <SegmentedControl<Scheme>
             name={prefix}
             label="Схема работы"
@@ -203,11 +209,11 @@ export function Calculator({
             options={['FBO', 'FBS'].map((value) => ({ value: value as Scheme, label: value }))}
           />
         </div>
-        <div className={s.layout}>
+        <div className={s.layout} inert={!ready} aria-busy={!ready || undefined}>
           <div className={s.entry}>
             {fbs ? (
               <>
-                <h3>Обработка заказов со склада АЛГА</h3>
+                <Heading level={standalone ? 2 : 3}>Обработка заказов со склада АЛГА</Heading>
                 <QuantityInput
                   id={prefix + 'weekly'}
                   label="Отгрузки за неделю по всем товарам, шт."
@@ -258,7 +264,7 @@ export function Calculator({
               </>
             ) : (
               <>
-                <h3>01 · Ваш товар</h3>
+                <Heading level={standalone ? 2 : 3}>01 · Ваш товар</Heading>
                 <div className={s.fields}>
                   <QuantityInput
                     id={prefix + 'items'}
@@ -363,7 +369,7 @@ export function Calculator({
               {expanded ? 'Свернуть' : 'Ваша смета'} · {total} {expanded ? '−' : '+'}
             </Button>
             <div className={s.breakdown} data-open={expanded}>
-              <h3>{t.receipt}</h3>
+              <Heading level={standalone ? 2 : 3}>{t.receipt}</Heading>
               {!rows.length ? (
                 <p>Выберите услуги для поставки.</p>
               ) : !result.valid ? (

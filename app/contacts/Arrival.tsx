@@ -21,9 +21,10 @@ export default function Arrival() {
           className={styles.map}
           title={`Склад ${site.brand} — ${site.address}`}
           src="https://yandex.ru/map-widget/v1/?mode=search&oid=167659098015&ol=biz&z=17"
+          loading="lazy"
           allowFullScreen
         />
-        <dl className={styles.list}>
+        <dl id="contact-channels" className={styles.list}>
           <div>
             <dt>Склад АЛГА</dt>
             <dd>

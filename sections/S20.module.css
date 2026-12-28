@@ -2,6 +2,11 @@
   background: var(--orange);
   color: var(--ink);
 }
+.bulk :global(.btn):focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+}
 .band {
   background: var(--milk);
   color: var(--ink);

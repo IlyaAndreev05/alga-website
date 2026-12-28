@@ -43,7 +43,9 @@ export default function S20() {
           <Heading level={2}>{words.title}</Heading>
           <p className={s.copy}>{words.copy}</p>
           <p className={s.terms}>{words.terms}</p>
-          <ContactButton>{words.button}</ContactButton>
+          <ContactButton variant="secondary" fallbackHref="/contacts/#contact-channels">
+            {words.button}
+          </ContactButton>
         </div>
         <Cargo />
       </Container>

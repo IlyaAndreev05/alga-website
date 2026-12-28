@@ -22,15 +22,17 @@ export default function LeadDialog() {
         !(event.target instanceof Element)
       )
         return;
-      const link = event.target.closest<HTMLAnchorElement>('a[aria-haspopup="dialog"][href^="tel:"]');
-      if (!link || dialog.current?.open) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[data-lead-dialog]');
+      const panel = dialog.current;
+      if (!link || (link.target && link.target !== '_self') || !panel || panel.open) return;
+      panel.showModal();
       event.preventDefault();
       trigger.current = link;
       setTitle(link.textContent?.trim() || 'Связаться с нами');
-      dialog.current?.showModal();
     }
-    document.addEventListener('click', open);
-    return () => document.removeEventListener('click', open);
+    // Intercept before Next Link handles in-site fallback URLs.
+    document.addEventListener('click', open, true);
+    return () => document.removeEventListener('click', open, true);
   }, []);
   return (
     <dialog

@@ -78,7 +78,6 @@
   --container: min(74.25rem, 83%);
   --glass-surface: color-mix(in srgb, var(--night) 68%, transparent);
   --glass-edge: color-mix(in srgb, var(--paper) 18%, transparent);
-  --glass-shadow: inset 0 var(--stroke) 0 var(--glass-edge), var(--shadow);
   --glass-filter: blur(1.25rem) saturate(135%);
   --glass-link: color-mix(in srgb, var(--paper) 85%, var(--night));
   --grid-gap: clamp(var(--s4), 6vw, var(--s8));

@@ -225,9 +225,11 @@
   align-items: start;
   gap: var(--s3);
 }
-.layout h3 {
+.entry > :is(h2, h3),
+.breakdown > :is(h2, h3) {
   margin: 0;
   font-size: var(--subtitle);
+  line-height: var(--leading-tight);
 }
 .modes {
   margin-bottom: var(--s2);
@@ -252,7 +254,7 @@
 .group summary {
   cursor: pointer;
   font-weight: var(--weight-bold);
-  font-size: 1.15em;
+  font-size: var(--subtitle);
 }
 .group > * + * {
   margin-top: var(--s2);

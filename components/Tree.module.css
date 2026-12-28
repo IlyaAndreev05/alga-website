@@ -10,24 +10,12 @@
 }
 .tree svg {
   width: 2rem;
-  transform-origin: 50% 90%;
 }
 .tree[aria-pressed='true'] {
   --pine: var(--art-pine-lit);
 }
 .tree[aria-pressed='true'] .bulbs {
   filter: drop-shadow(0 0 0.1875rem var(--gold)) brightness(1.2);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tree svg {
-    transition: transform var(--motion-fast) var(--ease);
-  }
-  .tree:is(:hover, :focus-visible) svg {
-    transform: rotate(-7deg);
-  }
-  .tree:active svg {
-    transform: scale(0.92);
-  }
 }
 @media (max-width: 62.5rem) {
   .tree {
@@ -36,22 +24,6 @@
   }
   .tree svg {
     width: 1.75rem;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tree[aria-pressed='true'] svg {
-    animation: sway 0.65s ease-out;
-  }
-}
-@keyframes sway {
-  25% {
-    rotate: 13deg;
-  }
-  55% {
-    rotate: -8deg;
-  }
-  75% {
-    rotate: 4deg;
   }
 }
 

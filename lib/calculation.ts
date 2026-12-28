@@ -67,7 +67,6 @@ function parseValue(raw: string, decimals: number, maximum: number, allowZero = 
     return null;
   return value;
 }
-export const tiers = sizes;
 export function calculate(input: CalculationInput): CalculationResult {
   const errors: Record<string, string> = {};
   const lines: Line[] = [];

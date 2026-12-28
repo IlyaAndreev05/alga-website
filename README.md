@@ -44,7 +44,7 @@ NEXT_PUBLIC_BASE_PATH=/alga-website SITE_URL=https://ilyaandreev05.github.io/alg
 | design:audit / lighthouse         | вычисленные стили и axe по страницам, Lighthouse для главной        |
 | analyze                           | сборка Webpack с отчётами по пакетам в .next/analyze                |
 
-Перед браузерными тестами выполните `npx playwright install --with-deps chromium firefox webkit` и `npm run build` без префикса. Тесты поднимают сервер на 3210, либо задайте TEST_URL для работающего сайта. Для аудита запустите npm start на 3000 и во втором терминале сначала design:audit, затем lighthouse. Файл reports/design.json содержит значения для каждого маршрута и ширины. Для возврата с Webpack или статического экспорта к обычному серверу заново выполните npm run build.
+Перед браузерными тестами выполните `npx playwright install --with-deps chromium firefox webkit` и `SITE_INDEXING=0 npm run build` без префикса, чтобы проверять сайт без баннера аналитики и сравнивать первый экран с теми же условиями, в которых сделаны эталоны. Тесты поднимают сервер на 3210, либо задайте TEST_URL для работающего сайта. Для аудита запустите npm start на 3000 и во втором терминале сначала design:audit, затем lighthouse. Файл reports/design.json содержит значения для каждого маршрута и ширины. Для возврата с Webpack или статического экспорта к обычному серверу заново выполните npm run build.
 
 ### Смета и договор
 

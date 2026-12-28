@@ -3,15 +3,7 @@ import { IconButton, LinkButton } from '@/components/ui/Action';
 import { Container, Heading } from '@/components/ui/Primitives';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  ArrowUp,
-  ArrowUpRight,
-  Calculator,
-  Menu,
-  MessageCircle,
-  UserRound,
-  X,
-} from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Calculator, Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import { site } from '@/config/site';
 import { navigation as copy } from '@/config/navigation';
 import { publicPath } from '@/lib/paths';
@@ -257,7 +249,7 @@ function BackToTop() {
   if (!visible) return null;
   return (
     <>
-      <IconButton disabled className={styles.top + ' ' + styles.chat} aria-label={copy.chat}>
+      <IconButton disabled className={`${styles.top} ${styles.chat}`} aria-label={copy.chat}>
         <MessageCircle size="var(--icon-md)" aria-hidden />
       </IconButton>
       <span className={styles.chatHint} aria-hidden="true">
@@ -265,7 +257,6 @@ function BackToTop() {
       </span>
       <IconButton
         className={styles.top}
-
         aria-label={copy.top}
         title={copy.top}
         onClick={() => {

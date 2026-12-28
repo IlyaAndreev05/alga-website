@@ -161,7 +161,7 @@
   overscroll-behavior: contain;
 }
 .story::backdrop {
-  background: rgb(0 0 0 / 65%);
+  background: var(--scrim);
 }
 :global(html):has(.story[open]) {
   overflow: hidden;
