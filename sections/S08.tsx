@@ -1,5 +1,6 @@
 'use client';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { SizeGuide } from '@/components/SizeGuide';
 import { SearchField } from '@/components/SearchField';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Action';
@@ -274,6 +275,9 @@ export function Calculator({
                     onChange={setSize}
                     options={Object.keys(factors).map((value) => ({ value, label: value }))}
                   />
+                </div>
+                <div className={s.guide}>
+                  <SizeGuide />
                 </div>
                 {tariffGroups.map(({ name, operations: list }, index) => {
                   const selected = jobs

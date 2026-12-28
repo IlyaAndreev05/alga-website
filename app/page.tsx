@@ -1,18 +1,9 @@
 import Landing from '@/components/Landing';
 import { site } from '@/config/site';
 import { topics } from '@/config/content/S30';
-import { absolute } from '@/config/search';
+import { absolute, pageMetadata } from '@/config/search';
 import { metadata as root } from '@/config/content/layout';
-export const metadata = {
-  alternates: { canonical: absolute('/') },
-  openGraph: {
-    title: root.title,
-    description: root.description,
-    url: absolute('/'),
-    locale: 'ru_RU',
-    images: [absolute('/images/warehouse.webp')],
-  },
-};
+export const metadata = pageMetadata('/', root.title, root.description);
 const [opens, closes] = site.hours.split('–');
 const graph = {
   '@context': 'https://schema.org',

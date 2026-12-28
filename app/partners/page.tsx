@@ -3,8 +3,13 @@ import { Heading, Container, Section, Grid, Stack, Card } from '@/components/ui/
 import { words } from '@/config/content/S20';
 import LeadForm from '@/components/LeadForm';
 import { site } from '@/config/site';
+import { pageMetadata } from '@/config/search';
 
-export const metadata = { title: 'Для партнёров — АЛГА' };
+export const metadata = pageMetadata(
+  '/partners/',
+  'Для партнёров — АЛГА',
+  'Программа лояльности АЛГА, вознаграждение за привлечённых клиентов и контакты для обсуждения сотрудничества.',
+);
 
 export default function PartnersPage() {
   return (

@@ -3,6 +3,7 @@ import { labels } from '@/config/content/LegalPage';
 import { ArrowLeft } from 'lucide-react';
 import { publicPath } from '@/lib/paths';
 import { legalLinks, operator } from '@/lib/siteInfo';
+import { site } from '@/config/site';
 import s from './LegalPage.module.css';
 
 type Page = {
@@ -45,6 +46,16 @@ export default function LegalPage({
             {operator.address && <p>{operator.address}</p>}
             {operator.email && <a href={`mailto:${operator.email}`}>{operator.email}</a>}
             {!operator.confirmed && <Text tone="small">{labels.pending}</Text>}
+            {path !== '/cookies' && (
+              <p>
+                <a
+                  href={`mailto:${operator.email || site.email}?subject=${encodeURIComponent('Отзыв согласия')}`}
+                  rel="noreferrer"
+                >
+                  Написать об отзыве согласия на обработку заявки
+                </a>
+              </p>
+            )}
           </section>
           {page.sections.map((section) => (
             <section key={section.title}>

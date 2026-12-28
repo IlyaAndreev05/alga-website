@@ -1,6 +1,7 @@
 import { Accordion, Container, Heading, Section } from '@/components/ui/Primitives';
 import { LinkButton } from '@/components/ui/Action';
 import { copy, services } from '@/config/content/Service';
+import { pageMetadata } from '@/config/search';
 import { publicPath } from '@/lib/paths';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -12,11 +13,7 @@ type Route = keyof typeof services;
 
 export function serviceMetadata(route: Route) {
   const page = services[route];
-  return {
-    title: page.title + copy.brand,
-    description: page.intro,
-    alternates: { canonical: '/' + route },
-  };
+  return pageMetadata('/' + route + '/', page.title + copy.brand, page.intro);
 }
 
 export default function Service({ route, children }: { route: Route; children?: ReactNode }) {

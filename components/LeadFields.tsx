@@ -168,7 +168,10 @@ export function LeadFields({
           aria-describedby={errors.consent ? `${consentId}-error` : undefined}
         />
         <span>
-          Согласен на <a href={publicPath('/consent/')}>обработку персональных данных</a>{' '}
+          Согласен на{' '}
+          <a href={publicPath('/consent/')} target="_blank" rel="noopener noreferrer">
+            обработку персональных данных
+          </a>{' '}
           <RequiredMark />
         </span>
       </label>
@@ -198,7 +201,12 @@ export function LeadFields({
 export function LeadStatus({ state, draft }: { state: State; draft?: string }) {
   if (state === 'draft' && draft)
     return (
-      <p role="status" className="form-status" data-state="draft">
+      <p
+        role="status"
+        className="form-status ym-hide-content"
+        data-state="draft"
+        data-analytics-ignore=""
+      >
         Заявка ещё не отправлена. <a href={draft}>Открыть черновик</a>. Проверьте текст и нажмите
         «Отправить» в почтовом приложении. Если оно не открылось, напишите на {site.email}.
       </p>

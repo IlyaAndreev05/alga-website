@@ -32,14 +32,19 @@ for (const route of routes)
 test('Клавиатура и расчёт FBS', async ({ page }) => {
   await page.goto('/calculator/');
   await expect(page.locator('[inert] #s08')).toHaveCount(0, { timeout: 30000 });
-  const example = page.getByRole('button', { name: 'Косметика · FBS' });
-  await example.focus();
-  await example.press('Enter');
-  await expect(page.locator('#s08 aside')).toContainText(/324\s?250\s?₽/);
-  await expect(page.locator('#s08 aside')).toContainText(/32,43\s?₽/);
-  await page.locator('#s08 input[id$="-weekly"]').fill('3001');
-  await expect(page.locator('#s08 aside')).toContainText(/309\s?250\s?₽/);
-  await expect(page.getByRole('button', { name: 'Обсудить смету' })).toHaveCount(0);
+  const calc = page.locator('#s08');
+  const fbs = calc.getByRole('radio', { name: 'FBS' });
+  await fbs.focus();
+  await fbs.press('Space');
+  const weekly = calc.getByLabel(/Отгрузки за неделю/);
+  await weekly.fill('1000');
+  await calc.getByLabel(/Объём единицы/).fill('0,5');
+  await calc.getByLabel(/Отгрузки за месяц/).fill('100');
+  await calc.getByLabel(/Средний остаток/).fill('100');
+  await expect(calc.locator('aside')).toContainText(/1\s?990\s?₽/);
+  await expect(calc.locator('aside')).toContainText(/19,9\s?₽/);
+  await weekly.fill('3001');
+  await expect(calc.locator('aside')).toContainText(/1\s?890\s?₽/);
   if (test.info().project.name === 'chromium') {
     for (const [name, extension, magic] of [
       ['PNG', 'png', '89504e47'],
@@ -104,10 +109,22 @@ test('Логотип светлеет при наведении без сдви�
 test('Обсуждение сметы на главной', async ({ page }) => {
   await page.goto('/');
   const calc = page.locator('#s08');
-  await calc.getByRole('button', { name: 'Косметика · FBS' }).click();
-  const request = calc.getByRole('button', { name: 'Обсудить смету', exact: true });
+  await calc.getByLabel(/Количество товара/).fill('100');
+  await calc.getByText('Как определить габарит товара?').click();
+  await expect(calc.getByText(/Сложите длину/)).toBeVisible();
+  await calc.locator('summary').filter({ hasText: 'Доставка' }).click();
+  const city = calc.getByRole('combobox', { name: 'Направление' });
+  await city.fill('Масква');
+  await city.press('Enter');
+  await expect(city).toHaveValue('Москва');
+  const service = calc.getByRole('combobox', { name: 'Добавить: Доставка' });
+  await service.fill('короб');
+  await service.press('Enter');
+  await calc.getByLabel(/Количество, короб/).fill('2');
+  await expect(calc.locator('aside')).toContainText(/1\s?600\s?₽/);
+  const request = calc.getByRole('button', { name: 'Обсудить поставку', exact: true });
   await request.click();
-  const dialog = page.getByRole('dialog', { name: 'Обсудить смету' });
+  const dialog = page.getByRole('dialog', { name: 'Обсудить поставку' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('textbox')).toHaveCount(1);
   await page.keyboard.press('Escape');
@@ -115,14 +132,12 @@ test('Обсуждение сметы на главной', async ({ page }) => 
   await expect(request).toBeFocused();
 });
 
-test('MAX и будущий чат менеджера', async ({ page }) => {
+test('MAX и единый номер в подвале', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('footer')).toContainText('MAX · +7 953 481-62-49');
-  await expect(page.locator('a[href*="max.ru"]')).toHaveCount(0);
-  await page.locator('#s20').scrollIntoViewIfNeeded();
-  await expect(page.getByRole('button', { name: /Чат с менеджером/ })).toBeDisabled();
+  const footer = page.locator('footer');
+  await expect(footer.locator('a[href^="https://max.ru/u/"]').first()).toBeVisible();
+  await expect(footer.locator('a[href="tel:+79053725465"]').first()).toBeVisible();
 });
-
 test('Поля расходов выровнены при переносе подписей и ошибке', async ({ page }) => {
   await page.setViewportSize({ width: 650, height: 900 });
   await page.goto('/warehouse-costs/');
@@ -189,30 +204,28 @@ test('Ноутбук следует за мышью за пределами ил
 test('Поля строки услуг имеют общий нижний край при ошибке количества', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/calculator/');
-  await page.getByRole('combobox', { name: 'Услуга 1' }).selectOption({ label: 'ОТК' });
-  const row = page.locator('#s08 [role="rowgroup"]').first();
-  const quantity = row.locator('input');
-  await expect(quantity).toHaveAttribute('aria-invalid', 'true');
+  const quantity = page.getByLabel(/Количество товара/);
+  const size = page.getByLabel('Габарит товара');
   for (const value of ['2', '0']) {
     await quantity.fill(value);
-    const bottoms = await row
-      .locator('input, select')
-      .evaluateAll((fields) => fields.map((field) => field.getBoundingClientRect().bottom));
-    expect(bottoms).toHaveLength(3);
-    expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(1);
+    await expect(quantity).toHaveAttribute('aria-invalid', String(value === '0'));
+    const a = await quantity.boundingBox(),
+      b = await size.boundingBox();
+    expect(Math.abs(a!.y + a!.height - b!.y - b!.height)).toBeLessThan(1);
   }
 });
-
 test('Поиск услуг прощает опечатку и позволяет собрать смету', async ({ page }) => {
   await page.goto('/prices/');
   await page.getByRole('searchbox', { name: 'Поиск услуг' }).fill('маркировкка');
   await expect(page.getByRole('link', { name: 'Маркировка товара', exact: false })).toBeVisible();
   await page.goto('/calculator/');
-  const search = page.getByRole('searchbox', { name: 'Добавить услугу' });
-  await search.fill('маркировкка');
-  await page.getByRole('button', { name: /Маркировка товара/ }).click();
-  await page.locator('#s08 input[id$="-quantity"]').fill('12');
-  await page.getByRole('button', { name: 'Дублировать услугу 1' }).click();
+  await page.getByLabel(/Количество товара/).fill('12');
+  await page.locator('#s08 summary').filter({ hasText: 'Обработка' }).click();
+  const search = page.getByLabel('Добавить: Обработка');
+  for (let i = 0; i < 2; i++) {
+    await search.fill('маркировкка');
+    await page.getByRole('option', { name: /Маркировка товара/ }).click();
+  }
   await expect(page.locator('#s08 input[id$="-quantity"]').nth(1)).toHaveValue('12');
   await expect(page.locator('#s08 aside')).toContainText(/96\s?₽/);
 });

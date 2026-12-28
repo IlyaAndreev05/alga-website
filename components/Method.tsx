@@ -1,3 +1,4 @@
+import { SizeGuide } from './SizeGuide';
 import { sizes, discounts, storage } from '@/config/fbs';
 import { factors } from '@/config/tariffs';
 import { Container, Heading, Grid, Card } from './ui/Primitives';
@@ -64,6 +65,7 @@ export function Method() {
               .join(', ')}
             .
           </p>
+          <SizeGuide />
           <p>
             Проверьте, включены ли материалы в стоимость упаковки. Если для поставки нужны хранение,
             погрузка или доставка, добавьте их отдельными строками.

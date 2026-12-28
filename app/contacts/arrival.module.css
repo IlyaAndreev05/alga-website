@@ -16,7 +16,7 @@
   grid-template-columns: minmax(12rem, 28%) 1fr;
   gap: var(--s1);
   padding-block: var(--s2);
-  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-bottom: var(--stroke) solid color-mix(in srgb, currentColor 15%, transparent);
 }
 .list dt {
   font-weight: var(--weight-semibold);

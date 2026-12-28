@@ -465,6 +465,17 @@ export function saveChoice(allowed: boolean): AnalyticsState {
   return state;
 }
 
+export function clearPastChoice() {
+  if (configured || typeof window === 'undefined') return false;
+  clearIdentifiers();
+  try {
+    window.localStorage.removeItem(key);
+    return window.localStorage.getItem(key) === null;
+  } catch {
+    return false;
+  }
+}
+
 function storage(event: StorageEvent) {
   if (event.key === key || event.key === null) sync();
 }

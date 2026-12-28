@@ -267,13 +267,17 @@
 .bill {
   position: sticky;
   top: calc(var(--nav-height) + var(--s2));
-  max-height: calc(100dvh - var(--nav-height) - var(--s3));
-  overflow: auto;
 }
 .breakdown {
   display: grid;
   gap: var(--s2);
   min-width: 0;
+}
+.breakdown .row strong {
+  white-space: nowrap;
+}
+.breakdown .row {
+  flex-wrap: wrap;
 }
 .breakdown small {
   font-size: var(--caption);
@@ -290,14 +294,18 @@
     bottom: var(--s1);
     margin-top: var(--s2);
     padding: var(--s1);
-    max-height: 65dvh;
+
     z-index: var(--layer-action);
     box-shadow: var(--shadow);
+  }
+  .bill:has([data-open='true']) {
+    position: relative;
+    bottom: auto;
   }
   .bar {
     display: block;
     position: sticky;
-    top: 0;
+    top: var(--nav-height);
     flex-shrink: 0;
   }
   .breakdown {
@@ -306,4 +314,20 @@
   .breakdown[data-open='false'] {
     display: none;
   }
+}
+
+.guide {
+  font-size: var(--small);
+  line-height: var(--leading-body);
+}
+.guide summary {
+  cursor: pointer;
+  font-weight: var(--weight-semibold);
+}
+.guide p,
+.guide ul {
+  margin-block: var(--s1);
+}
+.guide a {
+  text-decoration: underline;
 }

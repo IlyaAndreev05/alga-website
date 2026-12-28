@@ -23,7 +23,7 @@ export function SearchField({
   const id = useId(),
     list = id + '-list';
   const [query, setQuery] = useState<string | null>(null);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(-1);
   const box = useRef<HTMLDivElement>(null);
   const open = query !== null;
   const selected = options.find((o) => o.value === value)?.label ?? '';
@@ -31,7 +31,7 @@ export function SearchField({
   function start() {
     if (!open) {
       setQuery('');
-      setActive(0);
+      setActive(-1);
     }
   }
   function choose(o: Option) {
@@ -77,7 +77,8 @@ export function SearchField({
                 return;
               }
               if (!matches.length) return;
-              const next = (active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+              const from = active < 0 && e.key === 'ArrowUp' ? 0 : active;
+              const next = (from + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
               setActive(next);
               box.current?.children[next]?.scrollIntoView({ block: 'nearest' });
             }
@@ -92,6 +93,7 @@ export function SearchField({
             aria-label={label}
             className={s.list}
             onMouseDown={(e) => e.preventDefault()}
+            onMouseLeave={() => setActive(-1)}
           >
             {matches.map((o, i) => (
               <div
@@ -100,6 +102,7 @@ export function SearchField({
                 id={list + i}
                 aria-selected={value === o.value}
                 data-active={active === i}
+                onMouseMove={() => setActive(i)}
                 onClick={() => choose(o)}
               >
                 {o.label}

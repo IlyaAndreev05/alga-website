@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { copy, posts } from './posts';
 import s from './blog.module.css';
-export const metadata = { title: copy.title, description: copy.description };
+import { pageMetadata } from '@/config/search';
+
+export const metadata = pageMetadata('/blog/', copy.title, copy.description);
 export default function Blog() {
   return (
     <Container className={s.page}>

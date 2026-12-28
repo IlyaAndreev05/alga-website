@@ -29,16 +29,18 @@
   border: var(--field-border-width) solid var(--field-edge);
 }
 .list > div {
+  display: grid;
+  align-items: center;
   padding: var(--s1);
   min-height: var(--target);
-  border-radius: var(--radius-sm);
+  border-radius: max(0rem, calc(var(--radius-sm) - var(--space-xs) - var(--field-border-width)));
   cursor: pointer;
   font-size: var(--small);
 }
-.list [data-active='true'],
-.list [role='option']:hover {
-  background: var(--accent-soft);
+.list [data-active='true']:not([aria-selected='true']) {
+  background: var(--milk);
 }
 .list [aria-selected='true'] {
+  background: var(--orange);
   font-weight: var(--weight-bold);
 }

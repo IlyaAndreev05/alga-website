@@ -7,6 +7,8 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { copy, posts } from '../posts';
 import s from '../blog.module.css';
+import { pageMetadata } from '@/config/search';
+
 type Props = { params: Promise<{ slug: string }> };
 export const generateStaticParams = () => posts.map(({ slug }) => ({ slug }));
 function find(slug: string) {
@@ -14,7 +16,7 @@ function find(slug: string) {
 }
 export async function generateMetadata({ params }: Props) {
   const p = find((await params).slug);
-  return { title: p.title + ' | ' + copy.title, description: p.lead };
+  return pageMetadata('/blog/' + p.slug + '/', p.title + ' | ' + copy.title, p.lead, p.photo);
 }
 export default async function Article({ params }: Props) {
   const p = find((await params).slug);

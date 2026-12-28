@@ -6,7 +6,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { analytics } from '@/config/analytics';
 import { publicPath } from '@/lib/paths';
-import { bindMetrics, recordPage, saveChoice, type AnalyticsState } from '@/lib/metrics';
+import {
+  bindMetrics,
+  clearPastChoice,
+  recordPage,
+  saveChoice,
+  type AnalyticsState,
+} from '@/lib/metrics';
 import s from './AnalyticsChoice.module.css';
 
 const text = analytics.text;
@@ -19,15 +25,18 @@ export default function AnalyticsChoice() {
   const [state, setState] = useState<AnalyticsState>('disabled');
   const [manual, setManual] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [cleanup, setCleanup] = useState<'cleared' | 'clearFailed'>();
   const legal = /^\/(?:cookies|privacy|consent)\/?$/.test(path);
   const automatic = state === 'undecided' && !dismissed && !legal;
   const open = manual || automatic;
 
   useEffect(() => {
     if (!analytics.enabled) return;
+    let previous: AnalyticsState | undefined;
     return bindMetrics((next) => {
       setState(next);
-      if (next === 'undecided') setDismissed(false);
+      if (next === 'undecided' && previous !== next) setDismissed(false);
+      previous = next;
     });
   }, []);
 
@@ -109,6 +118,7 @@ export default function AnalyticsChoice() {
   function close() {
     if (manual) trigger.current?.focus({ preventScroll: true });
     setManual(false);
+    setCleanup(undefined);
     setDismissed(true);
   }
 
@@ -155,6 +165,19 @@ export default function AnalyticsChoice() {
             </Button>
           </div>
           <p role="status">{text[state]}</p>
+          {!analytics.enabled && (
+            <>
+              <div className={s.actions}>
+                <Button
+                  variant="plain"
+                  onClick={() => setCleanup(clearPastChoice() ? 'cleared' : 'clearFailed')}
+                >
+                  {text.clear}
+                </Button>
+              </div>
+              <p role="status">{cleanup && text[cleanup]}</p>
+            </>
+          )}
           {available && analytics.webvisor && <p>{text.recording}</p>}
           <a className={s.details} href={publicPath('/cookies')} rel="noreferrer">
             {text.more}

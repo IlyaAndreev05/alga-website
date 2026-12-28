@@ -8,7 +8,7 @@
 .track[data-scroll] {
   /* One viewport for the sticky stage, plus 135svh of active scrolling. */
   height: 235svh;
-  margin-bottom: min(0px, calc((var(--ticket-height) + var(--nav-height) - 100svh) / 2));
+  margin-bottom: min(0rem, calc((var(--ticket-height) + var(--nav-height) - 100svh) / 2));
 }
 .track[data-scroll] .stage {
   position: sticky;

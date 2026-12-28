@@ -1,5 +1,6 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
 import type { NextConfig } from 'next';
+import { indexable } from './config/indexing';
 const redirects = [
   ['/articles', '/blog/'],
   ['/articles/kak-vybrat-upakovku', '/blog/packing/'],
@@ -12,6 +13,21 @@ const config: NextConfig = {
   ...(exporting ? { output: 'export', images: { unoptimized: true } } : {}),
   devIndicators: false,
   trailingSlash: true,
+  poweredByHeader: false,
+  headers: exporting
+    ? undefined
+    : async () => [
+        {
+          source: '/:path*',
+          headers: [
+            { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+            { key: 'Referrer-Policy', value: 'no-referrer' },
+            { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+            ...(indexable ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
+          ],
+        },
+      ],
   redirects: exporting
     ? undefined
     : async () =>
