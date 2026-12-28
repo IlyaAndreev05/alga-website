@@ -27,6 +27,10 @@ export function InputControl({ className, onChange, ...props }: ComponentProps<'
   );
 }
 
+export function SelectControl({ className, ...props }: ComponentProps<'select'>) {
+  return <select {...props} className={['form-control', className].filter(Boolean).join(' ')} />;
+}
+
 export function RequiredMark() {
   return (
     <span aria-hidden="true" className="form-required">
